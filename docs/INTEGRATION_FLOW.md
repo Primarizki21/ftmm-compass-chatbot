@@ -16,7 +16,8 @@ graph LR
     FE <--> GW[API Gateway Backend<br/>Mantra: FastAPI /api/v1]
     GW <--> AI[AI Engine Microservice<br/>Nauval & Ario: port 8000]
     GW <--> DB[(PostgreSQL Database<br/>Darryl: schema_v2_1_rc1)]
-    AI <--> LocalEngine[Llama 3.2 3B + Nomic Embed Text v2 MoE]
+    AI <--> HostedLLM[Hosted Generator<br/>OpenAI-compatible API]
+    AI <--> LocalEngine[Local Embedding<br/>Nomic Embed Text v2 MoE]
     AI <--> VectorStore[(FAISS IndexFlatIP + BM25)]
 ```
 
@@ -186,7 +187,32 @@ sequenceDiagram
 
 ---
 
-## 4. Cara Membuka & Mengedit File Diagram draw.io
+## 4. Kesiapan Production (Ditunda — Development-First)
+
+`docker-compose.yml` yang aktif **adalah berkas development**, bukan berkas production. Invarian yang berlaku sekarang:
+
+1. Selama fase development di WSL2, compose **tidak boleh** dikembalikan ke bridge network / `ftmm-network` (alasan teknis di *Failure Mode 10* pada `AGENTS.md`).
+2. Perubahan menuju production dieksekusi sebagai **satu unit terpisah**, bukan tambal-sulam sebagian: compose production memakai berkas override sendiri (`docker-compose.prod.yml`) sehingga jalur development tetap utuh.
+
+Delta yang wajib dipenuhi sebelum service dinyatakan production-ready:
+
+| Area | Kondisi Development Sekarang | Target Production | Alasan |
+|---|---|---|---|
+| Jaringan | `network_mode: host` | bridge network + reverse proxy | host mode mematikan isolasi container dan mapping port |
+| Source code | bind-mount `./src:/app/src:ro` | dibakar ke dalam image | image harus immutable; kode tidak boleh berubah tanpa rebuild |
+| Artefak | tag lokal | image by digest + tag versi | rollback harus presisi |
+| SSE streaming | port `8000` diekspos langsung | reverse proxy dengan `proxy_buffering off` | buffer default menahan token sehingga streaming mati diam-diam |
+| Proses | 1 worker uvicorn | `--workers` > 1 atau beberapa replika | throughput lebih dari satu pengguna serentak |
+| Session store | SQLite (`memory` / `sqlite` saja) | PostgreSQL atau Redis | SQLite single-writer, tidak bisa dipakai lintas replika |
+| Secret | `.env` via `env_file` | secret runtime / secret manager | API key tidak boleh ikut ke dalam image |
+| Observability | log stdout | log terstruktur + probe liveness & readiness terpisah | diagnosis insiden dan rolling restart yang aman |
+| Daemon pendukung | diasumsikan ada di host | container embedding sendiri atau endpoint internal tetap | production tidak boleh bergantung pada loopback mesin developer |
+
+**Gate:** baris tabel di atas belum boleh dieksekusi sebagian. Selama gate belum dibuka, seluruh pekerjaan fitur tetap berjalan di atas konfigurasi development yang sekarang.
+
+---
+
+## 5. Cara Membuka & Mengedit File Diagram draw.io
 
 File diagram asli berada di `docs/architecture/ftmm_compass_integration_flow.drawio.xml`.
 1. **Melalui Browser:**
