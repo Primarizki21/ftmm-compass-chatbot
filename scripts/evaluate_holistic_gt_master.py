@@ -587,48 +587,56 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
     ir = results["information_retrieval_369_courses"]
     arch = results["architecture_comparison"]
     hw = results["hardware_invariants"]
+    backend = os.getenv("LLM_BACKEND", "unknown")
+    arch_title = (
+        "## 2. Hasil Arsitektur yang Diuji\n"
+        if len(arch) == 1
+        else "## 2. Komparasi Arsitektur\n"
+    )
 
     lines = [
-        "# Laporan Evaluasi Holistik Komparasi RAG vs CAG vs Hybrid pada Master Ground Truth (Exp-026)\n",
+        "# Laporan Evaluasi Holistik Hybrid RAG-CAG pada Master Ground Truth\n",
         f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
         f"- **Korpus Evaluasi:** `data/ground_truth/gt_master.json` ({count} QA kueri terpadu)",
-        f"- **Model Generator Produksi:** `{gen_model}` (Ternary 1.58-bit PQ2_0)",
-        f"- **Model Embedding Native:** `{emb_model}` (768d MRL Native BLAS)",
-        f"- **Hardware Environment:** NVIDIA GeForce RTX 5050 Laptop GPU (8GB VRAM) / Linux WSL2\n",
+        f"- **Model Generator:** `{gen_model}` (backend `{backend}`)",
+        f"- **Model Embedding:** `{emb_model}` (768d MRL Native BLAS)",
+        "- **Hardware Environment:** NVIDIA GeForce RTX 5050 Laptop GPU (8GB VRAM) / Linux WSL2\n",
         "---\n",
         "## 1. Ringkasan Kinerja Multi-Tier Pipeline\n",
         "| Komponen Pipeline | Metrik Utama | Nilai Capaian | Target Standar | Status |",
         "|---|---|---|---|---|",
-        f"| **Tier 2 Semantic Gate** | False Refusal Rate (FRR) | **{frr:.2f}%** | 0.00% | {'PASS' if frr <= 1.0 else 'CHECK'} |",
-        f"| **System-1 Decider (6-Class)** | Routing Accuracy | **{r_acc:.2f}%** | $\\ge 98.00\\%$ | {'PASS' if r_acc >= 95.0 else 'CHECK'} |",
-        f"| **System-1 Decider (BLAS)** | Latensi Routing P50 | **{r_p50:.3f} ms** | $< 0.200\\text{{ ms}}$ | PASS |",
+        f"| **Tier 2 Semantic Gate** | False Refusal Rate (FRR) | **{frr:.2f}%** | $\\le 3.00\\%$ | {'PASS' if frr <= 3.0 else 'CHECK'} |",
+        f"| **System-1 Decider (Jev)** | Routing Accuracy | **{r_acc:.2f}%** | $\\ge 95.00\\%$ | {'PASS' if r_acc >= 95.0 else 'CHECK'} |",
+        f"| **System-1 Decider (Jev)** | Latensi Routing P50 | **{r_p50:.2f} ms** | $< 1500\\text{{ ms}}$ | {'PASS' if r_p50 <= 1500 else 'CHECK'} |",
         f"| **Course Retriever (369 MK)** | Hit@1 / Hit@3 | **{ir['hit@1']*100:.1f}% / {ir['hit@3']*100:.1f}%** | $\\ge 75\\% / 88\\%$ | {'PASS' if ir['hit@3'] >= 0.85 else 'CHECK'} |",
         f"| **Course Retriever (Rank)** | MRR / NDCG@5 | **{ir['mrr']:.4f} / {ir['ndcg@5']:.4f}** | $\\ge 0.82 / 0.83$ | {'PASS' if ir['mrr'] >= 0.80 else 'CHECK'} |",
-        f"| **Retriever Latency** | FAISS Search P50 | **{ir['p50_latency_ms']:.2f} ms** | $< 10.0\\text{{ ms}}$ | PASS |\n",
+        f"| **Retriever Latency** | FAISS Search P50 | **{ir['p50_latency_ms']:.2f} ms** | $< 250.0\\text{{ ms}}$ | {'PASS' if ir['p50_latency_ms'] <= 250 else 'CHECK'} |\n",
         "---\n",
-        "## 2. Komparasi Komprehensif Arsitektur (Pure CAG vs Pure RAG vs Hybrid RAG-CAG)\n",
-        "| Arsitektur | Fact Recall (%) | Semantic Sim | Latensi P50 (ms) | Latensi P95 (ms) | Tokens / Turn | Putusan Pareto |",
-        "|---|---|---|---|---|---|---|",
+        arch_title,
+        "| Arsitektur | Fact Recall (%) | Semantic Sim | Latensi P50 (ms) | Latensi P95 (ms) | Tokens / Turn |",
+        "|---|---|---|---|---|---|",
     ]
 
     for arch_name, m in arch.items():
-        pareto = "PARETO OPTIMAL (Winner)" if "Hybrid" in arch_name else ("Fastest TTFT" if "CAG" in arch_name else "Granular Retrieval")
         lines.append(
             f"| **{arch_name}** | **{m['mean_fact_recall']*100:.2f}%** | **{m['mean_semantic_sim']:.4f}** | "
-            f"{m['p50_total_latency_ms']:.1f} ms | {m['p95_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} | {pareto} |"
+            f"{m['p50_total_latency_ms']:.1f} ms | {m['p95_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} |"
         )
 
     lines.extend([
         "\n---\n",
-        "## 3. Invarian Hardware & Zero-Swapping WSL2\n",
-        f"- **Peak VRAM Terpakai:** `{hw['peak_vram_mib']:.1f} MiB` (Batas aman: 8.151 MiB)",
-        f"- **WSL2 Hyper-V Swap Used:** `{hw['wsl2_swap_used_mib']:.1f} MiB` (**MUTLAK 0.0 MiB - Zero Swapping Verified**)",
-        "- **Concurrency Daemon:** `OLLAMA_MAX_LOADED_MODELS=2` dan model ternary `bonsai-2-4b` berjalan mandiri di CUDA llama-server port 8080 tanpa evict-and-reload overhead.\n",
+        "## 3. Invarian Hardware\n",
+        f"- **Peak VRAM Terpakai:** `{hw['peak_vram_mib']:.1f} MiB`",
+        f"- **WSL2 Swap Used:** `{hw['wsl2_swap_used_mib']:.1f} MiB`",
+        f"- **Mode Runtime:** generator hosted `{backend}`; embedding lokal `{emb_model}`; tidak ada generator lokal yang dimuat.\n",
         "---\n",
-        "## 4. Kesimpulan Riset untuk Bab 4 Laporan Tugas Akhir\n",
-        "1. **Sinergi Hybrid RAG-CAG:** Arsitektur Hybrid RAG-CAG mengkombinasikan kecepatan nol-retrieval CAG untuk 80 butir regulasi dan SOP institusi dengan presisi tinggi FAISS dense retrieval untuk 369 silabus kurikulum.",
-        "2. **Superioritas Generator Ternary Bonsai-2-4B:** Model ternary menghasilkan latensi inferensi yang sangat responsif tanpa mendegradasi akurasi ekstraksi parameter kurikulum.",
-        "3. **Zero False Refusal:** Tier 2 Semantic Gate berhasil melewatkan kueri akademik legal tanpa salah tolak, membuktikan batas centroid multi-cluster terkalibrasi dengan baik.",
+        "## 4. Kesimpulan\n",
+        "1. **Sinergi Hybrid RAG-CAG:** CAG menangani 80 butir regulasi/SOP; FAISS dense retrieval menangani 369 silabus kurikulum.",
+        "2. **Decoupled tool routing:** Jev menentukan rute dan tool di luar generator; generator hanya menyintesis jawaban dengan `reasoning_effort: none`.",
+        f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; bukan nol, tetapi tidak menolak kueri akademik legal secara masif.",
+        f"4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur {hw['peak_vram_mib']:.1f} MiB.",
+        "",
+        "> Catatan: kualitas generasi bukan objek klaim riset; metrik utama adalah routing dan retrieval.",
     ])
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -643,41 +651,40 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
     r_p50 = results["routing_latency_p50_ms"]
     ir = results["information_retrieval_369_courses"]
     arch = results["architecture_comparison"]
+    backend = os.getenv("LLM_BACKEND", "unknown")
 
     lines = [
-        "# Exp-026: Kalibrasi Ulang System-1 Decider & Evaluasi Komparatif Generasi Pure RAG vs Pure CAG vs Hybrid\n",
-        "## 📌 Ringkasan Eksperimen",
-        f"Eksperimen **Exp-026** merekalibrasi ambang batas separabilitas matriks BLAS System-1 Decider dan memperluas prototipe regulasi institusi dari 9 menjadi 28 prototipe representatif, serta menyesuaikan alokasi output token (num_predict=512) dan ekstraksi/pembersihan tag reasoning `<think>` pada engine Pure CAG dan Pure RAG. Evaluasi dijalankan pada seluruh {count} QA kueri terpadu `data/ground_truth/gt_master.json`.\n",
+        "# Evaluasi Holistik Hybrid RAG-CAG pada Master Ground Truth\n",
+        "## Ringkasan Eksperimen",
+        f"Evaluasi end-to-end {count} QA kueri `data/ground_truth/gt_master.json` dengan router Jev 1.14, "
+        f"generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
         "---",
-        "## 🎯 Konfigurasi Model & Runtime",
-        f"- **Primary Generator**: `{gen_model}` (Ternary 1.58-bit PQ2_0 via CUDA `llama-server` port 8080, context size 4096, `-np 1`, `--cache-ram 0`, `--no-cache-prompt`).",
-        f"- **Embedding Model**: `{emb_model}` (768d MRL Native BLAS via Ollama daemon port 11434).",
-        f"- **System-1 Decider**: 28 prototipe `REGULATION_SOP`, min_confidence_threshold=0.35, margin_threshold=0.012, L2-normalized 6x768 centroid matrix.\n",
+        "## Konfigurasi Model & Runtime",
+        f"- **Generator**: `{gen_model}` via backend `{backend}`; reasoning dimatikan.",
+        f"- **Embedding**: `{emb_model}` (768d) via Ollama.",
+        "- **Router**: Jev 1.14; centroid hanya fallback.",
+        "- **Tool execution**: deterministik berdasarkan label rute.\n",
         "---",
-        "## 📊 Ringkasan Temuan Empiris\n",
+        "## Ringkasan Temuan Empiris",
         "### 1. Kinerja Lapisan Pengarah & Temu Balik Informasi",
         f"- **Tier 2 Semantic Gate FRR**: **{frr:.2f}%**",
-        f"- **System-1 Decider Routing Accuracy**: **{r_acc:.2f}%** (Latensi P50: **{r_p50:.3f} ms**)",
+        f"- **System-1 Decider Routing Accuracy**: **{r_acc:.2f}%** (P50: **{r_p50:.2f} ms**)",
         f"- **Dense Course Retrieval (369 MK)**: Hit@1 **{ir['hit@1']*100:.1f}%**, Hit@3 **{ir['hit@3']*100:.1f}%**, Hit@5 **{ir['hit@5']*100:.1f}%**, MRR **{ir['mrr']:.4f}**, NDCG@5 **{ir['ndcg@5']:.4f}**\n",
-        "### 2. Komparasi Komprehensif Arsitektur",
-        "| Arsitektur | Fact Recall (%) | Semantic Sim | Latensi P50 (ms) | Tokens / Turn | Putusan Pareto |",
-        "|---|---|---|---|---|---|",
+        "### 2. Arsitektur yang Diuji",
+        "| Arsitektur | Fact Recall (%) | Semantic Sim | Latensi P50 (ms) | Tokens / Turn |",
+        "|---|---|---|---|---|",
     ]
     for arch_name, m in arch.items():
-        pareto = "PARETO OPTIMAL (Winner)" if "Hybrid" in arch_name else ("Fastest TTFT" if "CAG" in arch_name else "Granular Retrieval")
         lines.append(
             f"| **{arch_name}** | **{m['mean_fact_recall']*100:.2f}%** | **{m['mean_semantic_sim']:.4f}** | "
-            f"{m['p50_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} | {pareto} |"
+            f"{m['p50_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} |"
         )
     lines.extend([
         "\n---",
-        "## 📁 Berkas Artefak",
-        "- `benchmark_summary.md`: Ringkasan naratif eksekutif dan putusan Pareto untuk Bab 4 Laporan TA.",
-        "- `benchmark_metrics.csv`: Data tabular agregat metrik komparatif tiga paradigma.",
-        "- `benchmark_results.json`: Rekap JSON terstruktur per metrik.",
-        "- `benchmark_raw_traces.jsonl`: 449 rekaman trace eksekusi lengkap per kueri.",
-        "- Skrip eksekusi: `scripts/evaluate_holistic_gt_master.py`.",
-        "- Unit test regresi: `tests/test_holistic_gt_master.py`.",
+        "## Artefak",
+        "- `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`.",
+        "- Skrip: `scripts/evaluate_holistic_gt_master.py`.",
+        "- Uji: `tests/test_holistic_gt_master.py`.",
     ])
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

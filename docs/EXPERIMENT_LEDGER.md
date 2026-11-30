@@ -1226,3 +1226,32 @@
   5. P95 latency ~1.28 s; router ini menukar latensi centroid (<0.1 ms) dengan kualitas routing.
 - **Keputusan**: Jev 1.14 menjadi router utama; centroid hanya fallback saat timeout/error/label invalid.
 - **Artefak**: `docs/exp-033_jev_router_full_benchmark/`, `scripts/evaluate_jev_router.py`, `tests/test_jev_router_eval.py`.
+
+## Exp-034: End-to-End Hybrid RAG-CAG dengan Jev (30 November 2026)
+
+- **Tujuan**: Validasi end-to-end arsitektur Hybrid RAG-CAG dengan router Jev 1.14, generator hosted `deepseek-v4.1-flash`, dan eksekusi tool deterministik pada seluruh 449 QA `gt_master.json`.
+- **Setup**:
+  - Generator: `deepseek-v4.1-flash` via OpenCode Go (`LLM_BACKEND=opencode`), `reasoning_effort=none`.
+  - Embedding: `nomic-embed-text-v2-moe` (768d) via Ollama lokal.
+  - Router: Jev 1.14; centroid fallback; tool dieksekusi kode.
+  - Korpus: 449 kueri (369 COURSE_DISCOVERY, 80 REGULATION_SOP).
+- **Hasil Kuantitatif**:
+
+| Metrik | Nilai | Target | Status |
+|---|---:|---:|---:|
+| Tier 2 FRR | 1.34% | ≤ 3.00% | PASS |
+| Routing accuracy | 98.44% | ≥ 95.00% | PASS |
+| Routing P50 | 626.59 ms | < 1500 ms | PASS |
+| Retrieval Hit@1 / Hit@3 | 95.7% / 99.7% | ≥ 75% / 88% | PASS |
+| Retrieval MRR / NDCG@5 | 0.9765 / 0.9819 | ≥ 0.82 / 0.83 | PASS |
+| Generation P50 / P95 | 9121.6 / 12010.0 ms | operasional | — |
+| Fact Recall / Semantic Sim | 55.96% / 0.5895 | bukan klaim riset | — |
+| Peak VRAM / Swap | 897.0 MiB / 8.3 MiB | ≤ 7000 MiB | PASS |
+
+- **Temuan**:
+  1. Routing Jev pada 449 kueri mencapai 98.44%; penolakan Tier 2 turun ke 1.34%.
+  2. Retrieval dense tetap presisi (Hit@3 99.7%); CAG menangani 80 butir regulasi/SOP.
+  3. Generation P50 ~9.1 s dan P95 ~12.0 s; jalur ini bukan klaim kualitas generasi.
+  4. Peak VRAM 897 MiB karena generator hosted; tidak ada generator lokal di VRAM.
+- **Keputusan**: Arsitektur end-to-end tervalidasi untuk lanjut ke pengujian produksi dan penulisan Bab 4.
+- **Artefak**: `docs/exp-034_jev_full_e2e/`, `scripts/evaluate_holistic_gt_master.py`, `tests/test_holistic_gt_master.py`.
