@@ -1255,3 +1255,32 @@
   4. Peak VRAM 897 MiB karena generator hosted; tidak ada generator lokal di VRAM.
 - **Keputusan**: Arsitektur end-to-end tervalidasi untuk lanjut ke pengujian produksi dan penulisan Bab 4.
 - **Artefak**: `docs/exp-034_jev_full_e2e/`, `scripts/evaluate_holistic_gt_master.py`, `tests/test_holistic_gt_master.py`.
+
+## Exp-035: Sinkronisasi Hasil Retrieval Repo Eval (1 Desember 2026)
+
+- **Tujuan**: Menyalin agregat retrieval dari repo eval ke buku induk repo ini tanpa menyalin teks soal, jawaban, atau trace mentah.
+- **Sumber**: Repo eval `main` pada `7216006`, 15 commit di depan `origin/main`; tag lokal `archive/pre-push-2026-12-01`; bundle `~/project/FTMM_Compass_chatbot_eval_2026-12-01.bundle` (316 KB).
+- **Setup**:
+  - Dataset: `ir_eval` (149 unit) dan `complexity` (90 unit); metrik per kelompok.
+  - Metode: BM25, Dense `nomic-embed-text-v2-moe`, Hybrid RRF (`k=60`), Hybrid + Query Reformulation.
+  - `top_k=5`; corpus hash `dd614bf...`; dataset hash `dfa2a1c94da9`.
+- **Hasil Kuantitatif**:
+
+| Metode | Dataset | n | Hit@1 | Hit@5 | MRR@5 | NDCG@5 | P50 (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BM25 | complexity | 90 | 0.5444 | 0.8222 | 0.6576 | 0.6625 | 1.28 |
+| BM25 | ir_eval | 149 | 0.5034 | 0.7047 | 0.5865 | 0.5471 | 1.73 |
+| Dense | complexity | 90 | 0.7889 | 0.9222 | 0.8491 | 0.8490 | 319.81 |
+| Dense | ir_eval | 149 | 0.7114 | 0.8389 | 0.7642 | 0.7216 | 287.49 |
+| Hybrid RRF | complexity | 90 | 0.7556 | 0.9111 | 0.8161 | 0.8093 | 277.84 |
+| Hybrid RRF | ir_eval | 149 | 0.6510 | 0.8054 | 0.7142 | 0.6822 | 298.78 |
+| Hybrid + Reformulasi | complexity | 90 | 0.7889 | 0.9444 | 0.8500 | 0.8446 | 1737.12 |
+| Hybrid + Reformulasi | ir_eval | 149 | 0.7315 | 0.8993 | 0.7993 | 0.7618 | 1701.58 |
+
+- **Temuan**:
+  1. Dense mengungguli BM25 di kedua dataset; Hybrid RRF berada di antara keduanya, bukan penjumlahan kualitas.
+  2. Query reformulation menaikkan Hit@5 `ir_eval` dari 0.8054 ke 0.8993 (+9.4 pp), tetapi P50 naik dari 299 ms ke 1702 ms.
+  3. `SEMANTIC_PARAPHRASE` adalah kelompok terlemah untuk semua metode (Hit@5 0.6333–0.8333).
+  4. Run ground truth `llama3.2:3b` (BERT F1 0.7776) dicatat historis; kualitas generasi bukan klaim riset.
+- **Keputusan**: Repo eval dibekukan secara lokal (tag + bundle), tidak di-push; angka retrieval masuk buku induk. Kandidat produksi tetap Dense/Hybrid RRF; reformulasi hanya untuk jalur latency-tolerant.
+- **Artefak**: `docs/exp-035_eval_repo_retrieval_sync/`, `scripts/sync_eval_repo_ledger.py`, `tests/test_eval_repo_ledger_sync.py`.
