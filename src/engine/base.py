@@ -2,6 +2,7 @@
 Definisi tipe data dan kontrak dasar engine generasi FTMM COMPASS.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -20,8 +21,20 @@ LLM_BACKEND = os.getenv("LLM_BACKEND", "ollama").strip().lower()
 BONSAI_HOST = os.getenv("BONSAI_HOST", "http://127.0.0.1:8080").rstrip("/")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 NINE_ROUTER_HOST = os.getenv("NINE_ROUTER_HOST", "http://127.0.0.1:20128").rstrip("/")
+OPENCODE_BASE_URL = os.getenv(
+    "OPENCODE_BASE_URL", "https://opencode.ai/inference/go/openai/v1"
+).rstrip("/")
+OPENCODE_MODELS_URL = os.getenv(
+    "OPENCODE_MODELS_URL", "https://opencode.ai/inference/go/v1/models"
+).rstrip("/")
 
 _OLLAMA_CLIENT_POOL: dict[str, ollama.Client] = {}
+
+
+class UpstreamLLMError(RuntimeError):
+    def __init__(self, status_code: int, message: str):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def get_ollama_client() -> ollama.Client:
@@ -138,6 +151,9 @@ class LLMClientAdapter:
         ollama_host: str | None = None,
         nine_router_host: str | None = None,
         nine_router_api_key: str | None = None,
+        opencode_base_url: str | None = None,
+        opencode_api_key: str | None = None,
+        opencode_session_id: str | None = None,
         fallback_model: str = "llama3.2:3b",
         timeout: float = 60.0,
         enable_fallback: bool | None = None,
@@ -164,6 +180,26 @@ class LLMClientAdapter:
             logger.warning(
                 "NINE_ROUTER_API_KEY is empty; 9router at %s will reject requests with 401.",
                 self.nine_router_host,
+            )
+
+        self.opencode_base_url = (
+            opencode_base_url
+            or os.getenv("OPENCODE_BASE_URL", "https://opencode.ai/inference/go/openai/v1")
+        ).rstrip("/")
+        self.opencode_api_key = (
+            opencode_api_key or os.getenv("OPENCODE_API_KEY", "")
+        ).strip()
+        self.opencode_session_id = (
+            opencode_session_id or os.getenv("OPENCODE_SESSION_ID", "")
+        ).strip()
+        self.opencode_disable_reasoning = os.getenv(
+            "OPENCODE_DISABLE_REASONING", "true"
+        ).strip().lower() in ("1", "true", "yes")
+        self.opencode_timeout = float(os.getenv("OPENCODE_TIMEOUT_SECONDS", "60"))
+        if self.backend == "opencode" and not self.opencode_api_key:
+            logger.warning(
+                "OPENCODE_API_KEY is empty; OpenCode Go at %s will reject requests with 401.",
+                self.opencode_base_url,
             )
 
         self.fallback_model = fallback_model
@@ -398,6 +434,14 @@ class LLMClientAdapter:
         keep_alive: Any = None,
         **kwargs: Any,
     ) -> NormalizedChatResponse:
+        if self.backend == "opencode":
+            return self._chat_opencode(
+                messages=messages,
+                model=model,
+                tools=tools,
+                options=options,
+                **kwargs,
+            )
         if self.backend in ("nine_router", "9router"):
             return self._chat_nine_router(
                 messages=messages,
@@ -610,6 +654,112 @@ class LLMClientAdapter:
             raw_response=data,
         )
 
+    def _opencode_session_id(self, messages: list[Any], explicit: str | None = None) -> str:
+        sid = (explicit or self.opencode_session_id or "").strip()
+        if sid:
+            return sid
+        for m in messages:
+            if isinstance(m, dict) and m.get("role") == "user":
+                seed = str(m.get("content", "")).strip()
+                if seed:
+                    return hashlib.sha256(seed[:512].encode("utf-8")).hexdigest()[:16]
+        return "ftmm-compass"
+
+    @staticmethod
+    def _opencode_error(status_code: int, body: bytes | str) -> UpstreamLLMError:
+        detail = (
+            body.decode("utf-8", "replace") if isinstance(body, bytes) else body
+        ).strip()
+        return UpstreamLLMError(
+            status_code,
+            f"OpenCode Go rejected the request ({status_code}): {detail[:500]}. "
+            "Check OPENCODE_BASE_URL (https://opencode.ai/inference/go/openai/v1), "
+            "OPENCODE_API_KEY, and model availability.",
+        )
+
+    def _chat_opencode(
+        self,
+        messages: list[Any],
+        model: str | None = None,
+        tools: list[dict[str, Any]] | None = None,
+        options: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> NormalizedChatResponse:
+        if not self.opencode_api_key:
+            raise RuntimeError("OPENCODE_API_KEY is empty; set a personal OpenCode Go key.")
+        target_model = model or os.getenv("LLM_MODEL_NAME", "deepseek-v4.1-flash")
+        clean_messages = self._normalize_messages(messages, for_openai=True)
+
+        num_predict = 1024
+        temperature = 0.1
+        top_p = 0.9
+        if options:
+            num_predict = options.get("num_predict", 1024)
+            temperature = options.get("temperature", 0.1)
+            top_p = options.get("top_p", 0.9)
+
+        payload: dict[str, Any] = {
+            "model": target_model,
+            "messages": clean_messages,
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": num_predict,
+            "stream": False,
+        }
+        if self.opencode_disable_reasoning:
+            payload["reasoning_effort"] = "none"
+        if tools:
+            payload["tools"] = tools
+
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.opencode_api_key}",
+            "User-Agent": "ftmm-compass-chatbot/1.0",
+            "x-opencode-session": self._opencode_session_id(
+                messages, kwargs.get("session_id")
+            ),
+        }
+        url = f"{self.opencode_base_url}/chat/completions"
+        try:
+            with httpx.Client(
+                timeout=httpx.Timeout(self.opencode_timeout, connect=5.0)
+            ) as client:
+                resp = client.post(url, json=payload, headers=headers)
+                try:
+                    resp.raise_for_status()
+                except httpx.HTTPStatusError as exc:
+                    raise self._opencode_error(
+                        exc.response.status_code, exc.response.text
+                    ) from exc
+                data = resp.json()
+        except httpx.RequestError as exc:
+            raise RuntimeError(f"OpenCode Go request failed: {exc}") from exc
+
+        choice = data.get("choices", [{}])[0]
+        msg_dict = choice.get("message", {})
+        content = msg_dict.get("content", "") or ""
+        raw_tool_calls = msg_dict.get("tool_calls")
+        reasoning = msg_dict.get("reasoning_content", "") or ""
+        parsed_tool_calls = self._parse_tool_calls(
+            content=content,
+            raw_tool_calls=raw_tool_calls,
+            reasoning=reasoning,
+        )
+
+        usage = data.get("usage", {})
+        chat_msg = NormalizedChatMessage(
+            role="assistant",
+            content=content,
+            tool_calls=parsed_tool_calls,
+        )
+        return NormalizedChatResponse(
+            message=chat_msg,
+            prompt_eval_count=usage.get("prompt_tokens", 0),
+            eval_count=usage.get("completion_tokens", 0),
+            model=target_model,
+            backend="opencode",
+            raw_response=data,
+        )
 
     def _chat_ollama(
         self,
@@ -686,6 +836,11 @@ class LLMClientAdapter:
         options: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> AsyncGenerator[str, None]:
+        if self.backend == "opencode":
+            async for chunk in self._stream_chat_opencode(messages=messages, model=model, options=options, **kwargs):
+                yield chunk
+            return
+
         if self.backend in ("nine_router", "9router"):
             async for chunk in self._stream_chat_nine_router(messages=messages, model=model, options=options, **kwargs):
                 yield chunk
@@ -820,6 +975,81 @@ class LLMClientAdapter:
         if flushed:
             yield flushed
 
+    async def _stream_chat_opencode(
+        self,
+        messages: list[Any],
+        model: str | None = None,
+        options: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> AsyncGenerator[str, None]:
+        if not self.opencode_api_key:
+            raise RuntimeError("OPENCODE_API_KEY is empty; set a personal OpenCode Go key.")
+        target_model = model or os.getenv("LLM_MODEL_NAME", "deepseek-v4.1-flash")
+        clean_messages = self._normalize_messages(messages, for_openai=True)
+
+        num_predict = 1024
+        temperature = 0.1
+        top_p = 0.9
+        if options:
+            num_predict = options.get("num_predict", 1024)
+            temperature = options.get("temperature", 0.1)
+            top_p = options.get("top_p", 0.9)
+
+        payload = {
+            "model": target_model,
+            "messages": clean_messages,
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": num_predict,
+            "stream": True,
+        }
+        if self.opencode_disable_reasoning:
+            payload["reasoning_effort"] = "none"
+
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.opencode_api_key}",
+            "User-Agent": "ftmm-compass-chatbot/1.0",
+            "x-opencode-session": self._opencode_session_id(
+                messages, kwargs.get("session_id")
+            ),
+        }
+        url = f"{self.opencode_base_url}/chat/completions"
+        thought_filter = StreamingThoughtFilter()
+
+        try:
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(self.opencode_timeout, connect=5.0)
+            ) as client:
+                async with client.stream("POST", url, json=payload, headers=headers) as resp:
+                    try:
+                        resp.raise_for_status()
+                    except httpx.HTTPStatusError as exc:
+                        raw_body = await exc.response.aread()
+                        raise self._opencode_error(
+                            exc.response.status_code, raw_body
+                        ) from exc
+                    async for line in resp.aiter_lines():
+                        if not line or not line.startswith("data:"):
+                            continue
+                        raw_data = line[5:].strip()
+                        if raw_data == "[DONE]":
+                            break
+                        try:
+                            chunk_json = json.loads(raw_data)
+                            delta = chunk_json.get("choices", [{}])[0].get("delta", {})
+                            token = delta.get("content") or ""
+                            if token:
+                                filtered = thought_filter.process(token)
+                                if filtered:
+                                    yield filtered
+                        except Exception:
+                            continue
+        except httpx.RequestError as exc:
+            raise RuntimeError(f"OpenCode Go stream failed: {exc}") from exc
+        flushed = thought_filter.flush()
+        if flushed:
+            yield flushed
 
     async def _stream_chat_ollama(
         self,

@@ -233,13 +233,15 @@ class UnifiedChatEngine:
             profile_section = ""
             if current_profile:
                 angkatan_str = str(current_profile.get("angkatan", "Belum ditentukan"))
-                sks_done = current_profile.get("completed_sks", current_profile.get("sks_kumulatif", "Belum ada data"))
+                sks_done = current_profile.get("sks_lulus", current_profile.get("completed_sks", current_profile.get("sks_kumulatif", "Belum ada data")))
                 profile_section = (
                     f"## PROFIL MAHASISWA PENANYA:\n"
                     f"- Program Studi: {current_profile.get('program_studi', 'Belum ditentukan')} ({current_profile.get('prodi_code', '')})\n"
                     f"- Angkatan: {angkatan_str}\n"
                     f"- Semester Saat Ini: {current_profile.get('semester_saat_ini', 1)}\n"
                     f"- SKS Kumulatif Lulus: {sks_done}\n"
+                    f"- IPS Terakhir: {current_profile.get('ips_terakhir', 'Belum ada data')}\n"
+                    f"- IPK: {current_profile.get('ipk', 'Belum ada data')}\n"
                     f"- Batas SKS Maksimal: {current_profile.get('maks_sks_per_semester', 24)} SKS\n\n"
                 )
             cag_prompt = (
@@ -446,7 +448,9 @@ class UnifiedChatEngine:
             sliding_history = history[-self.memory.max_window_turns * 2 :]
 
         # Step 6: System-1 Decider Semantic Routing
-        dec_res = self.decider.decide(contextualized_q, query_vec=q_vec)
+        dec_res = await asyncio.to_thread(
+            self.decider.decide, contextualized_q, q_vec
+        )
         is_pure_chitchat = (
             dec_res.category == DecisionCategory.CHAT_ONLY
             and dec_res.confidence >= 0.50

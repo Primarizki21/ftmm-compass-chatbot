@@ -42,10 +42,10 @@ graph TD
     Embed -- Vektor Makna d=768 --> Mem[Penyambung Konteks Dialog<br/>Riwayat Sesi & Profil Mahasiswa]
     Mem -- Konteks Lengkap --> T2[Tier 2: Penyaring Relevansi & Etika <35 ms<br/>Penyaring Topik FTMM & Anti-Joki Tugas]
     T2 -- Ditolak: Di Luar Topik / Joki Tugas --> RefusalT2[Penolakan Etika & Batasan Topik]
-    T2 -- Topik Sah FTMM --> Decider[Pemilih Jalur Cepat: System-1 Decider <0.1 ms<br/>Klasifikasi Vektor Makna ke 4 Jalur]
-    Decider -- Sapaan Langsung --> DirectLLM[Jalur Sapaan Langsung: Llama 3.2 3B<br/>Respons Cepat Tanpa Alat ~0.5 dtk]
-    Decider -- Aturan & SOP --> CAGRoute[Jalur Aturan & SOP Resmi: Hybrid CAG-RAG<br/>Llama 3.2 3B + Panduan Akademik FAISS & 8 SOP]
-    Decider -- Info Kurikulum --> ToolsLLM[Jalur Info Kurikulum: RAG<br/>Llama 3.2 3B + FAISS 369 Silabus & Prasyarat DAG]
+    T2 -- Topik Sah FTMM --> Decider[Pemilih Jalur Cepat: System-1 Decider (Jev <1.5 s / centroid fallback)<br/>Klasifikasi Vektor Makna ke 4 Jalur]
+    Decider -- Sapaan Langsung --> DirectLLM[Jalur Sapaan Langsung: DeepSeek V4.1 Flash<br/>Respons Cepat Tanpa Alat ~0.5 dtk]
+    Decider -- Aturan & SOP --> CAGRoute[Jalur Aturan & SOP Resmi: Hybrid CAG-RAG<br/>DeepSeek V4.1 Flash + Panduan Akademik FAISS & 8 SOP]
+    Decider -- Info Kurikulum --> ToolsLLM[Jalur Info Kurikulum: RAG<br/>DeepSeek V4.1 Flash + FAISS 369 Silabus & Prasyarat DAG]
     Decider -- Perencana Studi --> CSPRoute[Jalur Perencana Studi: CSP Solver<br/>Sintesis Rencana 8 Semester & Dedup Agama]
     DirectLLM --> Out[Pengirim Jawaban Real-Time: SSE Stream]
     CAGRoute --> Out
@@ -63,8 +63,8 @@ graph TD
 | **Tier 2 Dual-Centroid Gating** | `src/guardrails/tier2_semantic_gate.py` | Semantic Dual-Centroid Gating (<35 ms) menggunakan L2-normalized shared latent vector untuk deteksi OOD, jailbreak adversarial, dan task-intent disambiguation sains vs homework solver. | Tuntas (OOD Rejection 100%, Task Disambiguation 100%) |
 | **Academic Normalizer** | `src/engine/normalizer.py` | Pre-NLU Normalizer: Kamus leksikal O(1), Bounded Damerau-Levenshtein ($d \le 2$), dan penanganan noise fonetik STT. | Tuntas (F1 0.9333, Error Drop -58.33%, Latensi ~2.12 ms) |
 | **Memory Manager** | `src/engine/memory.py` | Dense Gazetteer Linking (369 kurikulum FTMM) + Latent Ellipsis & Structured Context Injection (prodi, semester, IPS, minat). | Tuntas (Anaphora Resolution $\ge$95%) |
-| **System-1 Decider** | `src/engine/decider.py` | 6-Class System-1 Decider BLAS Dot-product (<0.1 ms inferensi matrix): `CHAT_ONLY`, `PREREQUISITE`, `SKS_CALCULATION`, `DEGREE_PLANNING`, `COURSE_DISCOVERY`, `REGULATION_SOP`. Memangkas token skema JSON dan redundansi embedding call. | Tuntas (Akurasi Klasifikasi >98%, Latensi <0.1 ms) |
-| **ReAct Agent Engine** | `src/engine/react_agent.py` | Llama 3.2 3B VRAM Pinned (`OLLAMA_MAX_LOADED_MODELS=2`) + DeepSeek-style prefix cache. | Tuntas (P50 ~1.0s, Sub-Detik Response) |
+| **System-1 Decider** | `src/engine/decider.py` & `src/engine/jev_decider.py` | 6-Class System-1 Decider: Jev 1.14 hosted (`<1.5 s`) sebagai router utama; centroid BLAS (`<0.1 ms`) hanya fallback saat timeout/error/label invalid. Memangkas token skema JSON dan redundansi embedding call. | Tuntas (Jev + fallback teruji) |
+| **ReAct Agent Engine** | `src/engine/react_agent.py` | Deterministic tool execution berdasarkan rute Jev; generator hosted DeepSeek V4.1 Flash tanpa skema tool. | Tuntas (Jev <1.5s, fallback centroid) |
 | **CSP Degree Planner** | `src/engine/tools/academic_tools.py` | Neuro-Symbolic CSP Planner (`generate_degree_plan`) dengan Dense Gazetteer Normalizer, FAISS focus track expansion, penegakan paritas semester, batas SKS, dan dedup agama tunggal. | Tuntas (Sukses Penempatan 100%, Zero Fallback) |
 | **Tier 4 Argument Rail** | `src/guardrails/tier4_tool_rail.py` | Validasi batas legal semester (1–8) dan SKS (0–24) sebelum pemanggilan tool fisik. | Tuntas (Validasi Batas Semester & SKS 100%) |
 | **Embedding Backbone** | `src/knowledge/retriever.py` & `src/engine/decider.py` | Two-Tier Native Embedding: Standard Production Mode `nomic-embed-text-v2-moe` (768d Matryoshka, Hit@3 >83%, Peak VRAM <3.5 GB) dan High-Capacity Mode `qwen3-embedding:0.6b` (1024d). | Tuntas (Konektivitas Ollama C++ Native) |
@@ -85,7 +85,7 @@ sequenceDiagram
     FE->>GW: POST /api/v1/chat/stream (Payload: message, history, student_profile)
     GW->>GW: Validasi JWT & Rate Limit (slowapi max 20 req/menit)
     GW->>AI: Proxy forward ke AI Engine (POST /api/chat/stream)
-    AI->>AI: System-1 Intent Router -> ReAct Agent tool-calling (Llama 3.2 3B)
+    AI->>AI: Jev route -> deterministic tool execution (DeepSeek V4.1 Flash generator only)
     loop Asynchronous Token Stream
         AI-->>GW: Yield event: token (kata-per-kata)
         GW-->>FE: SSE event: token (live typing effect)

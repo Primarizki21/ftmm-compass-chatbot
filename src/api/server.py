@@ -27,6 +27,7 @@ from src.api.schemas import (
     BonsaiHealthDetail,
     OllamaHealthDetail,
     NineRouterHealthDetail,
+    OpenCodeHealthDetail,
     StudentProfile,
     DegreePlanPayload,
     DegreePlanSummary,
@@ -42,6 +43,7 @@ from src.api.schemas import (
     ApiErrorResponse,
 )
 from src.engine import UnifiedChatEngine, RoutingMode
+from src.engine.base import UpstreamLLMError
 from src.engine.tools.academic_tools import (
     _get_catalog,
     _get_retriever,
@@ -122,6 +124,19 @@ def _get_nine_router_base_url() -> str:
     return host.rstrip("/")
 
 
+def _get_opencode_base_url() -> str:
+    return os.getenv(
+        "OPENCODE_BASE_URL", "https://opencode.ai/inference/go/openai/v1"
+    ).strip().rstrip("/")
+
+
+def _get_opencode_models_url() -> str:
+    configured = os.getenv("OPENCODE_MODELS_URL", "").strip()
+    if configured:
+        return configured.rstrip("/")
+    return f"{_get_opencode_base_url().replace('/openai/v1', '/v1')}/models"
+
+
 def _normalize_course_type(jenis: str | None) -> str:
     j = str(jenis or "").lower()
     if not j or "wajib" in j:
@@ -179,6 +194,43 @@ async def httpx_timeout_handler(request: Request, exc: httpx.TimeoutException):
     )
 
 
+@app.exception_handler(UpstreamLLMError)
+async def upstream_llm_error_handler(request: Request, exc: UpstreamLLMError):
+    if exc.status_code == 429:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            headers={"Retry-After": "10"},
+            content={
+                "error": {
+                    "code": "upstream_rate_limited",
+                    "message": "Kuota generator hosted sedang penuh. Coba lagi beberapa saat.",
+                    "details": [{"message": str(exc)}],
+                }
+            },
+        )
+    if exc.status_code in (401, 403):
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "error": {
+                    "code": "upstream_auth_failed",
+                    "message": "Kredensial generator hosted ditolak. Periksa konfigurasi server.",
+                    "details": [{"message": str(exc)}],
+                }
+            },
+        )
+    return JSONResponse(
+        status_code=status.HTTP_502_BAD_GATEWAY,
+        content={
+            "error": {
+                "code": "upstream_generator_error",
+                "message": "Generator hosted menolak permintaan.",
+                "details": [{"message": str(exc)}],
+            }
+        },
+    )
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     return JSONResponse(
@@ -213,10 +265,13 @@ async def handle_health_check(strict: bool = False) -> HealthResponse:
     bonsai_base_url = _get_bonsai_base_url()
     ollama_base_url = _get_ollama_base_url()
     nine_router_base_url = _get_nine_router_base_url()
+    opencode_base_url = _get_opencode_base_url()
+    opencode_models_url = _get_opencode_models_url()
 
     bonsai_online = False
     ollama_online = False
     nine_router_online = False
+    opencode_online = False
     async with httpx.AsyncClient(timeout=2.0) as client:
         try:
             b_resp = await client.get(f"{bonsai_base_url}/health")
@@ -247,7 +302,27 @@ async def handle_health_check(strict: bool = False) -> HealthResponse:
         except Exception:
             nine_router_online = False
 
-    if active_backend in ("nine_router", "9router"):
+        try:
+            oc_key = os.getenv("OPENCODE_API_KEY", "").strip()
+            oc_headers = {"Authorization": f"Bearer {oc_key}"} if oc_key else {}
+            oc_resp = await client.get(opencode_models_url, headers=oc_headers)
+            if oc_resp.status_code == 200:
+                opencode_online = True
+            elif oc_resp.status_code in (401, 403):
+                logger.warning(
+                    "OpenCode Go di %s menolak key health check (HTTP %s).",
+                    opencode_models_url,
+                    oc_resp.status_code,
+                )
+        except Exception:
+            opencode_online = False
+
+    if active_backend == "opencode":
+        if opencode_online:
+            service_status = "healthy" if ollama_online else "degraded"
+        else:
+            service_status = "unhealthy"
+    elif active_backend in ("nine_router", "9router"):
         if nine_router_online:
             service_status = "healthy" if ollama_online else "degraded"
         else:
@@ -277,6 +352,11 @@ async def handle_health_check(strict: bool = False) -> HealthResponse:
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="9router generator daemon is offline",
             )
+        elif active_backend == "opencode" and not opencode_online:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="OpenCode Go generator is offline or the API key was rejected",
+            )
 
     return HealthResponse(
         status=service_status,
@@ -285,6 +365,7 @@ async def handle_health_check(strict: bool = False) -> HealthResponse:
         bonsai_online=bonsai_online,
         ollama_online=ollama_online,
         nine_router_online=nine_router_online,
+        opencode_online=opencode_online,
         generator_model=generator_model,
         embedding_model=embedding_model,
         default_model=generator_model,
@@ -301,6 +382,12 @@ async def handle_health_check(strict: bool = False) -> HealthResponse:
         nine_router=NineRouterHealthDetail(
             online=nine_router_online,
             host=nine_router_base_url,
+            default_model=generator_model,
+        ),
+        opencode=OpenCodeHealthDetail(
+            online=opencode_online,
+            base_url=opencode_base_url,
+            models_url=opencode_models_url,
             default_model=generator_model,
         ),
     )

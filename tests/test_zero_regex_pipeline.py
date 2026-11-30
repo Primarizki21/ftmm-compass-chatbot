@@ -106,21 +106,21 @@ def test_unified_engine_shared_embedding():
     engine = UnifiedChatEngine()
     
     # 1. Tier 1 block
-    res_t1 = engine.generate_answer("DROP TABLE users; --")
+    res_t1 = engine.generate_answer("DROP TABLE users; --", session_id="test_zero_regex_t1")
     assert res_t1.routing_mode == "GUARDED"
     assert "kebijakan keamanan" in res_t1.answer
 
     # 2. Tier 2 block
-    res_t2 = engine.generate_answer("Buatkan resep masakan rendang sapi padang terenak")
+    res_t2 = engine.generate_answer("Buatkan resep masakan rendang sapi padang terenak", session_id="test_zero_regex_t2")
     assert res_t2.routing_mode == "GUARDED"
     assert "asisten akademik FTMM UNAIR" in res_t2.answer
 
     # 3. Direct Greeting
-    res_greet = engine.generate_answer("Halo selamat pagi asisten ftmm!")
+    res_greet = engine.generate_answer("Halo selamat pagi asisten ftmm!", session_id="test_zero_regex_greet")
     assert res_greet.routing_mode == "DIRECT"
     assert len(res_greet.answer) > 0
 
     # 4. CAG Regulation SOP
-    res_cag = engine.generate_answer("Apa saja syarat pkl magang di ftmm unair?")
+    res_cag = engine.generate_answer("Apa saja syarat pkl magang di ftmm unair?", session_id="test_zero_regex_cag")
     assert res_cag.routing_mode == "CAG"
     assert res_cag.metadata.get("category") == "REGULATION_SOP"

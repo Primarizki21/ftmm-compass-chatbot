@@ -93,17 +93,27 @@ Salin berkas konfigurasi lingkungan:
   copy .env.example .env
   ```
 
-> **Catatan**: `.env.example` dan `.env` memakai daftar variabel yang identik. Backend default memakai **9router** (`LLM_BACKEND=nine_router`). Isi `NINE_ROUTER_API_KEY` dengan key dari dashboard 9router; tanpa key, request dibalas `401 Invalid API key`.
+> **Catatan**: `.env.example` dan `.env` memakai daftar variabel yang identik. Backend default memakai **OpenCode Go** (`LLM_BACKEND=opencode`). Isi `OPENCODE_API_KEY` dengan key pribadi OpenCode Go; tanpa key, request dibalas `401`.
 
 ### Variabel `.env`
 
 | Variabel | Default | Fungsi |
 |---|---|---|
-| `LLM_BACKEND` | `nine_router` | Pemilih generator: `nine_router` \| `ollama` \| `bonsai`. |
-| `LLM_MODEL_NAME` | `ag/gemini-3.8-flash-low` | ID model di 9router. Wajib memakai prefix provider (`ag/...`); tanpa prefix → `404 model_not_found`. |
-| `NINE_ROUTER_HOST` | `https://<short-id>.abc-tunnel.us` | Base URL OpenAI-compatible 9router (lokal `http://127.0.0.1:20128` atau tunnel). Request dikirim ke `<host>/v1/chat/completions`. |
-| `NINE_ROUTER_API_KEY` | *(kosong)* | Key terbitan dashboard 9router (`Authorization: Bearer`). Key Google Gemini ditolak `400 API_KEY_INVALID`. |
-| `ENABLE_OLLAMA_FALLBACK` | `false` | Failover otomatis generator ke Ollama bila 9router gagal. |
+| `LLM_BACKEND` | `opencode` | Pemilih generator: `opencode` \| `ollama` \| `bonsai` \| `nine_router` (legacy). |
+| `LLM_MODEL_NAME` | `deepseek-v4.1-flash` | ID model OpenCode Go. |
+| `OPENCODE_BASE_URL` | `https://opencode.ai/inference/go/openai/v1` | Base URL OpenAI-compatible OpenCode Go. Request dikirim ke `<base>/chat/completions`. |
+| `OPENCODE_MODELS_URL` | `https://opencode.ai/inference/go/v1/models` | Endpoint health check model. |
+| `OPENCODE_API_KEY` | *(kosong)* | Key pribadi OpenCode Go (`Authorization: Bearer`). |
+| `OPENCODE_TIMEOUT_SECONDS` | `60` | Timeout request generator. |
+| `OPENCODE_SESSION_ID` | *(kosong)* | Header `x-opencode-session`; kosong = hash pesan pertama. |
+| `OPENCODE_DISABLE_REASONING` | `true` | `reasoning_effort: none` agar DeepSeek hanya generate. |
+| `DECIDER_BACKEND` | `jev` | Pemilih router: `jev` \| `centroid`. |
+| `JEV_BASE_URL` | `https://opencode.ai/inference/go/systemone/v1` | Base URL System One. Request dikirim ke `<base>/systemone`. |
+| `JEV_MODEL_NAME` | `jev-1.14` | Model decision Jev. |
+| `JEV_TIMEOUT_SECONDS` | `1.5` | Timeout keputusan; lewat batas → centroid fallback. |
+| `JEV_API_KEY` | *(kosong)* | Kosong = memakai `OPENCODE_API_KEY`. |
+| `ENABLE_CENTROID_FALLBACK` | `true` | Centroid hanya dipakai saat Jev gagal. |
+| `DETERMINISTIC_TOOL_EXECUTION` | `true` | Tool dieksekusi kode; generator tidak menerima skema tool. |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Endpoint daemon Ollama untuk embedding (`/api/embed`). |
 | `EMBED_MODEL_NAME` | `nomic-embed-text-v2-moe` | Model embedding native Ollama. |
 | `EMBED_DIMENSION` | `768` | Dimensi vektor embedding; harus sama dengan indeks FAISS. |
