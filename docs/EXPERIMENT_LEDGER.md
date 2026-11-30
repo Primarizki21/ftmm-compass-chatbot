@@ -1307,3 +1307,29 @@
   4. 100% pada 6 kelas adalah set kecil (n=92) dan tidak menjamin generalisasi; risiko overfit terhadap contoh benchmark.
 - **Keputusan**: Prompt Exp-037 diadopsi. `benchmark_results.json` sekarang merekam `route_criteria` untuk reproduksi. E2e tetap memakai hasil Exp-034; re-run e2e ditunda sampai kuota diperbarui.
 - **Artefak**: `docs/exp-036_jev_prompt_precedence/`, `docs/exp-037_jev_precedence_balanced/`, `scripts/evaluate_jev_router.py`, `src/engine/jev_decider.py`.
+
+## Exp-039: E2E Fresh Deterministic Tools dengan Prompt Exp-037 (1 Desember 2026)
+
+- **Tujuan**: Menjalankan ulang e2e Hybrid 449 QA dengan prompt Jev Exp-037 dan **tanpa cache generasi Exp-025**.
+- **Setup**: `--fresh-hybrid`; generator hosted `deepseek-v4.1-flash`; embedding lokal `nomic-embed-text-v2-moe`; Jev prompt Exp-037.
+- **Temuan penting**: Exp-034 memakai cache generasi Exp-025, sehingga latensi ~9.1 s/turn mencerminkan jawaban LLM lama, bukan jalur deterministik saat ini. Exp-039 adalah e2e fresh pertama untuk arsitektur tool-first.
+- **Hasil Kuantitatif**:
+
+| Metrik | Exp-034 (cached LLM) | **Exp-039 (fresh)** |
+|---|---:|---:|
+| Routing accuracy | 98.44% | **98.44%** |
+| Tier 2 FRR | 1.34% | **1.34%** |
+| Retrieval Hit@3 | 99.73% | **99.73%** |
+| Retriever P50 | 189.27 ms | **168.84 ms** |
+| Routing P50 | 626.59 ms | **593.15 ms** |
+| Generation P50 | 9121.6 ms | **206.4 ms** |
+| Generation P95 | 12010.0 ms | **4113.4 ms** |
+| Tokens / turn | 1048.2 | **37.8** |
+| Fact Recall | 55.96% | **58.44%** |
+| Semantic Sim | 0.5895 | **0.6312** |
+| Peak VRAM | 897 MiB | **866 MiB** |
+
+- **Distribusi jalur**: 372/449 giliran dijawab tool deterministik (0 token); 77/449 memakai generator. Rata-rata token pada giliran generator: ~220.
+- **Routing errors**: 7/449 (2 fallback karena timeout/502 Jev, 5 skenario kebijakan SKS). Service Jev sempat 502/timeout; akurasi 98.44% sedikit di bawah Exp-037 (98.66%) karena gangguan jaringan, bukan prompt.
+- **Keputusan**: Arsitektur deterministic-tool-first tervalidasi pada e2e fresh. Baseline baru: P50 ~206 ms, 37.8 token/turn, tanpa penurunan retrieval/routing berarti. Exp-038 (routing-only dengan generasi cached) dibuang.
+- **Artefak**: `docs/exp-039_e2e_fresh_precedence/`, `scripts/evaluate_holistic_gt_master.py` (`--fresh-hybrid`).

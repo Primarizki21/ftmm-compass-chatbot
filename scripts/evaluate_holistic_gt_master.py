@@ -204,6 +204,7 @@ def evaluate_dataset(
     model_name: str = DEFAULT_MODEL,
     embed_model_name: str = DEFAULT_EMBED_MODEL,
     limit: int | None = None,
+    reuse_exp025_hybrid: bool = True,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     output_dir.mkdir(parents=True, exist_ok=True)
     traces_path = output_dir / "benchmark_raw_traces.jsonl"
@@ -235,7 +236,7 @@ def evaluate_dataset(
 
     cached_hybrid: dict[str, Any] = {}
     exp025_traces = PROJECT_ROOT / "docs" / "exp-025_holistic_gt_master_benchmark" / "benchmark_raw_traces.jsonl"
-    if exp025_traces.exists():
+    if reuse_exp025_hybrid and exp025_traces.exists():
         with open(exp025_traces, "r", encoding="utf-8") as f_025:
             for l_str in f_025:
                 l_s = l_str.strip()
@@ -515,6 +516,19 @@ def evaluate_dataset(
             "mean_tokens": float(np.mean(m_dict["tokens"])) if m_dict["tokens"] else 0.0,
         }
 
+    tool_turns = sum(
+        1
+        for tr in raw_traces
+        for data in tr.get("architectures", {}).values()
+        if int(data.get("tokens_generated", 0)) == 0
+    )
+    gen_turns = sum(
+        1
+        for tr in raw_traces
+        for data in tr.get("architectures", {}).values()
+        if int(data.get("tokens_generated", 0)) > 0
+    )
+
     final_results = {
         "eval_count": total_eval_count,
         "model_generator": model_name,
@@ -524,6 +538,8 @@ def evaluate_dataset(
         "routing_latency_p50_ms": p50_routing_latency,
         "information_retrieval_369_courses": ir_summary,
         "architecture_comparison": arch_summary,
+        "deterministic_tool_turns": tool_turns,
+        "generator_turns": gen_turns,
         "hardware_invariants": {
             "peak_vram_mib": get_gpu_vram_mib(),
             "wsl2_swap_used_mib": get_wsl2_swap_stats()["swap_used_mib"],
@@ -587,6 +603,8 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
     ir = results["information_retrieval_369_courses"]
     arch = results["architecture_comparison"]
     hw = results["hardware_invariants"]
+    tool_turns = results.get("deterministic_tool_turns", 0)
+    gen_turns = results.get("generator_turns", 0)
     backend = os.getenv("LLM_BACKEND", "unknown")
     arch_title = (
         "## 2. Hasil Arsitektur yang Diuji\n"
@@ -623,6 +641,11 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
             f"{m['p50_total_latency_ms']:.1f} ms | {m['p95_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} |"
         )
 
+    lines.append(
+        f"\n- Jalur eksekusi: **{tool_turns}** giliran dijawab tool deterministik (0 token); "
+        f"**{gen_turns}** giliran memakai generator."
+    )
+
     lines.extend([
         "\n---\n",
         "## 3. Invarian Hardware\n",
@@ -632,7 +655,8 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         "---\n",
         "## 4. Kesimpulan\n",
         "1. **Sinergi Hybrid RAG-CAG:** CAG menangani 80 butir regulasi/SOP; FAISS dense retrieval menangani 369 silabus kurikulum.",
-        "2. **Decoupled tool routing:** Jev menentukan rute dan tool di luar generator; generator hanya menyintesis jawaban dengan `reasoning_effort: none`.",
+        "2. **Decoupled tool routing:** Jev menentukan rute dan tool; "
+        f"{tool_turns} giliran dijawab tool deterministik (0 token), {gen_turns} giliran memakai generator.",
         f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; bukan nol, tetapi tidak menolak kueri akademik legal secara masif.",
         f"4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur {hw['peak_vram_mib']:.1f} MiB.",
         "",
@@ -651,13 +675,15 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
     r_p50 = results["routing_latency_p50_ms"]
     ir = results["information_retrieval_369_courses"]
     arch = results["architecture_comparison"]
+    tool_turns = results.get("deterministic_tool_turns", 0)
+    gen_turns = results.get("generator_turns", 0)
     backend = os.getenv("LLM_BACKEND", "unknown")
 
     lines = [
         "# Evaluasi Holistik Hybrid RAG-CAG pada Master Ground Truth\n",
         "## Ringkasan Eksperimen",
         f"Evaluasi end-to-end {count} QA kueri `data/ground_truth/gt_master.json` dengan router Jev 1.14, "
-        f"generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
+        f"tool deterministik, generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
         "---",
         "## Konfigurasi Model & Runtime",
         f"- **Generator**: `{gen_model}` via backend `{backend}`; reasoning dimatikan.",
@@ -679,6 +705,10 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
             f"| **{arch_name}** | **{m['mean_fact_recall']*100:.2f}%** | **{m['mean_semantic_sim']:.4f}** | "
             f"{m['p50_total_latency_ms']:.1f} ms | {m['mean_tokens']:.1f} |"
         )
+    lines.append(
+        f"\n- Jalur eksekusi: **{tool_turns}** giliran tool deterministik (0 token); "
+        f"**{gen_turns}** giliran generator."
+    )
     lines.extend([
         "\n---",
         "## Artefak",
@@ -699,6 +729,7 @@ def main():
     parser.add_argument("--architectures", type=str, default="CAG,RAG,Hybrid")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--smoke", action="store_true", help="Jalankan uji asap 12 kueri terstratifikasi cepat")
+    parser.add_argument("--fresh-hybrid", action="store_true", help="Regenerasi jawaban Hybrid; jangan pakai cache Exp-025")
 
     args = parser.parse_args()
 
@@ -735,6 +766,7 @@ def main():
         model_name=args.model,
         embed_model_name=args.embed_model,
         limit=args.limit,
+        reuse_exp025_hybrid=not args.fresh_hybrid,
     )
 
 
