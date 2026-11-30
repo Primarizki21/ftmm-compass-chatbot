@@ -1244,7 +1244,7 @@
 | Routing P50 | 626.59 ms | < 1500 ms | PASS |
 | Retrieval Hit@1 / Hit@3 | 95.7% / 99.7% | ≥ 75% / 88% | PASS |
 | Retrieval MRR / NDCG@5 | 0.9765 / 0.9819 | ≥ 0.82 / 0.83 | PASS |
-| Generation P50 / P95 | 9121.6 / 12010.0 ms | operasional | — |
+| Total latency P50 / P95 | 9121.6 / 12010.0 ms | operasional | — |
 | Fact Recall / Semantic Sim | 55.96% / 0.5895 | bukan klaim riset | — |
 | Peak VRAM / Swap | 897.0 MiB / 8.3 MiB | ≤ 7000 MiB | PASS |
 
@@ -1322,8 +1322,8 @@
 | Retrieval Hit@3 | 99.73% | **99.73%** |
 | Retriever P50 | 189.27 ms | **168.84 ms** |
 | Routing P50 | 626.59 ms | **593.15 ms** |
-| Generation P50 | 9121.6 ms | **206.4 ms** |
-| Generation P95 | 12010.0 ms | **4113.4 ms** |
+| Total latency P50 | 9121.6 ms | **206.4 ms** |
+| Total latency P95 | 12010.0 ms | **4113.4 ms** |
 | Tokens / turn | 1048.2 | **37.8** |
 | Fact Recall | 55.96% | **58.44%** |
 | Semantic Sim | 0.5895 | **0.6312** |
