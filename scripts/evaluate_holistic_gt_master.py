@@ -606,14 +606,27 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
     tool_turns = results.get("deterministic_tool_turns", 0)
     gen_turns = results.get("generator_turns", 0)
     backend = os.getenv("LLM_BACKEND", "unknown")
+    arch_names = list(arch.keys())
+    arch_label = " vs ".join(arch_names)
     arch_title = (
         "## 2. Hasil Arsitektur yang Diuji\n"
         if len(arch) == 1
         else "## 2. Komparasi Arsitektur\n"
     )
+    synergy_line = (
+        "1. **Sinergi Hybrid RAG-CAG:** CAG menangani 80 butir regulasi/SOP; FAISS dense retrieval menangani 369 silabus kurikulum."
+        if "Hybrid RAG-CAG" in arch
+        else f"1. **Komparasi arsitektur murni:** {arch_label} diukur pada korpus dan generator yang sama; tidak ada rute Hybrid."
+    )
+    routing_line = (
+        "2. **Decoupled tool routing:** Jev menentukan rute dan tool; "
+        f"{tool_turns} giliran dijawab tool deterministik (0 token), {gen_turns} giliran memakai generator."
+        if tool_turns
+        else f"2. **Beban generasi:** seluruh {gen_turns} giliran memakai generator; tidak ada jalur tool deterministik."
+    )
 
     lines = [
-        "# Laporan Evaluasi Holistik Hybrid RAG-CAG pada Master Ground Truth\n",
+        f"# Laporan Evaluasi Holistik {arch_label} pada Master Ground Truth\n",
         f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
         f"- **Korpus Evaluasi:** `data/ground_truth/gt_master.json` ({count} QA kueri terpadu)",
         f"- **Model Generator:** `{gen_model}` (backend `{backend}`)",
@@ -654,9 +667,8 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         f"- **Mode Runtime:** generator hosted `{backend}`; embedding lokal `{emb_model}`; tidak ada generator lokal yang dimuat.\n",
         "---\n",
         "## 4. Kesimpulan\n",
-        "1. **Sinergi Hybrid RAG-CAG:** CAG menangani 80 butir regulasi/SOP; FAISS dense retrieval menangani 369 silabus kurikulum.",
-        "2. **Decoupled tool routing:** Jev menentukan rute dan tool; "
-        f"{tool_turns} giliran dijawab tool deterministik (0 token), {gen_turns} giliran memakai generator.",
+        synergy_line,
+        routing_line,
         f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; bukan nol, tetapi tidak menolak kueri akademik legal secara masif.",
         f"4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur {hw['peak_vram_mib']:.1f} MiB.",
         "",
@@ -675,15 +687,16 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
     r_p50 = results["routing_latency_p50_ms"]
     ir = results["information_retrieval_369_courses"]
     arch = results["architecture_comparison"]
+    arch_label = " vs ".join(arch.keys())
     tool_turns = results.get("deterministic_tool_turns", 0)
     gen_turns = results.get("generator_turns", 0)
     backend = os.getenv("LLM_BACKEND", "unknown")
 
     lines = [
-        "# Evaluasi Holistik Hybrid RAG-CAG pada Master Ground Truth\n",
+        f"# Evaluasi Holistik {arch_label} pada Master Ground Truth\n",
         "## Ringkasan Eksperimen",
         f"Evaluasi end-to-end {count} QA kueri `data/ground_truth/gt_master.json` dengan router Jev 1.14, "
-        f"tool deterministik, generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
+        f"generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
         "---",
         "## Konfigurasi Model & Runtime",
         f"- **Generator**: `{gen_model}` via backend `{backend}`; reasoning dimatikan.",
