@@ -159,6 +159,8 @@ class DecisionResult(NamedTuple):
     scores: dict[str, float]
     margin: float = 0.0
     query_vec: np.ndarray | None = None
+    cost_usd: float = 0.0
+    backend: str = "centroid"
 
 
 class System1Decider:
@@ -331,6 +333,8 @@ class System1Decider:
                     scores=scores,
                     margin=margin,
                     query_vec=q_vec,
+                    cost_usd=float(getattr(jres, "cost_usd", 0.0) or 0.0),
+                    backend="jev",
                 )
             except Exception as exc:
                 if not self.centroid_fallback:

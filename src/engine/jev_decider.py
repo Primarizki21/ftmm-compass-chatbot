@@ -24,6 +24,9 @@ class JevResult:
     probabilities: dict[str, float]
     latency_ms: float
     model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
 
 
 class JevDecisionClient:
@@ -83,10 +86,17 @@ class JevDecisionClient:
         confidence = answer.get("confidence")
         if confidence is None:
             confidence = max(probabilities.values(), default=0.0)
+        usage = data.get("usage") or {}
+        opencode_usage = usage.get("opencode") or {}
         return JevResult(
             category=str(choice or ""),
             confidence=float(confidence),
             probabilities=probabilities,
             latency_ms=latency_ms,
             model=self.model,
+            input_tokens=int(usage.get("input_tokens", 0) or 0),
+            output_tokens=int(usage.get("output_tokens", 0) or 0),
+            cost_usd=float(
+                opencode_usage.get("list_cost", usage.get("cost", 0.0)) or 0.0
+            ),
         )

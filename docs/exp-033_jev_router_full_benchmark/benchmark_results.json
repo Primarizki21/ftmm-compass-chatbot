@@ -1,0 +1,108 @@
+{
+  "model": "jev-1.14",
+  "endpoint": "https://opencode.ai/inference/go/systemone/v1",
+  "six_class": {
+    "n": 92,
+    "accuracy": 0.9674,
+    "macro_f1": 0.9782,
+    "per_class": {
+      "CHAT_ONLY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PREREQUISITE": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SKS_CALCULATION": {
+        "support": 12,
+        "precision": 0.9167,
+        "recall": 0.9167,
+        "f1": 0.9167
+      },
+      "DEGREE_PLANNING": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "COURSE_DISCOVERY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "REGULATION_SOP": {
+        "support": 32,
+        "precision": 0.9677,
+        "recall": 0.9375,
+        "f1": 0.9524
+      }
+    },
+    "confusion": {
+      "CHAT_ONLY": {
+        "CHAT_ONLY": 12
+      },
+      "PREREQUISITE": {
+        "PREREQUISITE": 12
+      },
+      "SKS_CALCULATION": {
+        "SKS_CALCULATION": 11,
+        "REGULATION_SOP": 1
+      },
+      "DEGREE_PLANNING": {
+        "DEGREE_PLANNING": 12
+      },
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 12
+      },
+      "REGULATION_SOP": {
+        "REGULATION_SOP": 30,
+        "SKS_CALCULATION": 1,
+        "FALLBACK_ALL": 1
+      }
+    },
+    "latency_p50_ms": 486.79,
+    "latency_p95_ms": 1244.41,
+    "fallback_rate": 0.0109,
+    "total_cost_usd": 0.002182
+  },
+  "two_class": {
+    "n": 449,
+    "accuracy": 0.9265,
+    "macro_f1": 0.9588,
+    "per_class": {
+      "COURSE_DISCOVERY": {
+        "support": 369,
+        "precision": 1.0,
+        "recall": 0.9295,
+        "f1": 0.9635
+      },
+      "REGULATION_SOP": {
+        "support": 80,
+        "precision": 1.0,
+        "recall": 0.9125,
+        "f1": 0.9542
+      }
+    },
+    "confusion": {
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 343,
+        "PREREQUISITE": 26
+      },
+      "REGULATION_SOP": {
+        "REGULATION_SOP": 73,
+        "PREREQUISITE": 2,
+        "SKS_CALCULATION": 5
+      }
+    },
+    "latency_p50_ms": 471.29,
+    "latency_p95_ms": 1277.53,
+    "fallback_rate": 0.0,
+    "total_cost_usd": 0.011281
+  }
+}

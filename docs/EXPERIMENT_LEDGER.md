@@ -1203,3 +1203,26 @@
   - `scripts/evaluate_hyde_retrieval.py`
   - `tests/test_hyde_retriever.py`
   - `data/ground_truth/hyde_eval_dataset.json`
+
+## Exp-033: Jev 1.14 Router Full Benchmark (30 November 2026)
+
+- **Hipotesis**: Jev 1.14 (System One, hosted) dapat menggantikan centroid sebagai router utama 6 kelas tanpa fallback pada kondisi normal.
+- **Setup**:
+  - Model `jev-1.14` via `https://opencode.ai/inference/go/systemone/v1/systemone`; timeout 3.0 s; 4 worker.
+  - Dataset 6 kelas: 60 kueri exp-011 + 32 prototipe REGULATION_SOP.
+  - Dataset GT_MASTER 2 kelas: 369 COURSE_DISCOVERY + 80 REGULATION_SOP.
+- **Hasil Kuantitatif**:
+
+| Dataset | n | Accuracy | Macro F1 | P50 (ms) | P95 (ms) | Fallback | Biaya (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 6 kelas | 92 | 0.9674 | 0.9782 | 486.79 | 1244.41 | 0.0109 | 0.002182 |
+| GT_MASTER 2 kelas | 449 | 0.9265 | 0.9588 | 471.29 | 1277.53 | 0.0000 | 0.011281 |
+
+- **Temuan**:
+  1. F1 1.0000 pada CHAT_ONLY, PREREQUISITE, dan DEGREE_PLANNING (set 6 kelas).
+  2. Kesalahan 6 kelas: 1 kueri SKS → REGULATION_SOP; 1 prototipe SOP → SKS.
+  3. GT_MASTER: seluruh kesalahan COURSE_DISCOVERY → PREREQUISITE (recall 0.9295); presisi kedua kelas 1.0000.
+  4. Satu timeout pada prototipe SOP; `JEV_TIMEOUT_SECONDS` dinaikkan 1.5 → 3.0 s.
+  5. P95 latency ~1.28 s; router ini menukar latensi centroid (<0.1 ms) dengan kualitas routing.
+- **Keputusan**: Jev 1.14 menjadi router utama; centroid hanya fallback saat timeout/error/label invalid.
+- **Artefak**: `docs/exp-033_jev_router_full_benchmark/`, `scripts/evaluate_jev_router.py`, `tests/test_jev_router_eval.py`.
