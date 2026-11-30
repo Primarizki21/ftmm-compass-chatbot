@@ -1,0 +1,107 @@
+{
+  "model": "jev-1.14",
+  "endpoint": "https://opencode.ai/inference/go/systemone/v1",
+  "six_class": {
+    "n": 92,
+    "accuracy": 0.9239,
+    "macro_f1": 0.9208,
+    "per_class": {
+      "CHAT_ONLY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PREREQUISITE": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565
+      },
+      "SKS_CALCULATION": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667
+      },
+      "DEGREE_PLANNING": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "COURSE_DISCOVERY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "REGULATION_SOP": {
+        "support": 32,
+        "precision": 0.8205,
+        "recall": 1.0,
+        "f1": 0.9014
+      }
+    },
+    "confusion": {
+      "CHAT_ONLY": {
+        "CHAT_ONLY": 12
+      },
+      "PREREQUISITE": {
+        "PREREQUISITE": 11,
+        "REGULATION_SOP": 1
+      },
+      "SKS_CALCULATION": {
+        "SKS_CALCULATION": 6,
+        "REGULATION_SOP": 6
+      },
+      "DEGREE_PLANNING": {
+        "DEGREE_PLANNING": 12
+      },
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 12
+      },
+      "REGULATION_SOP": {
+        "REGULATION_SOP": 32
+      }
+    },
+    "latency_p50_ms": 428.99,
+    "latency_p95_ms": 629.46,
+    "fallback_rate": 0.0,
+    "total_cost_usd": 0.00301
+  },
+  "two_class": {
+    "n": 449,
+    "accuracy": 0.9911,
+    "macro_f1": 0.9872,
+    "per_class": {
+      "COURSE_DISCOVERY": {
+        "support": 369,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "REGULATION_SOP": {
+        "support": 80,
+        "precision": 1.0,
+        "recall": 0.95,
+        "f1": 0.9744
+      }
+    },
+    "confusion": {
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 369
+      },
+      "REGULATION_SOP": {
+        "CHAT_ONLY": 1,
+        "REGULATION_SOP": 76,
+        "PREREQUISITE": 1,
+        "SKS_CALCULATION": 2
+      }
+    },
+    "latency_p50_ms": 430.58,
+    "latency_p95_ms": 542.52,
+    "fallback_rate": 0.0,
+    "total_cost_usd": 0.015203
+  }
+}

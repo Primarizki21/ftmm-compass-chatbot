@@ -1,0 +1,112 @@
+{
+  "model": "jev-1.14",
+  "endpoint": "https://opencode.ai/inference/go/systemone/v1",
+  "route_criteria": {
+    "CHAT_ONLY": "Sapaan, obrolan umum, atau pertanyaan yang tidak membutuhkan data akademik.",
+    "PREREQUISITE": "Prasyarat atau kelayakan mengambil mata kuliah tertentu, termasuk nilai minimal, mengulang, atau boleh/tidaknya mengambil MK lanjutan. Pilih ini jika inti pertanyaan adalah prasyarat satu mata kuliah. Jika kueri meminta info mata kuliah (beban SKS, capaian pembelajaran, silabus) dan menyebut prasyarat sebagai bagian, pilih COURSE_DISCOVERY.",
+    "SKS_CALCULATION": "Batas, jatah, atau perhitungan beban SKS berdasarkan IPS. Pilih ini jika kueri menanyakan angka/jatah SKS konkret (berapa, plafon, kapasitas, hak kuota) atau perhitungan berdasarkan IPS, termasuk yang menyebut regulasi/pasal. Jika kueri hanya meminta ketentuan/kebijakan SKS tanpa angka konkret, pilih REGULATION_SOP.",
+    "DEGREE_PLANNING": "Meminta dibuatkan rencana studi lengkap, plotting semester demi semester, roadmap kelulusan, atau strategi kombinasi mata kuliah. BUKAN sekadar menanyakan daftar mata kuliah satu semester.",
+    "COURSE_DISCOVERY": "Menanyakan daftar mata kuliah pada semester tertentu, silabus, info satu mata kuliah (beban SKS, capaian pembelajaran), atau lanjutan elipsis yang masih meminta daftar mata kuliah. Prioritaskan ini di atas PREREQUISITE jika objek utama adalah info mata kuliah. BUKAN meminta rencana studi.",
+    "REGULATION_SOP": "Aturan akademik, SOP administrasi, PKL, skripsi, yudisium, cuti, UKT, MBKM, kalender akademik, atau ketentuan/kebijakan akademik. Prioritaskan ini untuk syarat program (Capstone, skripsi, PKL, yudisium), skenario kebijakan (MBKM, cuti, percepatan kelulusan), jadwal akademik, prosedur, atau ketentuan/kebijakan SKS tanpa angka konkret; BUKAN untuk angka batas SKS atau prasyarat satu mata kuliah."
+  },
+  "six_class": {
+    "n": 92,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "per_class": {
+      "CHAT_ONLY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "PREREQUISITE": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SKS_CALCULATION": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "DEGREE_PLANNING": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "COURSE_DISCOVERY": {
+        "support": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "REGULATION_SOP": {
+        "support": 32,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "confusion": {
+      "CHAT_ONLY": {
+        "CHAT_ONLY": 12
+      },
+      "PREREQUISITE": {
+        "PREREQUISITE": 12
+      },
+      "SKS_CALCULATION": {
+        "SKS_CALCULATION": 12
+      },
+      "DEGREE_PLANNING": {
+        "DEGREE_PLANNING": 12
+      },
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 12
+      },
+      "REGULATION_SOP": {
+        "REGULATION_SOP": 32
+      }
+    },
+    "latency_p50_ms": 441.76,
+    "latency_p95_ms": 578.14,
+    "fallback_rate": 0.0,
+    "total_cost_usd": 0.003304
+  },
+  "two_class": {
+    "n": 449,
+    "accuracy": 0.9866,
+    "macro_f1": 0.9831,
+    "per_class": {
+      "COURSE_DISCOVERY": {
+        "support": 369,
+        "precision": 1.0,
+        "recall": 0.9973,
+        "f1": 0.9986
+      },
+      "REGULATION_SOP": {
+        "support": 80,
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1": 0.9677
+      }
+    },
+    "confusion": {
+      "COURSE_DISCOVERY": {
+        "COURSE_DISCOVERY": 368,
+        "FALLBACK_ALL": 1
+      },
+      "REGULATION_SOP": {
+        "REGULATION_SOP": 75,
+        "SKS_CALCULATION": 5
+      }
+    },
+    "latency_p50_ms": 441.36,
+    "latency_p95_ms": 628.48,
+    "fallback_rate": 0.0022,
+    "total_cost_usd": 0.016599
+  }
+}

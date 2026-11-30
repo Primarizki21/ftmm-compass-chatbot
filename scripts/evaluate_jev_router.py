@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Evaluasi routing Jev 1.14 pada set berlabel 6 kelas dan 2 kelas GT_MASTER."""
 
+import argparse
 import csv
 import json
 import statistics
@@ -16,8 +17,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.engine.decider import DecisionCategory, PROTOTYPES, System1Decider
+from src.engine.jev_decider import JEV_ROUTE_CRITERIA
 
-OUTPUT_DIR = PROJECT_ROOT / "docs" / "exp-033_jev_router_full_benchmark"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "docs" / "exp-033_jev_router_full_benchmark"
 EXP011 = (
     PROJECT_ROOT
     / "docs"
@@ -261,7 +263,11 @@ def load_existing_traces(trace_path: Path) -> list[dict]:
 
 
 def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    args = parser.parse_args()
+    output_dir = args.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
     decider = System1Decider(backend="jev")
     decider._initialized = True  # Jev tidak membaca centroid; hindari embedding prototype.
     decider.centroid_matrix = np.zeros((6, 768), dtype=np.float32)
@@ -273,7 +279,7 @@ def main() -> None:
     print("Memuat set GT_MASTER 2 kelas...", flush=True)
     two_rows = load_two_class_rows()
 
-    trace_path = OUTPUT_DIR / "benchmark_raw_traces.jsonl"
+    trace_path = output_dir / "benchmark_raw_traces.jsonl"
     existing = load_existing_traces(trace_path)
     existing_ids = {trace["id"] for trace in existing}
     six_pending = [row for row in six_rows if row["id"] not in existing_ids]
@@ -296,11 +302,12 @@ def main() -> None:
     results = {
         "model": decider.jev_client.model,
         "endpoint": decider.jev_client.base_url,
+        "route_criteria": JEV_ROUTE_CRITERIA,
         "six_class": evaluate(six_traces, SIX_CLASSES),
         "two_class": evaluate(two_traces, ["COURSE_DISCOVERY", "REGULATION_SOP"]),
     }
 
-    (OUTPUT_DIR / "benchmark_results.json").write_text(
+    (output_dir / "benchmark_results.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     rows = []
@@ -311,10 +318,10 @@ def main() -> None:
         for label, item in payload["per_class"].items():
             for metric, value in item.items():
                 rows.append({"dataset": dataset, "metric": f"{label}.{metric}", "value": value})
-    write_csv(OUTPUT_DIR / "benchmark_metrics.csv", rows)
-    write_summary(OUTPUT_DIR / "benchmark_summary.md", results)
-    (OUTPUT_DIR / "README.md").write_text(
-        "# Exp-033: Jev Router Benchmark\n\n"
+    write_csv(output_dir / "benchmark_metrics.csv", rows)
+    write_summary(output_dir / "benchmark_summary.md", results)
+    (output_dir / "README.md").write_text(
+        f"# Jev Router Benchmark: {output_dir.name}\n\n"
         "Jalankan: `uv run --env-file .env python scripts/evaluate_jev_router.py`\n\n"
         "Artefak: `benchmark_summary.md`, `benchmark_metrics.csv`, "
         "`benchmark_results.json`, `benchmark_raw_traces.jsonl`.\n",

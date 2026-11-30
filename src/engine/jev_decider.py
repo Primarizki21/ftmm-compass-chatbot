@@ -9,11 +9,37 @@ logger = logging.getLogger(__name__)
 
 JEV_ROUTE_CRITERIA: dict[str, str] = {
     "CHAT_ONLY": "Sapaan, obrolan umum, atau pertanyaan yang tidak membutuhkan data akademik.",
-    "PREREQUISITE": "Prasyarat atau kelayakan mengambil mata kuliah tertentu.",
-    "SKS_CALCULATION": "Batas, jatah, atau perhitungan beban SKS berdasarkan IPS.",
-    "DEGREE_PLANNING": "Meminta dibuatkan rencana studi lengkap, plotting semester demi semester, roadmap kelulusan, atau strategi kombinasi mata kuliah. BUKAN sekadar menanyakan daftar mata kuliah satu semester.",
-    "COURSE_DISCOVERY": "Menanyakan daftar mata kuliah pada semester tertentu, silabus, info satu mata kuliah, atau lanjutan elipsis yang masih meminta daftar mata kuliah. BUKAN meminta rencana studi.",
-    "REGULATION_SOP": "Aturan akademik, SOP administrasi, PKL, skripsi, yudisium, cuti, atau UKT.",
+    "PREREQUISITE": (
+        "Prasyarat atau kelayakan mengambil mata kuliah tertentu, termasuk nilai minimal, "
+        "mengulang, atau boleh/tidaknya mengambil MK lanjutan. Pilih ini jika inti pertanyaan "
+        "adalah prasyarat satu mata kuliah. Jika kueri meminta info mata kuliah (beban SKS, "
+        "capaian pembelajaran, silabus) dan menyebut prasyarat sebagai bagian, pilih "
+        "COURSE_DISCOVERY."
+    ),
+    "SKS_CALCULATION": (
+        "Batas, jatah, atau perhitungan beban SKS berdasarkan IPS. Pilih ini jika kueri "
+        "menanyakan angka/jatah SKS konkret (berapa, plafon, kapasitas, hak kuota) atau "
+        "perhitungan berdasarkan IPS, termasuk yang menyebut regulasi/pasal. Jika kueri hanya "
+        "meminta ketentuan/kebijakan SKS tanpa angka konkret, pilih REGULATION_SOP."
+    ),
+    "DEGREE_PLANNING": (
+        "Meminta dibuatkan rencana studi lengkap, plotting semester demi semester, roadmap "
+        "kelulusan, atau strategi kombinasi mata kuliah. BUKAN sekadar menanyakan daftar mata "
+        "kuliah satu semester."
+    ),
+    "COURSE_DISCOVERY": (
+        "Menanyakan daftar mata kuliah pada semester tertentu, silabus, info satu mata kuliah "
+        "(beban SKS, capaian pembelajaran), atau lanjutan elipsis yang masih meminta daftar "
+        "mata kuliah. Prioritaskan ini di atas PREREQUISITE jika objek utama adalah info mata "
+        "kuliah. BUKAN meminta rencana studi."
+    ),
+    "REGULATION_SOP": (
+        "Aturan akademik, SOP administrasi, PKL, skripsi, yudisium, cuti, UKT, MBKM, kalender "
+        "akademik, atau ketentuan/kebijakan akademik. Prioritaskan ini untuk syarat program "
+        "(Capstone, skripsi, PKL, yudisium), skenario kebijakan (MBKM, cuti, percepatan "
+        "kelulusan), jadwal akademik, prosedur, atau ketentuan/kebijakan SKS tanpa angka "
+        "konkret; BUKAN untuk angka batas SKS atau prasyarat satu mata kuliah."
+    ),
 }
 
 

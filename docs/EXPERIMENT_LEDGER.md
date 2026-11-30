@@ -1284,3 +1284,26 @@
   4. Run ground truth `llama3.2:3b` (BERT F1 0.7776) dicatat historis; kualitas generasi bukan klaim riset.
 - **Keputusan**: Repo eval dibekukan secara lokal (tag + bundle), tidak di-push; angka retrieval masuk buku induk. Kandidat produksi tetap Dense/Hybrid RRF; reformulasi hanya untuk jalur latency-tolerant.
 - **Artefak**: `docs/exp-035_eval_repo_retrieval_sync/`, `scripts/sync_eval_repo_ledger.py`, `tests/test_eval_repo_ledger_sync.py`.
+
+## Exp-036–037: Kalibrasi Precedence Router Jev (1 Desember 2026)
+
+- **Tujuan**: Mengurangi misroute `COURSE_DISCOVERY → PREREQUISITE` dan kebijakan SKS tanpa merusak kelas lain.
+- **Varian prompt**:
+  - Exp-033: baseline tanpa precedence.
+  - Exp-036: precedence pertama; SKS policy dipaksa ke REGULATION_SOP.
+  - Exp-037: precedence seimbang; angka SKS konkret tetap SKS, skenario kebijakan (MBKM/cuti/percepatan/Capstone) ke REGULATION_SOP.
+- **Hasil Kuantitatif**:
+
+| Varian | 6 kelas | GT_MASTER 2 kelas | P50 6 kelas | P95 2 kelas | Fallback | Total biaya |
+|---|---:|---:|---:|---:|---:|---:|
+| Exp-033 baseline | 96.74% | 92.65% | 486.79 ms | 1277.53 ms | 0.00% | $0.013463 |
+| Exp-036 precedence v1 | 92.39% | 99.11% | 428.99 ms | 542.52 ms | 0.00% | $0.018213 |
+| **Exp-037 balanced** | **100.00%** | **98.66%** | **441.76 ms** | **628.48 ms** | **0.22%** | **$0.019903** |
+
+- **Temuan**:
+  1. Exp-036 membuktikan precedence menaikkan 2 kelas ke 99.11%, tetapi menghukum 6 kelas (SKS → REGULATION_SOP) hingga 92.39%; tidak diadopsi.
+  2. Exp-037 menyeimbangkan: 6 kelas 92/92; 2 kelas 443/449. Sisa 6 error: 5 skenario kebijakan SKS yang masih diprediksi SKS, 1 fallback timeout.
+  3. P95 turun dari ~1.28 s ke ~0.63 s; biaya naik tipis karena input kriteria lebih panjang.
+  4. 100% pada 6 kelas adalah set kecil (n=92) dan tidak menjamin generalisasi; risiko overfit terhadap contoh benchmark.
+- **Keputusan**: Prompt Exp-037 diadopsi. `benchmark_results.json` sekarang merekam `route_criteria` untuk reproduksi. E2e tetap memakai hasil Exp-034; re-run e2e ditunda sampai kuota diperbarui.
+- **Artefak**: `docs/exp-036_jev_prompt_precedence/`, `docs/exp-037_jev_precedence_balanced/`, `scripts/evaluate_jev_router.py`, `src/engine/jev_decider.py`.
