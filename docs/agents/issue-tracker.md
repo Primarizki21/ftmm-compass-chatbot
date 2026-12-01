@@ -2,7 +2,13 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
-Repo: `Primarizki21/ftmm-compass-chatbot`. Trello remains the sprint board (card + DoD checklist per `AGENTS.md`); GitHub issues are the request/bug surface the engineering skills read and write.
+Repo: `Primarizki21/ftmm-compass-chatbot`.
+
+## Two surfaces, no duplication
+
+- **Trello** is the sprint board and the SSOT for sprint work: one card per task, PIC, `Definition of Done (DoD)` checklist, benchmark evidence, experiment attachments. Governed by the Trello MCP protocol in `AGENTS.md`.
+- **GitHub Issues** is this tracker: repo-level work that is not a sprint card — bugs, refactors, dependency and documentation chores, design discussion. This is what the engineering skills read and write.
+- One item lives on one surface. Never copy a sprint card into GitHub. An issue that is promoted into a sprint is closed with a comment linking its Trello card.
 
 ## Conventions
 

@@ -44,10 +44,10 @@ cache/
 .cache/
 
 # Local AI Agent instructions & notes (Confidential / Internal)
-AGENTS.md
 agents.md
 *AGENT*.md
 *agent*.md
+!AGENTS.md
 CLAUDE.md
 .agents/
 .omp/
