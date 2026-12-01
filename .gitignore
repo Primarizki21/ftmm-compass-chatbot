@@ -32,7 +32,10 @@ DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 TRELLO_KNOWLEDGE.md
 Ekstrak/
-data/
+data/*
+!data/ground_truth/
+data/ground_truth/*
+!data/ground_truth/literatur.json
 
 # Vector database & persistent caches
 *.faiss
