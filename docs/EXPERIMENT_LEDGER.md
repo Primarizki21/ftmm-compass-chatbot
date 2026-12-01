@@ -1333,3 +1333,34 @@
 - **Routing errors**: 7/449 (2 fallback karena timeout/502 Jev, 5 skenario kebijakan SKS). Service Jev sempat 502/timeout; akurasi 98.44% sedikit di bawah Exp-037 (98.66%) karena gangguan jaringan, bukan prompt.
 - **Keputusan**: Arsitektur deterministic-tool-first tervalidasi pada e2e fresh. Baseline baru: P50 ~206 ms, 37.8 token/turn, tanpa penurunan retrieval/routing berarti. Exp-038 (routing-only dengan generasi cached) dibuang.
 - **Artefak**: `docs/exp-039_e2e_fresh_precedence/`, `scripts/evaluate_holistic_gt_master.py` (`--fresh-hybrid`).
+
+## Exp-040: Komparasi Pure CAG vs Pure RAG (1 Desember 2026)
+
+- **Tujuan**: Mengukur baseline Pure CAG dan Pure RAG pada 449 QA `GT_MASTER` dengan generator hosted dan tanpa cache, sebagai pembanding Hybrid Exp-039.
+- **Setup**: `LLM_BACKEND=opencode`, `deepseek-v4.1-flash`, embedding lokal `nomic-embed-text-v2-moe`, FAISS 369 MK. Pure CAG: system prompt statis (regulasi, 8 SOP, profil prodi), 0 ms retrieval. Pure RAG: FAISS top-3 setiap turn.
+- **Hasil Kuantitatif (449 QA, 0 error jawaban)**:
+
+| Arsitektur | Fact Recall | Semantic Sim | Mean Latency | P50 | P95 | Tokens / Turn |
+|---|---:|---:|---:|---:|---:|---:|
+| Pure CAG | 70.88% | 0.6823 | 4192.9 ms | 4092.6 ms | 5625.7 ms | 340.0 |
+| Pure RAG | **81.60%** | **0.8377** | 3471.3 ms | 3358.8 ms | 4651.8 ms | 256.8 |
+| **Hybrid RAG-CAG (Exp-039)** | 58.44% | 0.6312 | **808.2 ms** | **206.4 ms** | **4113.4 ms** | **37.8** |
+
+- **Per kategori (fact recall / P50)**:
+
+| Kategori | Pure CAG | Pure RAG | Hybrid |
+|---|---:|---:|---:|
+| Silabus Wajib (n=297) | 79.57% / 4092 ms | **94.85%** / 3320 ms | 62.26% / 196 ms |
+| Silabus Pilihan (n=72) | 80.02% / 4085 ms | **94.71%** / 3292 ms | 64.76% / 203 ms |
+| Regulasi Akademik (n=62) | 29.67% / 4201 ms | 22.63% / 3786 ms | **38.62%** / 3777 ms |
+| SOP Layanan (n=18) | 32.99% / 4191 ms | 13.67% / 3499 ms | **38.42%** / 3994 ms |
+
+- **Temuan**:
+  1. **Pure RAG mendominasi Pure CAG** pada korpus ini: recall +10.7 pp, semantic +0.155, P50 18% lebih cepat, token 24% lebih sedikit. CAG tanpa retrieval tidak lagi kompetitif sebagai arsitektur mandiri.
+  2. **Hybrid adalah pemenang latensi/biaya**: P50 16.3x lebih cepat dan 6.8x lebih sedikit token daripada RAG, karena 372/449 giliran dijawab tool deterministik. Namun recall turun 23.2 pp.
+  3. **Hybrid unggul pada regulasi/SOP**, domain yang memang dilayani CAG + generator; RAG murni paling lemah di sana karena chunk silabus tidak memuat aturan akademik.
+  4. **Caveat metrik**: fact recall menghukum jawaban tool yang ringkas (daftar MK tanpa prosa SKS/prasyarat). Penurunan recall Hybrid di kategori silabus sebagian merupakan artefak metrik, bukan bukti jawaban lebih buruk; uji adekuasi manusia belum dijalankan.
+  5. **Routing**: 98.89% (5 error: 1 timeout Jev + 4 kebijakan SKS), FRR 1.34%, routing P50 613 ms. Run ini lebih stabil daripada Exp-039 (2 timeout).
+  6. **Hardware**: peak VRAM 795 MiB, swap 8.1 MiB; tidak ada generator lokal.
+- **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG mandiri ditolak. Bab 4 harus menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
+- **Artefak**: `docs/exp-040_cag_rag_comparison/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`).

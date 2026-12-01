@@ -624,6 +624,19 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         if tool_turns
         else f"2. **Beban generasi:** seluruh {gen_turns} giliran memakai generator; tidak ada jalur tool deterministik."
     )
+    tradeoff_line = ""
+    if "Pure RAG" in arch and "Pure CAG" in arch:
+        rag, cag = arch["Pure RAG"], arch["Pure CAG"]
+        tradeoff_line = (
+            f"5. **Trade-off murni:** Pure RAG fact recall {rag['mean_fact_recall']*100:.2f}% vs "
+            f"Pure CAG {cag['mean_fact_recall']*100:.2f}%; RAG unggul pada recall dan semantic similarity, "
+            "CAG tanpa retrieval tetap lebih lambat pada korpus ini."
+        )
+    note_line = (
+        "> Catatan: kualitas generasi bukan objek klaim riset; metrik utama adalah routing dan retrieval."
+        if "Hybrid RAG-CAG" in arch
+        else "> Catatan: fact recall mengukur kelengkapan konten jawaban; kualitas sintaksis model bukan klaim riset."
+    )
 
     lines = [
         f"# Laporan Evaluasi Holistik {arch_label} pada Master Ground Truth\n",
@@ -671,8 +684,9 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         routing_line,
         f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; bukan nol, tetapi tidak menolak kueri akademik legal secara masif.",
         f"4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur {hw['peak_vram_mib']:.1f} MiB.",
+        tradeoff_line,
         "",
-        "> Catatan: kualitas generasi bukan objek klaim riset; metrik utama adalah routing dan retrieval.",
+        note_line,
     ])
 
     with open(output_path, "w", encoding="utf-8") as f:
@@ -691,6 +705,18 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
     tool_turns = results.get("deterministic_tool_turns", 0)
     gen_turns = results.get("generator_turns", 0)
     backend = os.getenv("LLM_BACKEND", "unknown")
+    tool_line = (
+        "- **Tool execution**: deterministik berdasarkan label rute.\n"
+        if "Hybrid RAG-CAG" in arch
+        else "- **Tool execution**: tidak ada; seluruh jawaban dihasilkan generator.\n"
+    )
+    mechanism_lines = []
+    if "Pure CAG" in arch:
+        mechanism_lines.append("- **Pure CAG**: system prompt statis (regulasi, 8 SOP, profil prodi); 0 ms retrieval.")
+    if "Pure RAG" in arch:
+        mechanism_lines.append("- **Pure RAG**: FAISS dense retrieval top-3 setiap turn.")
+    if "Hybrid RAG-CAG" in arch:
+        mechanism_lines.append("- **Hybrid RAG-CAG**: rute Jev; tool deterministik untuk kurikulum, CAG/RAG untuk regulasi.")
 
     lines = [
         f"# Evaluasi Holistik {arch_label} pada Master Ground Truth\n",
@@ -702,7 +728,8 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
         f"- **Generator**: `{gen_model}` via backend `{backend}`; reasoning dimatikan.",
         f"- **Embedding**: `{emb_model}` (768d) via Ollama.",
         "- **Router**: Jev 1.14; centroid hanya fallback.",
-        "- **Tool execution**: deterministik berdasarkan label rute.\n",
+        tool_line,
+        *mechanism_lines,
         "---",
         "## Ringkasan Temuan Empiris",
         "### 1. Kinerja Lapisan Pengarah & Temu Balik Informasi",

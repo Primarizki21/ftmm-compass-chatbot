@@ -1,0 +1,13 @@
+source_type,architecture,n,mean_fact_recall,mean_semantic_sim,p50_latency_ms,p95_latency_ms,mean_tokens
+Silabus Wajib,Pure CAG,297,0.7957,0.6747,4092.4,5578.6,346.4
+Silabus Wajib,Pure RAG,297,0.9485,0.8736,3320.2,4647.9,263.1
+Silabus Wajib,Hybrid RAG-CAG,297,0.6226,0.6091,195.6,377.6,0.0
+Silabus Pilihan,Pure CAG,72,0.8002,0.6794,4084.6,5315.1,330.5
+Silabus Pilihan,Pure RAG,72,0.9471,0.8876,3291.6,4204.4,233.0
+Silabus Pilihan,Hybrid RAG-CAG,72,0.6476,0.6127,203.2,379.7,4.1
+Regulasi Akademik,Pure CAG,62,0.2967,0.6993,4200.9,5938.1,326.4
+Regulasi Akademik,Pure RAG,62,0.2263,0.6605,3786.1,5070.3,260.7
+Regulasi Akademik,Hybrid RAG-CAG,62,0.3862,0.7226,3776.9,4670.4,205.0
+SOP Layanan,Pure CAG,18,0.3299,0.7612,4190.9,5971.2,317.6
+SOP Layanan,Pure RAG,18,0.1367,0.6559,3498.7,5299.4,232.9
+SOP Layanan,Hybrid RAG-CAG,18,0.3842,0.7544,3993.7,4626.0,220.5
