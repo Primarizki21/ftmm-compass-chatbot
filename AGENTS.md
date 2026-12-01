@@ -388,13 +388,15 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
      - Berkas binary PDF (`*.pdf`, `papers/*.pdf`) **DILARANG KERAS di-commit atau di-track di Git** demi mencegah pembengkakan repositori.
      - Agen **DILARANG membaca binary PDF mentah** ke dalam konteks obrolan (wajib membaca berkas Markdown hasil ekstraksi `papers/<slug>.md`).
    - **Prosedur Ekstraksi Deterministik**:
-     Ekstraksi mengutamakan *PyMuPDF (`fitz`)* untuk parsing digital tingkat tinggi (hierarki heading, metadata, abstrak, formula matematis, dan tabel), dengan *fallback otomatis ke OCR Tesseract* (`/usr/bin/tesseract`) bila terdeteksi halaman hasil pindaian (*scanned bitmap*):
+     Ekstraksi mengutamakan *PyMuPDF (`fitz`)* untuk parsing digital tingkat tinggi (hierarki heading, metadata, abstrak, formula matematis, dan tabel), dengan *fallback otomatis ke OCR Tesseract* (`/usr/bin/tesseract`) bila terdeteksi halaman hasil pindaian (*scanned bitmap*). Entry point lokal `papers/` membungkus implementasi kanonik di `scripts/extract_paper_to_md.py`:
      ```bash
-     uv run python scripts/extract_paper_to_md.py papers/<nama_file>.pdf
+     uv run python papers/extract_paper_to_md.py papers/<nama_file>.pdf
      # atau memproses seluruh direktori:
-     uv run python scripts/extract_paper_to_md.py --all-in-papers
+     uv run python papers/extract_paper_to_md.py --all-in-papers
+     # regenerasi index literatur:
+     uv run python papers/build_literature_index.py
      ```
-     Agen AI yang membutuhkan literatur ilmiah wajib membaca berkas `.md` hasil ekstraksi tersebut dengan selektor rentang baris sempit (`path: "papers/<file>.md:N-M"`).
+     Agen AI yang membutuhkan literatur ilmiah wajib membaca `papers/LITERATURE_INDEX.md` untuk menemukan pasangan PDF/Markdown, lalu membaca berkas `.md` hasil ekstraksi dengan selektor rentang baris sempit (`path: "papers/<file>.md:N-M"`). Seluruh `papers/` di-gitignore; PDF, Markdown, dan index bersifat lokal.
 9. **Standarisasi Pengelolaan Dataset Kurikulum (JSON SSOT) & Kompilasi FAISS (Strict Workflow)**:
    - **Prinsip JSON SSOT**: Berkas `data/courses_catalog.json` adalah Single Source of Truth kurikulum mata kuliah 5 prodi FTMM (369 mata kuliah).
    - **DILARANG KERAS Memanipulasi File Biner FAISS/PKL Secara Langsung**: File `.faiss` dan `.pkl` adalah artefak cache kompilasi turunan. Setiap penambahan mata kuliah baru, pengubahan prasyarat, koreksi deskripsi, atau pembaruan semester **WAJIB** dilakukan pada `data/courses_catalog.json`.
