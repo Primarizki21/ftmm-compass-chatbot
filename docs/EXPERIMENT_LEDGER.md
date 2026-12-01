@@ -1355,12 +1355,13 @@
 | Regulasi Akademik (n=62) | 29.67% / 4201 ms | 22.63% / 3786 ms | **38.62%** / 3777 ms |
 | SOP Layanan (n=18) | 32.99% / 4191 ms | 13.67% / 3499 ms | **38.42%** / 3994 ms |
 
+- **Confound sumber pengetahuan**: Exp-040 membandingkan sistem deployed, bukan mekanisme murni. Pure CAG hanya melihat regulasi/SOP/profil; Pure RAG hanya mengambil chunk silabus. Klaim mekanisme menunggu eksperimen stratified pasca-renew dengan korpus identik.
 - **Temuan**:
-  1. **Pure RAG mendominasi Pure CAG** pada korpus ini: recall +10.7 pp, semantic +0.155, P50 18% lebih cepat, token 24% lebih sedikit. CAG tanpa retrieval tidak lagi kompetitif sebagai arsitektur mandiri.
+  1. **Pada konfigurasi deployed, Pure RAG unggul di silabus**: recall +10.7 pp, semantic +0.155, P50 18% lebih cepat, token 24% lebih sedikit daripada CAG. Ini bukan bukti bahwa mekanisme RAG mengalahkan CAG secara umum.
   2. **Hybrid adalah pemenang latensi/biaya**: P50 16.3x lebih cepat dan 6.8x lebih sedikit token daripada RAG, karena 372/449 giliran dijawab tool deterministik. Namun recall turun 23.2 pp.
   3. **Hybrid unggul pada regulasi/SOP**, domain yang memang dilayani CAG + generator; RAG murni paling lemah di sana karena chunk silabus tidak memuat aturan akademik.
   4. **Caveat metrik**: fact recall menghukum jawaban tool yang ringkas (daftar MK tanpa prosa SKS/prasyarat). Penurunan recall Hybrid di kategori silabus sebagian merupakan artefak metrik, bukan bukti jawaban lebih buruk; uji adekuasi manusia belum dijalankan.
   5. **Routing**: 98.89% (5 error: 1 timeout Jev + 4 kebijakan SKS), FRR 1.34%, routing P50 613 ms. Run ini lebih stabil daripada Exp-039 (2 timeout).
   6. **Hardware**: peak VRAM 795 MiB, swap 8.1 MiB; tidak ada generator lokal.
-- **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG mandiri ditolak. Bab 4 harus menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
+- **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG produksi tetap dipakai untuk regulasi/SOP. CAG full-corpus menunggu stratified pasca-renew; Bab 4 menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
 - **Artefak**: `docs/exp-040_cag_rag_comparison/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`).
