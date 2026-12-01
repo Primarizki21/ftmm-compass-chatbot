@@ -54,6 +54,8 @@ CLAUDE.md
 PLAN_*.md
 *plan*.md
 *PLAN*.md
+# Paper Markdown is agent-readable and tracked; scratchpad globs above must not hide it
+!papers/*.md
 
 # Archives & Bundles
 *.zip
