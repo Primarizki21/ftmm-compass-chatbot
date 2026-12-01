@@ -22,7 +22,6 @@ venv/
 # Confidential Knowledge Base & Documents (DO NOT COMMIT)
 *.pdf
 *.PDF
-papers/
 data/papers/
 data/pdf/
 knowledge_base_riset_chatbot_rag_cag_intent_classification.md*

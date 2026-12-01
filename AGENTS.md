@@ -396,7 +396,7 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
      # regenerasi index literatur:
      uv run python papers/build_literature_index.py
      ```
-     Agen AI yang membutuhkan literatur ilmiah wajib membaca `papers/LITERATURE_INDEX.md` untuk menemukan pasangan PDF/Markdown, lalu membaca berkas `.md` hasil ekstraksi dengan selektor rentang baris sempit (`path: "papers/<file>.md:N-M"`). Seluruh `papers/` di-gitignore; PDF, Markdown, dan index bersifat lokal.
+     Agen AI yang membutuhkan literatur ilmiah wajib membaca `papers/LITERATURE_INDEX.md` untuk menemukan pasangan PDF/Markdown, lalu membaca berkas `.md` hasil ekstraksi dengan selektor rentang baris sempit (`path: "papers/<file>.md:N-M"`). PDF di-gitignore; Markdown, index, dan script di `papers/` di-track agar tidak membloat repository.
 9. **Standarisasi Pengelolaan Dataset Kurikulum (JSON SSOT) & Kompilasi FAISS (Strict Workflow)**:
    - **Prinsip JSON SSOT**: Berkas `data/courses_catalog.json` adalah Single Source of Truth kurikulum mata kuliah 5 prodi FTMM (369 mata kuliah).
    - **DILARANG KERAS Memanipulasi File Biner FAISS/PKL Secara Langsung**: File `.faiss` dan `.pkl` adalah artefak cache kompilasi turunan. Setiap penambahan mata kuliah baru, pengubahan prasyarat, koreksi deskripsi, atau pembaruan semester **WAJIB** dilakukan pada `data/courses_catalog.json`.
