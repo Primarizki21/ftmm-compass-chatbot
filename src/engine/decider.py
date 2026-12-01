@@ -1,5 +1,6 @@
 import os
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+import logging
 from enum import Enum
 from pathlib import Path
 import time
@@ -8,7 +9,10 @@ import numpy as np
 import ollama
 
 from src.engine.base import get_ollama_client
+from src.engine.jev_decider import JevDecisionClient
 from src.engine.tools import ACADEMIC_TOOL_DEFINITIONS
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 CENTROIDS_PATH = Path("data/decider_centroids.npz")
@@ -155,6 +159,8 @@ class DecisionResult(NamedTuple):
     scores: dict[str, float]
     margin: float = 0.0
     query_vec: np.ndarray | None = None
+    cost_usd: float = 0.0
+    backend: str = "centroid"
 
 
 class System1Decider:
@@ -174,9 +180,16 @@ class System1Decider:
         min_confidence_threshold: float = 0.35,
         margin_threshold: float = 0.012,
         model_instance: Any = None,
+        jev_client: Any = None,
     ):
         self.embed_model = embed_model
-        self.backend = "ollama"
+        self.backend = (backend or os.getenv("DECIDER_BACKEND", "centroid")).strip().lower()
+        self.centroid_fallback = os.getenv(
+            "ENABLE_CENTROID_FALLBACK", "true"
+        ).strip().lower() in ("1", "true", "yes")
+        self.jev_client = jev_client
+        if self.backend == "jev" and self.jev_client is None:
+            self.jev_client = JevDecisionClient()
         self.centroids_path = Path(centroids_path) if centroids_path is not None else CENTROIDS_PATH
         self.mrl_dim = mrl_dim
         self.min_confidence_threshold = min_confidence_threshold
@@ -291,6 +304,45 @@ class System1Decider:
         norm = np.linalg.norm(q_vec)
         if norm > 0:
             q_vec = q_vec / norm
+
+        if self.backend == "jev" and self.jev_client is not None:
+            try:
+                jres = self.jev_client.decide(query)
+                chosen_cat = DecisionCategory(jres.category)
+                if chosen_cat == DecisionCategory.FALLBACK_ALL:
+                    raise ValueError("Jev returned FALLBACK_ALL")
+                scores = {str(k): float(v) for k, v in jres.probabilities.items()}
+                ranked = sorted(scores.values(), reverse=True)
+                margin = (ranked[0] - ranked[1]) if len(ranked) > 1 else 0.0
+                tool_names = CATEGORY_TOOL_NAMES[chosen_cat]
+                selected_tools = (
+                    [
+                        t
+                        for t in ACADEMIC_TOOL_DEFINITIONS
+                        if t["function"]["name"] in tool_names
+                    ]
+                    if tool_names
+                    else None
+                )
+                return DecisionResult(
+                    category=chosen_cat,
+                    confidence=float(jres.confidence),
+                    selected_tools=selected_tools,
+                    latency_ms=(time.perf_counter() - t0) * 1000.0,
+                    embedding_latency_ms=t_embed_ms,
+                    scores=scores,
+                    margin=margin,
+                    query_vec=q_vec,
+                    cost_usd=float(getattr(jres, "cost_usd", 0.0) or 0.0),
+                    backend="jev",
+                )
+            except Exception as exc:
+                if not self.centroid_fallback:
+                    raise
+                logger.warning(
+                    "Jev decision failed (%s); falling back to centroid.", exc
+                )
+
         # 2. Matrix Dot Product: s = C · q
         # 2. Matrix Dot Product: s = max(C · q, E · q)
         centroid_sims = np.dot(self.centroid_matrix, q_vec)

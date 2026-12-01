@@ -45,6 +45,9 @@ class StudentProfile(BaseModel):
     minat_fokus: list[str] = Field(default_factory=list)
     target_kelulusan_semester: int = 8
     maks_sks_per_semester: int = 24
+    ips_terakhir: float | None = Field(None, ge=0.0, le=4.0)
+    ipk: float | None = Field(None, ge=0.0, le=4.0)
+    sks_lulus: int | None = Field(None, ge=0, le=160)
     is_confirmed_by_user: bool = False
 
 
@@ -112,6 +115,13 @@ class NineRouterHealthDetail(BaseModel):
     default_model: str
 
 
+class OpenCodeHealthDetail(BaseModel):
+    online: bool
+    base_url: str
+    models_url: str
+    default_model: str
+
+
 
 class HealthResponse(BaseModel):
     status: str = "healthy"
@@ -120,12 +130,14 @@ class HealthResponse(BaseModel):
     bonsai_online: bool = False
     ollama_online: bool = True
     nine_router_online: bool = False
+    opencode_online: bool = False
     generator_model: str = "bonsai-2-4b"
     embedding_model: str = "nomic-embed-text-v2-moe"
     default_model: str = "bonsai-2-4b"
     bonsai: BonsaiHealthDetail | None = None
     ollama: OllamaHealthDetail | None = None
     nine_router: NineRouterHealthDetail | None = None
+    opencode: OpenCodeHealthDetail | None = None
 
 
 class CourseItem(BaseModel):

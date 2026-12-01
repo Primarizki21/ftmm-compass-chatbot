@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from typing import Any
 import ollama
@@ -11,7 +12,7 @@ from src.engine.base import (
     LLMClientAdapter,
     clean_thinking_content,
 )
-from src.engine.decider import System1Decider, DecisionResult
+from src.engine.decider import System1Decider, DecisionResult, DecisionCategory
 from src.engine.tools import ACADEMIC_TOOL_DEFINITIONS, TOOL_REGISTRY
 from src.engine.tools.academic_tools import (
     normalize_program_studi,
@@ -19,6 +20,11 @@ from src.engine.tools.academic_tools import (
     format_course_catalog_response,
     format_degree_plan_response,
     compress_degree_plan_for_llm,
+    get_courses_by_semester,
+    search_courses,
+    calculate_sks_limit,
+    validate_prerequisites_dag,
+    generate_degree_plan,
 )
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "llama3.2:3b")
 
@@ -142,6 +148,180 @@ class ReActAgentEngine:
         self.max_steps = max_steps
         self.llm_client = llm_client or get_llm_client()
 
+    @staticmethod
+    def _extract_ips(query: str, student_profile: dict[str, Any]) -> float | None:
+        for key in ("ips_terakhir", "ips"):
+            value = student_profile.get(key)
+            if value is not None:
+                try:
+                    return float(value)
+                except (TypeError, ValueError):
+                    pass
+        match = re.search(r"\b([0-4](?:[.,]\d{1,2})?)\b", query)
+        if match:
+            return float(match.group(1).replace(",", "."))
+        return None
+
+    @staticmethod
+    def _detect_prodi(query: str, student_profile: dict[str, Any]) -> str:
+        detected = normalize_program_studi(query)
+        if detected and detected != query:
+            return detected
+        return str(student_profile.get("program_studi") or "Teknologi Sains Data")
+
+    def _generate_deterministic(
+        self,
+        query: str,
+        history: list[dict[str, str]] | None,
+        student_profile: dict[str, Any] | None,
+        decision: DecisionResult,
+    ) -> EngineResult:
+        t0 = time.perf_counter()
+        profile = student_profile or {}
+        category = decision.category
+        language = detect_query_language(query, history)
+        tools_executed: list[dict[str, Any]] = []
+        plan_payload: dict[str, Any] | None = None
+        action_type = "CHAT"
+        routing_mode = "DIRECT"
+        answer = ""
+        tokens = 0
+
+        if category == DecisionCategory.SKS_CALCULATION:
+            ips = self._extract_ips(query, profile)
+            if ips is None:
+                answer = (
+                    "Berapa IPS semester terakhir Anda? "
+                    "Batas SKS ditentukan dari IPS: >3.00 (24 SKS), 2.51–3.00 (20 SKS), "
+                    "2.00–2.50 (18 SKS), dan <2.00 (15 SKS)."
+                )
+                action_type = "CLARIFICATION"
+                routing_mode = "CAG"
+            else:
+                result = calculate_sks_limit(ips)
+                tools_executed.append(
+                    {"tool": "calculate_sks_limit", "args": {"ips": ips}, "result": result}
+                )
+                answer = result["explanation"]
+                routing_mode = "CAG"
+        elif category == DecisionCategory.PREREQUISITE:
+            passed = profile.get("riwayat_matkul_lulus") or []
+            result = validate_prerequisites_dag(query, passed)
+            tools_executed.append(
+                {
+                    "tool": "validate_prerequisites_dag",
+                    "args": {"course": query, "passed_courses": passed},
+                    "result": result,
+                }
+            )
+            answer = str(result.get("explanation") or "Prasyarat tidak ditemukan.")
+            routing_mode = "RAG"
+        elif category == DecisionCategory.COURSE_DISCOVERY:
+            prodi = self._detect_prodi(query, profile)
+            semester = extract_semester_from_text(query) or profile.get("semester_saat_ini")
+            if semester:
+                result = get_courses_by_semester(prodi, int(semester))
+                tools_executed.append(
+                    {
+                        "tool": "get_courses_by_semester",
+                        "args": {"program_studi": prodi, "semester": int(semester)},
+                        "result": result,
+                    }
+                )
+                answer = format_course_catalog_response(result, language)
+            else:
+                result = search_courses(query, prodi=prodi, top_k=5)
+                tools_executed.append(
+                    {
+                        "tool": "search_courses",
+                        "args": {"query": query, "prodi": prodi},
+                        "result": result,
+                    }
+                )
+                if result:
+                    lines = [f"- **[{r['kode_mk']}] {r['nama_mk']}**" for r in result]
+                    answer = "Mata kuliah yang paling relevan:\n" + "\n".join(lines)
+                else:
+                    answer = "Tidak ditemukan mata kuliah yang sesuai dengan kueri tersebut."
+            routing_mode = "RAG"
+        elif category == DecisionCategory.DEGREE_PLANNING:
+            prodi = self._detect_prodi(query, profile)
+            current_semester = int(
+                profile.get("semester_saat_ini")
+                or extract_semester_from_text(query)
+                or 1
+            )
+            plan = generate_degree_plan(
+                program_studi=prodi,
+                current_semester=current_semester,
+                target_semester=int(profile.get("target_kelulusan_semester") or 8),
+                passed_courses=profile.get("riwayat_matkul_lulus") or [],
+                focus_tracks=profile.get("minat_fokus") or [],
+                max_sks_per_sem=int(profile.get("maks_sks_per_semester") or 24),
+            )
+            tools_executed.append(
+                {
+                    "tool": "generate_degree_plan",
+                    "args": {
+                        "program_studi": prodi,
+                        "current_semester": current_semester,
+                    },
+                    "result": plan,
+                }
+            )
+            plan_payload = plan
+            action_type = "PLAN_GENERATED"
+            answer = format_degree_plan_response(plan, language)
+            routing_mode = "HYBRID"
+        else:
+            sys_content = REACT_SYSTEM_PROMPT
+            if profile:
+                sys_content = (
+                    f"{sys_content}\n\n[PROFIL MAHASISWA]:\n"
+                    f"- Program Studi: {profile.get('program_studi', 'Belum ditentukan')}\n"
+                    f"- Semester Saat Ini: {profile.get('semester_saat_ini', 1)}\n"
+                    f"- SKS Lulus: {profile.get('sks_lulus', 'Belum ada data')}\n"
+                    f"- IPK: {profile.get('ipk', 'Belum ada data')}\n"
+                    f"- IPS Terakhir: {profile.get('ips_terakhir', 'Belum ada data')}\n"
+                )
+            messages: list[dict[str, Any]] = [{"role": "system", "content": sys_content}]
+            if history:
+                messages.extend(history[-4:])
+            messages.append({"role": "user", "content": query})
+            resp = self.llm_client.chat(
+                model=self.model,
+                messages=messages,
+                options={
+                    "temperature": 0.1,
+                    "top_p": 0.9,
+                    "num_predict": int(os.getenv("OLLAMA_NUM_PREDICT", "256")),
+                    "num_ctx": DEFAULT_NUM_CTX,
+                },
+            )
+            answer = clean_thinking_content(resp.message.content.strip())
+            tokens = int(getattr(resp, "eval_count", 0) or 0)
+            routing_mode = "DIRECT"
+
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        return EngineResult(
+            answer=answer,
+            architecture="UnifiedChatEngine (Deterministic Tools)",
+            retrieved_chunks=[],
+            retrieval_latency_ms=0.0,
+            generation_latency_ms=total_ms,
+            total_latency_ms=total_ms,
+            tokens_generated=tokens,
+            routing_mode=routing_mode,
+            metadata={
+                "tools_executed": tools_executed,
+                "plan_payload": plan_payload,
+                "action_type": action_type,
+                "decider_category": category.value,
+                "decider_confidence": decision.confidence,
+                "deterministic": True,
+            },
+        )
+
     def generate_answer(
         self,
         query: str,
@@ -150,6 +330,15 @@ class ReActAgentEngine:
         precomputed_decision: DecisionResult | None = None,
     ) -> EngineResult:
         t0 = time.perf_counter()
+        if precomputed_decision is not None and os.getenv(
+            "DETERMINISTIC_TOOL_EXECUTION", "true"
+        ).strip().lower() in ("1", "true", "yes"):
+            return self._generate_deterministic(
+                query=query,
+                history=history,
+                student_profile=student_profile,
+                decision=precomputed_decision,
+            )
         active_tools, decider_telemetry = select_relevant_tools(
             query, precomputed_decision=precomputed_decision
         )
@@ -160,7 +349,9 @@ class ReActAgentEngine:
                 f"- Program Studi: {student_profile.get('program_studi', 'Belum ditentukan')} ({student_profile.get('prodi_code', '')})\n"
                 f"- Angkatan: {student_profile.get('angkatan', 'Belum ditentukan')}\n"
                 f"- Semester Saat Ini: {student_profile.get('semester_saat_ini', 1)}\n"
-                f"- SKS Kumulatif Lulus: {student_profile.get('completed_sks', student_profile.get('sks_kumulatif', 'Belum ada data'))} SKS\n"
+                f"- SKS Kumulatif Lulus: {student_profile.get('sks_lulus', student_profile.get('completed_sks', student_profile.get('sks_kumulatif', 'Belum ada data')))} SKS\n"
+                f"- IPS Terakhir: {student_profile.get('ips_terakhir', 'Belum ada data')}\n"
+                f"- IPK: {student_profile.get('ipk', 'Belum ada data')}\n"
                 f"- Mata Kuliah Lulus: {', '.join(student_profile.get('riwayat_matkul_lulus', [])) or 'Belum ada data'}\n"
                 f"- Minat/Fokus: {', '.join(student_profile.get('minat_fokus', [])) or 'Umum'}\n"
                 f"- Target Kelulusan: Semester {student_profile.get('target_kelulusan_semester', 8)}\n"

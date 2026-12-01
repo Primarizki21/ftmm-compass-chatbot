@@ -16,7 +16,8 @@ graph LR
     FE <--> GW[API Gateway Backend<br/>Mantra: FastAPI /api/v1]
     GW <--> AI[AI Engine Microservice<br/>Nauval & Ario: port 8000]
     GW <--> DB[(PostgreSQL Database<br/>Darryl: schema_v2_1_rc1)]
-    AI <--> LocalEngine[Llama 3.2 3B + Nomic Embed Text v2 MoE]
+    AI <--> HostedLLM[Hosted Generator<br/>OpenAI-compatible API]
+    AI <--> LocalEngine[Local Embedding<br/>Nomic Embed Text v2 MoE]
     AI <--> VectorStore[(FAISS IndexFlatIP + BM25)]
 ```
 
@@ -41,10 +42,10 @@ graph TD
     Embed -- Vektor Makna d=768 --> Mem[Penyambung Konteks Dialog<br/>Riwayat Sesi & Profil Mahasiswa]
     Mem -- Konteks Lengkap --> T2[Tier 2: Penyaring Relevansi & Etika <35 ms<br/>Penyaring Topik FTMM & Anti-Joki Tugas]
     T2 -- Ditolak: Di Luar Topik / Joki Tugas --> RefusalT2[Penolakan Etika & Batasan Topik]
-    T2 -- Topik Sah FTMM --> Decider[Pemilih Jalur Cepat: System-1 Decider <0.1 ms<br/>Klasifikasi Vektor Makna ke 4 Jalur]
-    Decider -- Sapaan Langsung --> DirectLLM[Jalur Sapaan Langsung: Llama 3.2 3B<br/>Respons Cepat Tanpa Alat ~0.5 dtk]
-    Decider -- Aturan & SOP --> CAGRoute[Jalur Aturan & SOP Resmi: Hybrid CAG-RAG<br/>Llama 3.2 3B + Panduan Akademik FAISS & 8 SOP]
-    Decider -- Info Kurikulum --> ToolsLLM[Jalur Info Kurikulum: RAG<br/>Llama 3.2 3B + FAISS 369 Silabus & Prasyarat DAG]
+    T2 -- Topik Sah FTMM --> Decider[Pemilih Jalur Cepat: System-1 Decider (Jev <1.5 s / centroid fallback)<br/>Klasifikasi Vektor Makna ke 4 Jalur]
+    Decider -- Sapaan Langsung --> DirectLLM[Jalur Sapaan Langsung: DeepSeek V4.1 Flash<br/>Respons Cepat Tanpa Alat ~0.5 dtk]
+    Decider -- Aturan & SOP --> CAGRoute[Jalur Aturan & SOP Resmi: Hybrid CAG-RAG<br/>DeepSeek V4.1 Flash + Panduan Akademik FAISS & 8 SOP]
+    Decider -- Info Kurikulum --> ToolsLLM[Jalur Info Kurikulum: RAG<br/>DeepSeek V4.1 Flash + FAISS 369 Silabus & Prasyarat DAG]
     Decider -- Perencana Studi --> CSPRoute[Jalur Perencana Studi: CSP Solver<br/>Sintesis Rencana 8 Semester & Dedup Agama]
     DirectLLM --> Out[Pengirim Jawaban Real-Time: SSE Stream]
     CAGRoute --> Out
@@ -62,8 +63,9 @@ graph TD
 | **Tier 2 Dual-Centroid Gating** | `src/guardrails/tier2_semantic_gate.py` | Semantic Dual-Centroid Gating (<35 ms) menggunakan L2-normalized shared latent vector untuk deteksi OOD, jailbreak adversarial, dan task-intent disambiguation sains vs homework solver. | Tuntas (OOD Rejection 100%, Task Disambiguation 100%) |
 | **Academic Normalizer** | `src/engine/normalizer.py` | Pre-NLU Normalizer: Kamus leksikal O(1), Bounded Damerau-Levenshtein ($d \le 2$), dan penanganan noise fonetik STT. | Tuntas (F1 0.9333, Error Drop -58.33%, Latensi ~2.12 ms) |
 | **Memory Manager** | `src/engine/memory.py` | Dense Gazetteer Linking (369 kurikulum FTMM) + Latent Ellipsis & Structured Context Injection (prodi, semester, IPS, minat). | Tuntas (Anaphora Resolution $\ge$95%) |
-| **System-1 Decider** | `src/engine/decider.py` | 6-Class System-1 Decider BLAS Dot-product (<0.1 ms inferensi matrix): `CHAT_ONLY`, `PREREQUISITE`, `SKS_CALCULATION`, `DEGREE_PLANNING`, `COURSE_DISCOVERY`, `REGULATION_SOP`. Memangkas token skema JSON dan redundansi embedding call. | Tuntas (Akurasi Klasifikasi >98%, Latensi <0.1 ms) |
-| **ReAct Agent Engine** | `src/engine/react_agent.py` | Llama 3.2 3B VRAM Pinned (`OLLAMA_MAX_LOADED_MODELS=2`) + DeepSeek-style prefix cache. | Tuntas (P50 ~1.0s, Sub-Detik Response) |
+| **System-1 Decider** | `src/engine/decider.py` & `src/engine/jev_decider.py` | 6-Class System-1 Decider: Jev 1.14 hosted (`<1.5 s`) sebagai router utama; centroid BLAS (`<0.1 ms`) hanya fallback saat timeout/error/label invalid. Memangkas token skema JSON dan redundansi embedding call. | Tuntas (Exp-037: 100% 6 kelas, 98.66% GT_MASTER; Exp-039 e2e fresh: 98.44%; P50 ~440–630 ms) |
+| **ReAct Agent Engine** | `src/engine/react_agent.py` | Deterministic tool execution berdasarkan rute Jev; generator hosted DeepSeek V4.1 Flash tanpa skema tool. | Tuntas (Exp-039: 372/449 tool-only, P50 206 ms, 37.8 token/turn) |
+| **Baseline Pure CAG / Pure RAG** | `src/engine/pure_cag.py` & `src/engine/pure_rag.py` | Pembanding arsitektur: CAG memuat regulasi/SOP/profil ke system prompt tanpa retrieval; RAG melakukan FAISS top-3 setiap turn. | Tuntas (Exp-040: RAG 81.60% recall / 3.36 s / 257 tok; CAG 70.88% / 4.09 s / 340 tok; Hybrid 58.44% / 0.21 s / 37.8 tok) |
 | **CSP Degree Planner** | `src/engine/tools/academic_tools.py` | Neuro-Symbolic CSP Planner (`generate_degree_plan`) dengan Dense Gazetteer Normalizer, FAISS focus track expansion, penegakan paritas semester, batas SKS, dan dedup agama tunggal. | Tuntas (Sukses Penempatan 100%, Zero Fallback) |
 | **Tier 4 Argument Rail** | `src/guardrails/tier4_tool_rail.py` | Validasi batas legal semester (1–8) dan SKS (0–24) sebelum pemanggilan tool fisik. | Tuntas (Validasi Batas Semester & SKS 100%) |
 | **Embedding Backbone** | `src/knowledge/retriever.py` & `src/engine/decider.py` | Two-Tier Native Embedding: Standard Production Mode `nomic-embed-text-v2-moe` (768d Matryoshka, Hit@3 >83%, Peak VRAM <3.5 GB) dan High-Capacity Mode `qwen3-embedding:0.6b` (1024d). | Tuntas (Konektivitas Ollama C++ Native) |
@@ -84,7 +86,7 @@ sequenceDiagram
     FE->>GW: POST /api/v1/chat/stream (Payload: message, history, student_profile)
     GW->>GW: Validasi JWT & Rate Limit (slowapi max 20 req/menit)
     GW->>AI: Proxy forward ke AI Engine (POST /api/chat/stream)
-    AI->>AI: System-1 Intent Router -> ReAct Agent tool-calling (Llama 3.2 3B)
+    AI->>AI: Jev route -> deterministic tool execution (DeepSeek V4.1 Flash generator only)
     loop Asynchronous Token Stream
         AI-->>GW: Yield event: token (kata-per-kata)
         GW-->>FE: SSE event: token (live typing effect)
@@ -186,7 +188,32 @@ sequenceDiagram
 
 ---
 
-## 4. Cara Membuka & Mengedit File Diagram draw.io
+## 4. Kesiapan Production (Ditunda — Development-First)
+
+`docker-compose.yml` yang aktif **adalah berkas development**, bukan berkas production. Invarian yang berlaku sekarang:
+
+1. Selama fase development di WSL2, compose **tidak boleh** dikembalikan ke bridge network / `ftmm-network` (alasan teknis di *Failure Mode 10* pada `AGENTS.md`).
+2. Perubahan menuju production dieksekusi sebagai **satu unit terpisah**, bukan tambal-sulam sebagian: compose production memakai berkas override sendiri (`docker-compose.prod.yml`) sehingga jalur development tetap utuh.
+
+Delta yang wajib dipenuhi sebelum service dinyatakan production-ready:
+
+| Area | Kondisi Development Sekarang | Target Production | Alasan |
+|---|---|---|---|
+| Jaringan | `network_mode: host` | bridge network + reverse proxy | host mode mematikan isolasi container dan mapping port |
+| Source code | bind-mount `./src:/app/src:ro` | dibakar ke dalam image | image harus immutable; kode tidak boleh berubah tanpa rebuild |
+| Artefak | tag lokal | image by digest + tag versi | rollback harus presisi |
+| SSE streaming | port `8000` diekspos langsung | reverse proxy dengan `proxy_buffering off` | buffer default menahan token sehingga streaming mati diam-diam |
+| Proses | 1 worker uvicorn | `--workers` > 1 atau beberapa replika | throughput lebih dari satu pengguna serentak |
+| Session store | SQLite (`memory` / `sqlite` saja) | PostgreSQL atau Redis | SQLite single-writer, tidak bisa dipakai lintas replika |
+| Secret | `.env` via `env_file` | secret runtime / secret manager | API key tidak boleh ikut ke dalam image |
+| Observability | log stdout | log terstruktur + probe liveness & readiness terpisah | diagnosis insiden dan rolling restart yang aman |
+| Daemon pendukung | diasumsikan ada di host | container embedding sendiri atau endpoint internal tetap | production tidak boleh bergantung pada loopback mesin developer |
+
+**Gate:** baris tabel di atas belum boleh dieksekusi sebagian. Selama gate belum dibuka, seluruh pekerjaan fitur tetap berjalan di atas konfigurasi development yang sekarang.
+
+---
+
+## 5. Cara Membuka & Mengedit File Diagram draw.io
 
 File diagram asli berada di `docs/architecture/ftmm_compass_integration_flow.drawio.xml`.
 1. **Melalui Browser:**

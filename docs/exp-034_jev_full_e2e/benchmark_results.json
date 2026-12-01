@@ -1,0 +1,30 @@
+{
+  "eval_count": 449,
+  "model_generator": "deepseek-v4.1-flash",
+  "model_embedding": "nomic-embed-text-v2-moe",
+  "tier2_frr_pct": 1.3363028953229399,
+  "routing_accuracy_pct": 98.44097995545657,
+  "routing_latency_p50_ms": 626.5945430059219,
+  "information_retrieval_369_courses": {
+    "hit@1": 0.9566395663956639,
+    "hit@3": 0.997289972899729,
+    "hit@5": 0.997289972899729,
+    "mrr": 0.9765130984643179,
+    "ndcg@5": 0.9819322941734429,
+    "p50_latency_ms": 189.2716099973768
+  },
+  "architecture_comparison": {
+    "Hybrid RAG-CAG": {
+      "mean_fact_recall": 0.5596003750268105,
+      "mean_semantic_sim": 0.5895201166249596,
+      "mean_total_latency_ms": 8471.238820879707,
+      "p50_total_latency_ms": 9121.638935999727,
+      "p95_total_latency_ms": 12010.037029199975,
+      "mean_tokens": 1048.1714922048998
+    }
+  },
+  "hardware_invariants": {
+    "peak_vram_mib": 897.0,
+    "wsl2_swap_used_mib": 8.30859375
+  }
+}

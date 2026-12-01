@@ -22,7 +22,6 @@ venv/
 # Confidential Knowledge Base & Documents (DO NOT COMMIT)
 *.pdf
 *.PDF
-papers/
 data/papers/
 data/pdf/
 knowledge_base_riset_chatbot_rag_cag_intent_classification.md*
@@ -33,7 +32,10 @@ DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 TRELLO_KNOWLEDGE.md
 Ekstrak/
-data/
+data/*
+!data/ground_truth/
+data/ground_truth/*
+!data/ground_truth/literatur.json
 
 # Vector database & persistent caches
 *.faiss
@@ -44,10 +46,10 @@ cache/
 .cache/
 
 # Local AI Agent instructions & notes (Confidential / Internal)
-AGENTS.md
 agents.md
 *AGENT*.md
 *agent*.md
+!AGENTS.md
 CLAUDE.md
 .agents/
 .omp/
@@ -55,6 +57,8 @@ CLAUDE.md
 PLAN_*.md
 *plan*.md
 *PLAN*.md
+# Paper Markdown is agent-readable and tracked; scratchpad globs above must not hide it
+!papers/*.md
 
 # Archives & Bundles
 *.zip

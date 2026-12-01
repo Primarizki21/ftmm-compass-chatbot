@@ -1203,3 +1203,165 @@
   - `scripts/evaluate_hyde_retrieval.py`
   - `tests/test_hyde_retriever.py`
   - `data/ground_truth/hyde_eval_dataset.json`
+
+## Exp-033: Jev 1.14 Router Full Benchmark (30 November 2026)
+
+- **Hipotesis**: Jev 1.14 (System One, hosted) dapat menggantikan centroid sebagai router utama 6 kelas tanpa fallback pada kondisi normal.
+- **Setup**:
+  - Model `jev-1.14` via `https://opencode.ai/inference/go/systemone/v1/systemone`; timeout 3.0 s; 4 worker.
+  - Dataset 6 kelas: 60 kueri exp-011 + 32 prototipe REGULATION_SOP.
+  - Dataset GT_MASTER 2 kelas: 369 COURSE_DISCOVERY + 80 REGULATION_SOP.
+- **Hasil Kuantitatif**:
+
+| Dataset | n | Accuracy | Macro F1 | P50 (ms) | P95 (ms) | Fallback | Biaya (USD) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 6 kelas | 92 | 0.9674 | 0.9782 | 486.79 | 1244.41 | 0.0109 | 0.002182 |
+| GT_MASTER 2 kelas | 449 | 0.9265 | 0.9588 | 471.29 | 1277.53 | 0.0000 | 0.011281 |
+
+- **Temuan**:
+  1. F1 1.0000 pada CHAT_ONLY, PREREQUISITE, dan DEGREE_PLANNING (set 6 kelas).
+  2. Kesalahan 6 kelas: 1 kueri SKS → REGULATION_SOP; 1 prototipe SOP → SKS.
+  3. GT_MASTER: seluruh kesalahan COURSE_DISCOVERY → PREREQUISITE (recall 0.9295); presisi kedua kelas 1.0000.
+  4. Satu timeout pada prototipe SOP; `JEV_TIMEOUT_SECONDS` dinaikkan 1.5 → 3.0 s.
+  5. P95 latency ~1.28 s; router ini menukar latensi centroid (<0.1 ms) dengan kualitas routing.
+- **Keputusan**: Jev 1.14 menjadi router utama; centroid hanya fallback saat timeout/error/label invalid.
+- **Artefak**: `docs/exp-033_jev_router_full_benchmark/`, `scripts/evaluate_jev_router.py`, `tests/test_jev_router_eval.py`.
+
+## Exp-034: End-to-End Hybrid RAG-CAG dengan Jev (30 November 2026)
+
+- **Tujuan**: Validasi end-to-end arsitektur Hybrid RAG-CAG dengan router Jev 1.14, generator hosted `deepseek-v4.1-flash`, dan eksekusi tool deterministik pada seluruh 449 QA `gt_master.json`.
+- **Setup**:
+  - Generator: `deepseek-v4.1-flash` via OpenCode Go (`LLM_BACKEND=opencode`), `reasoning_effort=none`.
+  - Embedding: `nomic-embed-text-v2-moe` (768d) via Ollama lokal.
+  - Router: Jev 1.14; centroid fallback; tool dieksekusi kode.
+  - Korpus: 449 kueri (369 COURSE_DISCOVERY, 80 REGULATION_SOP).
+- **Hasil Kuantitatif**:
+
+| Metrik | Nilai | Target | Status |
+|---|---:|---:|---:|
+| Tier 2 FRR | 1.34% | ≤ 3.00% | PASS |
+| Routing accuracy | 98.44% | ≥ 95.00% | PASS |
+| Routing P50 | 626.59 ms | < 1500 ms | PASS |
+| Retrieval Hit@1 / Hit@3 | 95.7% / 99.7% | ≥ 75% / 88% | PASS |
+| Retrieval MRR / NDCG@5 | 0.9765 / 0.9819 | ≥ 0.82 / 0.83 | PASS |
+| Total latency P50 / P95 | 9121.6 / 12010.0 ms | operasional | — |
+| Fact Recall / Semantic Sim | 55.96% / 0.5895 | bukan klaim riset | — |
+| Peak VRAM / Swap | 897.0 MiB / 8.3 MiB | ≤ 7000 MiB | PASS |
+
+- **Temuan**:
+  1. Routing Jev pada 449 kueri mencapai 98.44%; penolakan Tier 2 turun ke 1.34%.
+  2. Retrieval dense tetap presisi (Hit@3 99.7%); CAG menangani 80 butir regulasi/SOP.
+  3. Generation P50 ~9.1 s dan P95 ~12.0 s; jalur ini bukan klaim kualitas generasi.
+  4. Peak VRAM 897 MiB karena generator hosted; tidak ada generator lokal di VRAM.
+- **Keputusan**: Arsitektur end-to-end tervalidasi untuk lanjut ke pengujian produksi dan penulisan Bab 4.
+- **Artefak**: `docs/exp-034_jev_full_e2e/`, `scripts/evaluate_holistic_gt_master.py`, `tests/test_holistic_gt_master.py`.
+
+## Exp-035: Sinkronisasi Hasil Retrieval Repo Eval (1 Desember 2026)
+
+- **Tujuan**: Menyalin agregat retrieval dari repo eval ke buku induk repo ini tanpa menyalin teks soal, jawaban, atau trace mentah.
+- **Sumber**: Repo eval `main` pada `7216006`, 15 commit di depan `origin/main`; tag lokal `archive/pre-push-2026-12-01`; bundle `~/project/FTMM_Compass_chatbot_eval_2026-12-01.bundle` (316 KB).
+- **Setup**:
+  - Dataset: `ir_eval` (149 unit) dan `complexity` (90 unit); metrik per kelompok.
+  - Metode: BM25, Dense `nomic-embed-text-v2-moe`, Hybrid RRF (`k=60`), Hybrid + Query Reformulation.
+  - `top_k=5`; corpus hash `dd614bf...`; dataset hash `dfa2a1c94da9`.
+- **Hasil Kuantitatif**:
+
+| Metode | Dataset | n | Hit@1 | Hit@5 | MRR@5 | NDCG@5 | P50 (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BM25 | complexity | 90 | 0.5444 | 0.8222 | 0.6576 | 0.6625 | 1.28 |
+| BM25 | ir_eval | 149 | 0.5034 | 0.7047 | 0.5865 | 0.5471 | 1.73 |
+| Dense | complexity | 90 | 0.7889 | 0.9222 | 0.8491 | 0.8490 | 319.81 |
+| Dense | ir_eval | 149 | 0.7114 | 0.8389 | 0.7642 | 0.7216 | 287.49 |
+| Hybrid RRF | complexity | 90 | 0.7556 | 0.9111 | 0.8161 | 0.8093 | 277.84 |
+| Hybrid RRF | ir_eval | 149 | 0.6510 | 0.8054 | 0.7142 | 0.6822 | 298.78 |
+| Hybrid + Reformulasi | complexity | 90 | 0.7889 | 0.9444 | 0.8500 | 0.8446 | 1737.12 |
+| Hybrid + Reformulasi | ir_eval | 149 | 0.7315 | 0.8993 | 0.7993 | 0.7618 | 1701.58 |
+
+- **Temuan**:
+  1. Dense mengungguli BM25 di kedua dataset; Hybrid RRF berada di antara keduanya, bukan penjumlahan kualitas.
+  2. Query reformulation menaikkan Hit@5 `ir_eval` dari 0.8054 ke 0.8993 (+9.4 pp), tetapi P50 naik dari 299 ms ke 1702 ms.
+  3. `SEMANTIC_PARAPHRASE` adalah kelompok terlemah untuk semua metode (Hit@5 0.6333–0.8333).
+  4. Run ground truth `llama3.2:3b` (BERT F1 0.7776) dicatat historis; kualitas generasi bukan klaim riset.
+- **Keputusan**: Repo eval dibekukan secara lokal (tag + bundle), tidak di-push; angka retrieval masuk buku induk. Kandidat produksi tetap Dense/Hybrid RRF; reformulasi hanya untuk jalur latency-tolerant.
+- **Artefak**: `docs/exp-035_eval_repo_retrieval_sync/`, `scripts/sync_eval_repo_ledger.py`, `tests/test_eval_repo_ledger_sync.py`.
+
+## Exp-036–037: Kalibrasi Precedence Router Jev (1 Desember 2026)
+
+- **Tujuan**: Mengurangi misroute `COURSE_DISCOVERY → PREREQUISITE` dan kebijakan SKS tanpa merusak kelas lain.
+- **Varian prompt**:
+  - Exp-033: baseline tanpa precedence.
+  - Exp-036: precedence pertama; SKS policy dipaksa ke REGULATION_SOP.
+  - Exp-037: precedence seimbang; angka SKS konkret tetap SKS, skenario kebijakan (MBKM/cuti/percepatan/Capstone) ke REGULATION_SOP.
+- **Hasil Kuantitatif**:
+
+| Varian | 6 kelas | GT_MASTER 2 kelas | P50 6 kelas | P95 2 kelas | Fallback | Total biaya |
+|---|---:|---:|---:|---:|---:|---:|
+| Exp-033 baseline | 96.74% | 92.65% | 486.79 ms | 1277.53 ms | 0.00% | $0.013463 |
+| Exp-036 precedence v1 | 92.39% | 99.11% | 428.99 ms | 542.52 ms | 0.00% | $0.018213 |
+| **Exp-037 balanced** | **100.00%** | **98.66%** | **441.76 ms** | **628.48 ms** | **0.22%** | **$0.019903** |
+
+- **Temuan**:
+  1. Exp-036 membuktikan precedence menaikkan 2 kelas ke 99.11%, tetapi menghukum 6 kelas (SKS → REGULATION_SOP) hingga 92.39%; tidak diadopsi.
+  2. Exp-037 menyeimbangkan: 6 kelas 92/92; 2 kelas 443/449. Sisa 6 error: 5 skenario kebijakan SKS yang masih diprediksi SKS, 1 fallback timeout.
+  3. P95 turun dari ~1.28 s ke ~0.63 s; biaya naik tipis karena input kriteria lebih panjang.
+  4. 100% pada 6 kelas adalah set kecil (n=92) dan tidak menjamin generalisasi; risiko overfit terhadap contoh benchmark.
+- **Keputusan**: Prompt Exp-037 diadopsi. `benchmark_results.json` sekarang merekam `route_criteria` untuk reproduksi. E2e tetap memakai hasil Exp-034; re-run e2e ditunda sampai kuota diperbarui.
+- **Artefak**: `docs/exp-036_jev_prompt_precedence/`, `docs/exp-037_jev_precedence_balanced/`, `scripts/evaluate_jev_router.py`, `src/engine/jev_decider.py`.
+
+## Exp-039: E2E Fresh Deterministic Tools dengan Prompt Exp-037 (1 Desember 2026)
+
+- **Tujuan**: Menjalankan ulang e2e Hybrid 449 QA dengan prompt Jev Exp-037 dan **tanpa cache generasi Exp-025**.
+- **Setup**: `--fresh-hybrid`; generator hosted `deepseek-v4.1-flash`; embedding lokal `nomic-embed-text-v2-moe`; Jev prompt Exp-037.
+- **Temuan penting**: Exp-034 memakai cache generasi Exp-025, sehingga latensi ~9.1 s/turn mencerminkan jawaban LLM lama, bukan jalur deterministik saat ini. Exp-039 adalah e2e fresh pertama untuk arsitektur tool-first.
+- **Hasil Kuantitatif**:
+
+| Metrik | Exp-034 (cached LLM) | **Exp-039 (fresh)** |
+|---|---:|---:|
+| Routing accuracy | 98.44% | **98.44%** |
+| Tier 2 FRR | 1.34% | **1.34%** |
+| Retrieval Hit@3 | 99.73% | **99.73%** |
+| Retriever P50 | 189.27 ms | **168.84 ms** |
+| Routing P50 | 626.59 ms | **593.15 ms** |
+| Total latency P50 | 9121.6 ms | **206.4 ms** |
+| Total latency P95 | 12010.0 ms | **4113.4 ms** |
+| Tokens / turn | 1048.2 | **37.8** |
+| Fact Recall | 55.96% | **58.44%** |
+| Semantic Sim | 0.5895 | **0.6312** |
+| Peak VRAM | 897 MiB | **866 MiB** |
+
+- **Distribusi jalur**: 372/449 giliran dijawab tool deterministik (0 token); 77/449 memakai generator. Rata-rata token pada giliran generator: ~220.
+- **Routing errors**: 7/449 (2 fallback karena timeout/502 Jev, 5 skenario kebijakan SKS). Service Jev sempat 502/timeout; akurasi 98.44% sedikit di bawah Exp-037 (98.66%) karena gangguan jaringan, bukan prompt.
+- **Keputusan**: Arsitektur deterministic-tool-first tervalidasi pada e2e fresh. Baseline baru: P50 ~206 ms, 37.8 token/turn, tanpa penurunan retrieval/routing berarti. Exp-038 (routing-only dengan generasi cached) dibuang.
+- **Artefak**: `docs/exp-039_e2e_fresh_precedence/`, `scripts/evaluate_holistic_gt_master.py` (`--fresh-hybrid`).
+
+## Exp-040: Komparasi Pure CAG vs Pure RAG (1 Desember 2026)
+
+- **Tujuan**: Mengukur baseline Pure CAG dan Pure RAG pada 449 QA `GT_MASTER` dengan generator hosted dan tanpa cache, sebagai pembanding Hybrid Exp-039.
+- **Setup**: `LLM_BACKEND=opencode`, `deepseek-v4.1-flash`, embedding lokal `nomic-embed-text-v2-moe`, FAISS 369 MK. Pure CAG: system prompt statis (regulasi, 8 SOP, profil prodi), 0 ms retrieval. Pure RAG: FAISS top-3 setiap turn.
+- **Hasil Kuantitatif (449 QA, 0 error jawaban)**:
+
+| Arsitektur | Fact Recall | Semantic Sim | Mean Latency | P50 | P95 | Tokens / Turn |
+|---|---:|---:|---:|---:|---:|---:|
+| Pure CAG | 70.88% | 0.6823 | 4192.9 ms | 4092.6 ms | 5625.7 ms | 340.0 |
+| Pure RAG | **81.60%** | **0.8377** | 3471.3 ms | 3358.8 ms | 4651.8 ms | 256.8 |
+| **Hybrid RAG-CAG (Exp-039)** | 58.44% | 0.6312 | **808.2 ms** | **206.4 ms** | **4113.4 ms** | **37.8** |
+
+- **Per kategori (fact recall / P50)**:
+
+| Kategori | Pure CAG | Pure RAG | Hybrid |
+|---|---:|---:|---:|
+| Silabus Wajib (n=297) | 79.57% / 4092 ms | **94.85%** / 3320 ms | 62.26% / 196 ms |
+| Silabus Pilihan (n=72) | 80.02% / 4085 ms | **94.71%** / 3292 ms | 64.76% / 203 ms |
+| Regulasi Akademik (n=62) | 29.67% / 4201 ms | 22.63% / 3786 ms | **38.62%** / 3777 ms |
+| SOP Layanan (n=18) | 32.99% / 4191 ms | 13.67% / 3499 ms | **38.42%** / 3994 ms |
+
+- **Confound sumber pengetahuan**: Exp-040 membandingkan sistem deployed, bukan mekanisme murni. Pure CAG hanya melihat regulasi/SOP/profil; Pure RAG hanya mengambil chunk silabus. Klaim mekanisme menunggu eksperimen stratified pasca-renew dengan korpus identik.
+- **Temuan**:
+  1. **Pada konfigurasi deployed, Pure RAG unggul di silabus**: recall +10.7 pp, semantic +0.155, P50 18% lebih cepat, token 24% lebih sedikit daripada CAG. Ini bukan bukti bahwa mekanisme RAG mengalahkan CAG secara umum.
+  2. **Hybrid adalah pemenang latensi/biaya**: P50 16.3x lebih cepat dan 6.8x lebih sedikit token daripada RAG, karena 372/449 giliran dijawab tool deterministik. Namun recall turun 23.2 pp.
+  3. **Hybrid unggul pada regulasi/SOP**, domain yang memang dilayani CAG + generator; RAG murni paling lemah di sana karena chunk silabus tidak memuat aturan akademik.
+  4. **Caveat metrik**: fact recall menghukum jawaban tool yang ringkas (daftar MK tanpa prosa SKS/prasyarat). Penurunan recall Hybrid di kategori silabus sebagian merupakan artefak metrik, bukan bukti jawaban lebih buruk; uji adekuasi manusia belum dijalankan.
+  5. **Routing**: 98.89% (5 error: 1 timeout Jev + 4 kebijakan SKS), FRR 1.34%, routing P50 613 ms. Run ini lebih stabil daripada Exp-039 (2 timeout).
+  6. **Hardware**: peak VRAM 795 MiB, swap 8.1 MiB; tidak ada generator lokal.
+- **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG produksi tetap dipakai untuk regulasi/SOP. CAG full-corpus menunggu stratified pasca-renew; Bab 4 menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
+- **Artefak**: `docs/exp-040_cag_rag_comparison/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`).
