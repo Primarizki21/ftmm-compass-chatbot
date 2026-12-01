@@ -364,6 +364,23 @@ Jalankan test suite untuk memastikan seluruh logika guardrail, retrieval, planni
 
 ---
 
+## Local Chat Tester (Dev, Non-Stream)
+
+Tester Streamlit untuk memanggil `POST /api/v1/chat` langsung tanpa auth dan tanpa mengubah dependency produksi:
+
+```bash
+# Backend harus aktif di port 8000
+uv run --with streamlit streamlit run scripts/chat_tester.py
+```
+
+Fitur: input bebas, sampel pertanyaan dari `data/ground_truth/gt_master.json`, history multi-turn, panel `student_profile` opsional, serta tampilan `routing_mode`, `latency_ms`, `action_type`, dan response JSON. Self-check helper:
+
+```bash
+uv run python scripts/chat_tester.py --self-check
+```
+
+---
+
 ## Docker Deployment (Opsional)
 
 Docker bukan syarat development. Untuk laptop ringan, gunakan Langkah 1–5 native; generator default hosted, jadi GPU tidak wajib.
