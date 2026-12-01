@@ -49,7 +49,9 @@ Sistem ini dirancang menggunakan **Topologi 2-Service Ringkas (FastAPI + Ollama)
 ### Prasyarat Sistem (Prerequisites)
 
 1. **Python**: Versi >= 3.12 terpasang di sistem.
-2. **Ollama**: Aplikasi runtime model lokal.
+2. **Ollama**: Runtime model embedding lokal (wajib untuk FAISS, decider, dan retrieval).
+3. **Data pack**: `data/`, `KNOWLEDGE_BASE.md`, dan `Ekstrak/` tidak ikut Git; extract pack dev sebelum menjalankan backend.
+4. **Docker**: opsional. Jalur native di bawah ini tidak membutuhkan Docker.
 
 ---
 
@@ -61,12 +63,14 @@ Sistem ini dirancang menggunakan **Topologi 2-Service Ringkas (FastAPI + Ollama)
    - **Linux / WSL2**: Jalankan perintah `curl -fsSL https://ollama.com/install.sh | sh`.
 2. Pastikan Ollama berjalan, lalu buka Terminal / Command Prompt / PowerShell dan unduh model yang dibutuhkan:
    ```bash
-   # 1. Model generator utama (Llama 3.2 3B - ~2.0 GB)
-   ollama pull llama3.2:3b
-
-   # 2. Model embedding kurikulum (Nomic Embed Text v2 MoE - ~280 MB)
+   # Wajib: embedding untuk FAISS, decider, dan retrieval
    ollama pull nomic-embed-text-v2-moe
+
+   # Opsional: generator lokal/offline
+   ollama pull llama3.2:3b
    ```
+
+   > Generator default adalah **OpenCode Go** (hosted), jadi `llama3.2:3b` hanya diperlukan jika `LLM_BACKEND=ollama`.
 
 ---
 
@@ -75,7 +79,7 @@ Sistem ini dirancang menggunakan **Topologi 2-Service Ringkas (FastAPI + Ollama)
 Buka terminal pada direktori kerja Anda:
 
 ```bash
-git clone https://github.com/FTMM-COMPASS/ftmm-compass-chatbot.git
+git clone https://github.com/Primarizki21/ftmm-compass-chatbot.git
 cd ftmm-compass-chatbot
 ```
 
@@ -94,6 +98,24 @@ Salin berkas konfigurasi lingkungan:
   ```
 
 > **Catatan**: `.env.example` dan `.env` memakai daftar variabel yang identik. Backend default memakai **OpenCode Go** (`LLM_BACKEND=opencode`). Isi `OPENCODE_API_KEY` dengan key pribadi OpenCode Go; tanpa key, request dibalas `401`.
+
+> **Jika memakai dev pack**: pack sudah membawa `.env`; lewati `cp .env.example .env` agar key tidak tertimpa.
+
+### Langkah 2b: Extract Data Pack (Wajib)
+
+Clone repo tidak membawa `data/faiss/`, `data/ground_truth/`, `data/courses_catalog.json`, `KNOWLEDGE_BASE.md`, dan `Ekstrak/` karena gitignored. Extract pack dev di root repo:
+
+```bash
+7z x ftmm-compass-dev-pack-*.7z -o.
+# atau, jika pack berupa zip:
+unzip ftmm-compass-dev-pack-*.zip
+```
+
+Pastikan file berikut ada sebelum lanjut:
+
+```bash
+ls data/faiss data/ground_truth data/courses_catalog.json KNOWLEDGE_BASE.md
+```
 
 ### Variabel `.env`
 
@@ -222,9 +244,9 @@ Contoh respon sukses:
 {
   "status": "healthy",
   "service": "FTMM COMPASS Chatbot Backend",
-  "active_backend": "ollama",
+  "active_backend": "opencode",
   "ollama_online": true,
-  "generator_model": "llama3.2:3b",
+  "generator_model": "deepseek-v4.1-flash",
   "embedding_model": "nomic-embed-text-v2-moe"
 }
 ```
@@ -300,7 +322,8 @@ Rekan tim yang menerima URL tunnel **TIDAK PERLU** memasang Python, dependensi A
    ```
 2. **Jalankan Frontend**:
    ```bash
-   npm run dev
+   pnpm install
+   pnpm dev
    ```
    Komponen Chatbot, Degree Planner, dan Course Finder di UI akan langsung terhubung ke backend AI milik Host secara *real-time* dengan latensi rendah.
 
@@ -343,20 +366,19 @@ Jalankan test suite untuk memastikan seluruh logika guardrail, retrieval, planni
 
 ## Docker Deployment (Opsional)
 
-Jika Anda ingin menjalankan layanan secara terisolasi via Docker:
+Docker bukan syarat development. Untuk laptop ringan, gunakan Langkah 1–5 native; generator default hosted, jadi GPU tidak wajib.
 
-### 1. Mode Development di Linux / WSL2 (`network_mode: host`)
-Pada Linux / WSL2, container mengakses daemon Ollama di host melalui loopback `127.0.0.1`:
+### Mode Development Linux / WSL2 (`network_mode: host`)
+
 ```bash
 docker compose up --build -d
 ```
 
-### 2. Mode Produksi Multi-Container (`ftmm-network`)
-Untuk deployment server di mana Ollama dan FastAPI sama-sama berjalan di dalam Docker:
-```bash
-docker network create ftmm-network 2>/dev/null || true
-docker run -d --gpus=all -v ollama_data:/root/.ollama -p 11434:11434 --network ftmm-network --name ollama ollama/ollama
-```
+Compose ini memakai `network_mode: host` agar container dapat menjangkau Ollama di loopback host dan menghindari filter UFW WSL2. Mode ini **bukan** konfigurasi production.
+
+### Production Belum Disiapkan di Repo Ini
+
+Jangan mengubah `docker-compose.yml` development menjadi bridge network. Stack production adalah unit terpisah (`docker-compose.prod.yml`) dengan bridge network, reverse proxy `proxy_buffering off` untuk SSE, worker/replika, PostgreSQL/Redis, dan image immutable tanpa bind mount. Delta lengkap ada di [`docs/INTEGRATION_FLOW.md`](docs/INTEGRATION_FLOW.md) bagian *Kesiapan Production*.
 
 ---
 
