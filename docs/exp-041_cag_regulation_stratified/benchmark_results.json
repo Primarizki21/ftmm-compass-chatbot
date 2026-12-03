@@ -1,0 +1,86 @@
+{
+  "config": {
+    "gt_dataset": "/home/primarizki/project/ftmm-compass-chatbot/data/ground_truth/gt_master.json",
+    "queries": 80,
+    "category_counts": {
+      "Regulasi Akademik": 62,
+      "SOP Layanan": 18
+    },
+    "corpus_chunks": 262,
+    "corpus_sha256": "4c35d6664fca1cbddc475fa87d278f12ad3c57b20b05a1890c49bf128e2b9030",
+    "model": "deepseek-v4.1-flash",
+    "embed_model": "nomic-embed-text-v2-moe",
+    "backend": "opencode",
+    "session_cag": "cag-reg-20261204-cag",
+    "session_rag": "cag-reg-20261204-rag",
+    "top_k": 3,
+    "seed": 42,
+    "source_types": [
+      "Regulasi Akademik",
+      "SOP Layanan"
+    ]
+  },
+  "architecture_comparison": {
+    "Pure CAG": {
+      "queries": 80,
+      "mean_fact_recall": 0.4916975947626646,
+      "mean_semantic_sim": 0.7982193700969219,
+      "mean_total_latency_ms": 4742.318518137222,
+      "p50_total_latency_ms": 4532.73520249968,
+      "p95_total_latency_ms": 7184.192948350847,
+      "mean_generation_latency_ms": 4742.310462700038,
+      "mean_retrieval_latency_ms": 0.0,
+      "mean_prompt_tokens": 27184.6875,
+      "mean_completion_tokens": 283.0375,
+      "total_prompt_tokens": 2174775,
+      "total_completion_tokens": 22643,
+      "cache_hit_tokens": 2035200,
+      "cache_hit_rate": 0.9358209469945167,
+      "cold_prompt_tokens": 27172,
+      "warm_p50_latency_ms": 4510.66515599814,
+      "warm_cache_hit_rate": 0.9476611831888855,
+      "total_cost_usd_estimate": 0.04062765
+    },
+    "Pure RAG": {
+      "queries": 80,
+      "mean_fact_recall": 0.44321710430247335,
+      "mean_semantic_sim": 0.7949929095804691,
+      "mean_total_latency_ms": 4147.4495190122525,
+      "p50_total_latency_ms": 4127.252929998576,
+      "p95_total_latency_ms": 6662.6050397000645,
+      "mean_generation_latency_ms": 3944.0087282373947,
+      "mean_retrieval_latency_ms": 203.43343558738525,
+      "mean_prompt_tokens": 610.2,
+      "mean_completion_tokens": 240.15,
+      "total_prompt_tokens": 48816,
+      "total_completion_tokens": 19212,
+      "cache_hit_tokens": 3072,
+      "cache_hit_rate": 0.06293018682399214,
+      "cold_prompt_tokens": 465,
+      "warm_p50_latency_ms": 4133.275222997327,
+      "warm_cache_hit_rate": 0.06353539740646523,
+      "total_cost_usd_estimate": 0.018398016
+    }
+  },
+  "regulation_retrieval": {
+    "hit@1": 0.675,
+    "hit@3": 0.8625,
+    "hit@5": 0.9125,
+    "recall@3": 0.18767074224794814,
+    "mrr": 0.7654166666666666
+  },
+  "routing": {
+    "frr_pct": 6.25,
+    "routing_acc_pct": 93.75,
+    "routing_p50_ms": 435.0167845004762
+  },
+  "hardware_invariants": {
+    "peak_vram_mib": 921.0,
+    "swap_used_mib": 282.0859375
+  },
+  "pricing_estimate": {
+    "input_miss_per_m": 0.15,
+    "input_hit_per_m": 0.003,
+    "output_per_m": 0.6
+  }
+}

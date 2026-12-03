@@ -557,6 +557,15 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
 12. **Failure Mode 12: Tool `edit` Mencetak Secret ke Transkrip**:
    - *Akar Masalah*: `edit` menampilkan konteks baris di sekitar perubahan; ketika baris secret berada dalam radius konteks, nilainya ikut tercetak.
    - *Solusi Baku*: Jangan pernah memakai `edit` pada `.env`/kredensial. Gunakan skrip transformasi yang hanya menyentuh baris non-secret dan tidak mencetak isi file; verifikasi dengan parser yang meredaksi nilai secret. Jika secret sudah tercetak, rotate key dan perbarui `.env`.
+13. **Failure Mode 13: OpenCode Go Rate Limit & Prompt-Cache TTL pada CAG Full-Corpus**:
+   - *Akar Masalah*: CAG 262 chunk menghasilkan prompt ~27.2k token per turn. Burst request memicu HTTP 429 `rate_limit_error`; jeda retry dan TTL cache membuat sebagian request kehilangan cache hit (Exp-041: 93.58% overall, 94.77% warm, 4 zero-hit setelah cold). Run gabungan CAG+RAG 160 request melewati batas 3.600 detik.
+   - *Solusi Baku*:
+     1. **Stable session + throttle**: satu `OPENCODE_SESSION_ID` per arm, interval minimal 15 detik, retry exponential backoff (20s, 40s, dst.) hanya untuk 429.
+     2. **Checkpoint per arm/query**: tulis hasil ke `_checkpoint.jsonl` segera setelah tiap respons; resume melewati `(arm, query_id)` yang sudah selesai. Jangan menahan 80–160 respons di memori sampai akhir.
+     3. **Split arm**: jalankan CAG dan RAG sebagai proses terpisah; artefak final ditulis setelah kedua arm lengkap.
+     4. **Ukur cache dari `usage` mentah**: `prompt_cache_hit_tokens`, `prompt_tokens_details.cached_tokens`, atau `cache_read_input_tokens`; zero-hit bukan otomatis miss jika field tidak diekspos.
+   - *Verifikasi*: `pytest tests/test_cag_regulation_stratified.py`; cek `_checkpoint.jsonl` bertambah per query; pastikan `cache_hit_tokens` eksplisit sebelum mengklaim cache.
+
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
 | Entitas / Kebijakan | Nomenklatur Baku & Batasan Legal | Aturan & Dampak Penalaran Agen |

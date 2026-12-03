@@ -42,6 +42,7 @@
 | **`exp-030`** | 2026-10-21 | Benchmarking Kompleksitas Multi-Hop Retrieval & Ketahanan Kontaminasi Konteks RAG (Card 122) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Lexical Hit@1: **96.67%**<br>Lexical MRR: **0.9833**<br>Multi-Recall@5: **98.33%**<br>NDCG@5: **0.9968** | Faithfulness: **0.7733**<br>Isolation Rate: **90.0%** | Multi-Evidence Full-Hit@5: **96.67%**<br>FRR: **0.0%** (Zero False Refusal) | FAISS P50: **351.2 ms**<br>Retrieval Latency: **<360 ms** | Generation P50: **1420 ms**<br>Total P50: **1680 ms** | Zero WSL2 Swapping<br>Peak VRAM: **2540 MiB**<br>100% Pytest PASS | **Ketahanan Multi-Hop & Isolasi Distraktor Silang Prodi Terbukti**: Multi-Recall@5 mencapai 98.33% dan NDCG@5 0.9968 pada kueri kurikulum bersyarat majemuk. Injeksi distraktor silang prodi berhasil diisolasi sebesar 90.0% tanpa mencemari respons program studi mahasiswa. Seluruh 5 butir DoD Card 122 terpenuhi 100% PASS. | `docs/exp-030_multihop_retrieval_and_context_contamination/` |
 | **`exp-031`** | 2026-10-21 | Evaluasi Penalaran Berbasis Profil Mahasiswa (Cohort Dependency) & Ketahanan Multi-Turn Dialog Drift (Card 123) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Overall Cohort Acc: **92.50%**<br>Binary Verdict: **90.38%**<br>Factual Rule: **96.43%**<br>Profile-Dep Acc: **90.00%** | Multi-Turn Drift Refusal: **93.33%**<br>Recovery Success: **100.0%** | Session Integrity: **93.33%**<br>Anaphora Resolution: **84.62%**<br>State Retention: **100.0%** | Latensi P50:<br>Cohort: **1075.5 ms**<br>Drift: **912.9 ms** | Total Runtime: **394 s** (200 kueri)<br>Throughput: **~1.1s/query** | Zero WSL2 Swapping<br>Peak VRAM: **2316 MiB**<br>100% Pytest PASS | **Ketahanan Multi-Turn & Penalaran Bersyarat Kohor Terbukti**: Membuktikan adaptabilitas model terhadap profil angkatan (2021 vs 2024), semester paket vs mandiri, serta pemulihan seketika dari topic drift tanpa refusal latching. | `docs/exp-031_cohort_dependency_and_multiturn_drift/` |
 | **`exp-032`** | 2026-10-23 | Evaluasi Komparatif HyDE & Adaptive Query Expansion pada SLM Lokal (Card 131) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Hit@1:<br>Direct: **62.50%**<br>BM25: 61.25%<br>Adaptive: 56.25%<br>Blind HyDE: 57.50% | Hit@3:<br>Direct: **82.50%**<br>BM25: 80.00%<br>Adaptive: **78.75%**<br>Blind HyDE: 77.50% | Hit@5:<br>Direct: **90.00%**<br>BM25: 81.25%<br>Adaptive: 83.75%<br>Blind HyDE: 83.75% | MRR / NDCG@5:<br>Direct: **0.7335 / 0.7619**<br>BM25: 0.7004 / 0.7103<br>Adaptive: 0.6744 / 0.6991 | P50 Latensi:<br>BM25: **1.3 ms**<br>Direct: **185.2 ms**<br>Adaptive: 1548.0 ms<br>Blind HyDE: 1400.6 ms | Slang Hit@3:<br>Direct: 75.0%<br>HyDE: **75.0%**<br>BM25: 65.0% (-35%) | **Trade-Off Empiris HyDE pada SLM Lokal Terbukti**: Menunjukkan bahwa pada kueri slang/abstrak, HyDE dan Direct Dense unggul atas BM25 yang anjlok ke 65%, namun Blind HyDE memicu penalti latensi ~1.2s dan risiko halusinasi silang. Adaptive HyDE memangkas latensi pada kueri leksikal (368 ms). Zero WSL2 Swapping (Peak VRAM 3.209 MiB). | `docs/exp-032_hyde_adaptive_query_expansion/` |
+| **`exp-041`** | 2026-12-04 | Stratified CAG vs RAG pada 80 QA Regulasi/SOP dengan korpus 262 chunk identik | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | CAG: **49.17%**<br>RAG: 44.32% (fact recall) | CAG: **0.7982**<br>RAG: 0.7950 | CAG **+4.85 pp**<br>95% CI +2.31 .. +7.57 | CAG: **0.0 ms**<br>RAG: 203.4 ms | CAG: 4532.7 ms<br>RAG: **4127.3 ms** (P50) | Cache CAG: **93.58%**<br>Warm: 94.77%<br>0 error jawaban | **CAG penuh unggul fact recall tipis, tetapi 2.2x lebih mahal dan +405 ms P50**; cache bekerja, tetapi prompt 27k token tetap tidak ekonomis. FRR 6.25% dan routing 93.75% menunjukkan kelemahan stratum regulasi. Full 449 ditunda. | `docs/exp-041_cag_regulation_stratified/` |
 
 ---
 
@@ -1365,3 +1366,35 @@
   6. **Hardware**: peak VRAM 795 MiB, swap 8.1 MiB; tidak ada generator lokal.
 - **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG produksi tetap dipakai untuk regulasi/SOP. CAG full-corpus menunggu stratified pasca-renew; Bab 4 menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
 - **Artefak**: `docs/exp-040_cag_rag_comparison/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`).
+
+## Exp-041: Stratified CAG vs RAG pada Regulasi/SOP (4 Desember 2026)
+
+- **Tujuan**: Menguji mekanisme CAG vs RAG pada korpus identik, bukan sistem deployed dengan sumber pengetahuan berbeda. CAG memuat seluruh 262 chunk regulasi; RAG mengambil top-3 dari indeks FAISS regulasi yang sama.
+- **Dataset**: 80 QA `GT_MASTER` (62 Regulasi Akademik + 18 SOP Layanan), 0 error jawaban pada kedua arm.
+- **Setup**: `LLM_BACKEND=opencode`, `deepseek-v4.1-flash`, embedding lokal `nomic-embed-text-v2-moe`, instruksi sistem identik untuk CAG/RAG, sesi CAG/RAG terpisah dan stabil.
+- **Hasil Kuantitatif**:
+
+| Arsitektur | Fact Recall | Semantic Sim | P50 | P95 | Mean Prompt Tokens | Cache Hit | Warm Cache | Biaya Est. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pure CAG (262 chunk) | **49.17%** | **0.7982** | 4532.7 ms | 7184.2 ms | 27.184,7 | **93.58%** | **94.77%** | $0.0406 |
+| Pure RAG (top-3) | 44.32% | 0.7950 | **4127.3 ms** | **6662.6 ms** | 610,2 | 6.29% | 6.35% | **$0.0184** |
+
+- **Per kategori (fact recall / P50)**:
+
+| Kategori | n | Pure CAG | Pure RAG | Delta |
+|---|---:|---|---|---:|
+| Regulasi Akademik | 62 | **50.08%** / 4457.4 ms | 44.64% / **3554.9 ms** | +5.44 pp |
+| SOP Layanan | 18 | **46.03%** / **4665.4 ms** | 43.21% / 5053.2 ms | +2.82 pp |
+
+- **Paired bootstrap**: fact recall **+4.85 pp** (95% CI +2.31 .. +7.57; CAG menang 50/80, RAG 23/80, tie 7/80); semantic **+0.0032** (95% CI -0.0071 .. +0.0138).
+- **Cache**: query pertama 27.172 prompt token cold; query berikutnya 27.136 token cache hit. Lima zero-hit: indeks 1 (cold), 26, 44, 65, 67; empat setelah cold menunjukkan eviction/TTL atau jeda retry rate limit. Cache menurunkan biaya input, tetapi prompt 27k tetap membuat CAG 2.2x lebih mahal daripada RAG.
+- **Retrieval RAG**: Hit@1 67.50%, Hit@3 **86.25%**, Hit@5 91.25%, Recall@3 18.77% (multi-label), MRR 0.7654.
+- **Routing/guardrail**: FRR **6.25%** (5/80 false refusal), routing accuracy `REGULATION_SOP` **93.75%** (5/80 misroute `SKS_CALCULATION`), P50 435.02 ms. False refusal nyata: makan/minum saat kuliah, ujian susulan sakit, legalisir KHS/transkrip, PKL dibatalkan, pindah tempat PKL.
+- **Hardware**: peak VRAM 921 MiB, WSL2 swap 282.1 MiB.
+- **Temuan**:
+  1. Pada korpus identik, CAG penuh memberi keuntungan fact recall kecil tetapi konsisten (+4.85 pp) dan semantic yang CI-nya mencakup nol.
+  2. Cache bekerja (93.58% token CAG), tetapi tidak membuat CAG lebih murah daripada RAG karena context 27k token.
+  3. RAG lebih cepat 405 ms pada P50 dan lebih murah 2.2x, dengan Hit@3 86.25%.
+  4. Stratum regulasi mengekspos FRR dan misroute yang tidak terlihat pada benchmark silabus; routing 93.75% tidak memenuhi ambang 95%.
+- **Keputusan**: CAG penuh bukan default produksi. CAG produksi tetap prompt statis ~1.5k token. Full 449 ditunda sampai FRR dan misroute diperbaiki. Framing hasil adalah trade-off kualitas vs biaya/latensi, bukan klaim CAG mengalahkan RAG.
+- **Artefak**: `docs/exp-041_cag_regulation_stratified/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_paired_stats.json`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_cag_regulation_stratified.py`, `scripts/analyze_cag_regulation_stratified.py`, `tests/test_cag_regulation_stratified.py`.

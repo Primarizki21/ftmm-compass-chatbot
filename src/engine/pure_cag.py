@@ -14,10 +14,15 @@ from src.engine.base import EngineResult, DEFAULT_NUM_CTX, get_llm_client, LLMCl
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "qwen2.5:3b")
 
 class PureCAGEngine:
-    def __init__(self, model: str = DEFAULT_MODEL, llm_client: LLMClientAdapter | None = None):
+    def __init__(
+        self,
+        model: str = DEFAULT_MODEL,
+        llm_client: LLMClientAdapter | None = None,
+        system_prompt: str | None = None,
+    ):
         self.model = model
         self.llm_client = llm_client or get_llm_client()
-        self.system_prompt = get_cag_system_prompt(
+        self.system_prompt = system_prompt or get_cag_system_prompt(
             custom_instructions="Jawablah pertanyaan mahasiswa secara langsung dan lugas berbasis pengetahuan resmi yang telah dihafal di atas. Jangan berhalusinasi. Perhatikan secara teliti perbedaan antara batas SKS semester (Pasal 5.4) dan syarat kumulatif kelulusan/kegiatan (contoh: PKL minimal 80 SKS kumulatif, Proposal Skripsi minimal 108 SKS)."
         )
 
@@ -51,6 +56,7 @@ class PureCAGEngine:
         raw_answer = resp.message.content.strip()
         answer = clean_thinking_content(raw_answer)
         tokens_eval = resp.get("eval_count", 0)
+        usage = resp.raw_response.get("usage", {}) if isinstance(resp.raw_response, dict) else {}
 
         return EngineResult(
             answer=answer,
@@ -61,5 +67,5 @@ class PureCAGEngine:
             total_latency_ms=total_latency_ms,
             tokens_generated=tokens_eval,
             routing_mode="CAG",
-            metadata={"cache_type": "pre_warmed_system_prefix"}
+            metadata={"cache_type": "pre_warmed_system_prefix", "usage": usage}
         )

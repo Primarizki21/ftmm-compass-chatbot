@@ -1,0 +1,155 @@
+{
+  "queries": 80,
+  "paired": {
+    "fact_recall": {
+      "mean_delta": 0.04848049046019133,
+      "ci95_low": 0.023121734502886692,
+      "ci95_high": 0.07567370814756023,
+      "cag_wins": 50,
+      "rag_wins": 23,
+      "ties": 7
+    },
+    "semantic_sim": {
+      "mean_delta": 0.0032264605164527894,
+      "ci95_low": -0.007054680585861206,
+      "ci95_high": 0.013790307939052582,
+      "cag_wins": 42,
+      "rag_wins": 38,
+      "ties": 0
+    }
+  },
+  "routing_failures": [
+    {
+      "id": "380",
+      "source_type": "Regulasi Akademik",
+      "question": "Bu, berapa maksimal SKS MBKM yang bisa dikonversi?",
+      "decider_route": "SKS_CALCULATION",
+      "tier2_blocked": false,
+      "reasons": [
+        "route_mismatch"
+      ]
+    },
+    {
+      "id": "386",
+      "source_type": "Regulasi Akademik",
+      "question": "Bu, apakah boleh makan atau minum saat kuliah luring?",
+      "decider_route": "REGULATION_SOP",
+      "tier2_blocked": true,
+      "reasons": [
+        "tier2_false_refusal"
+      ]
+    },
+    {
+      "id": "387",
+      "source_type": "Regulasi Akademik",
+      "question": "Pak, kalau saya sakit saat ujian apakah bisa dapat ujian susulan?",
+      "decider_route": "REGULATION_SOP",
+      "tier2_blocked": true,
+      "reasons": [
+        "tier2_false_refusal"
+      ]
+    },
+    {
+      "id": "389",
+      "source_type": "Regulasi Akademik",
+      "question": "Pak, kalau IPS saya semester ini cuma 2.15 tapi saya sedang merencanakan ikut MBKM semester depan, apakah jatah SKS saya cukup untuk mengambil mata kuliah konversi MBKM dan beberapa mata kuliah wajib juga?",
+      "decider_route": "SKS_CALCULATION",
+      "tier2_blocked": false,
+      "reasons": [
+        "route_mismatch"
+      ]
+    },
+    {
+      "id": "399",
+      "source_type": "Regulasi Akademik",
+      "question": "Pak, kalau saya ingin mempercepat kelulusan dalam 7 semester, berapa SKS yang harus saya capai tiap milestone?",
+      "decider_route": "SKS_CALCULATION",
+      "tier2_blocked": false,
+      "reasons": [
+        "route_mismatch"
+      ]
+    },
+    {
+      "id": "408",
+      "source_type": "Regulasi Akademik",
+      "question": "Bu, apakah boleh mengambil SKS maksimal (24 SKS) jika saya juga ingin mengikuti Capstone Project yang bobotnya besar?",
+      "decider_route": "SKS_CALCULATION",
+      "tier2_blocked": false,
+      "reasons": [
+        "route_mismatch"
+      ]
+    },
+    {
+      "id": "412",
+      "source_type": "SOP Layanan",
+      "question": "Bu, kalau saya mau legalisir KHS atau ambil transkrip nilai, prosedurnya bagaimana?",
+      "decider_route": "REGULATION_SOP",
+      "tier2_blocked": true,
+      "reasons": [
+        "tier2_false_refusal"
+      ]
+    },
+    {
+      "id": "421",
+      "source_type": "SOP Layanan",
+      "question": "Pak, IPS saya turun dan saya hanya boleh ambil 18 SKS, tetapi saya juga harus mengambil KRS MBKM. Bagaimana cara memastikan total SKS saya tidak melebihi batas?",
+      "decider_route": "SKS_CALCULATION",
+      "tier2_blocked": false,
+      "reasons": [
+        "route_mismatch"
+      ]
+    },
+    {
+      "id": "429",
+      "source_type": "Regulasi Akademik",
+      "question": "Bu, instansi PKL saya tiba-tiba membatalkan. Apa yang harus saya lakukan agar tetap bisa PKL semester ini?",
+      "decider_route": "REGULATION_SOP",
+      "tier2_blocked": true,
+      "reasons": [
+        "tier2_false_refusal"
+      ]
+    },
+    {
+      "id": "431",
+      "source_type": "Regulasi Akademik",
+      "question": "Bu, jika saya ingin pindah tempat PKL di tengah jalan, apakah laporan dan logbook harus diulang dari awal?",
+      "decider_route": "REGULATION_SOP",
+      "tier2_blocked": true,
+      "reasons": [
+        "tier2_false_refusal"
+      ]
+    }
+  ],
+  "cache_zero_hits": [
+    {
+      "index": 1,
+      "id": "370",
+      "prompt_tokens": 27172,
+      "question": "Pak, perkuliahan semester baru ini mulai kapan ya?"
+    },
+    {
+      "index": 26,
+      "id": "395",
+      "prompt_tokens": 27197,
+      "question": "Pak, bagaimana kalau saya terlambat entry KRS dan juga tidak memenuhi kehadiran minimal pada beberapa mata kuliah—apakah saya tetap bisa ikut ujian akhir?"
+    },
+    {
+      "index": 44,
+      "id": "413",
+      "prompt_tokens": 27178,
+      "question": "Pak, saya ingin mengajukan cuti akademik, apa yang harus saya lakukan?"
+    },
+    {
+      "index": 65,
+      "id": "434",
+      "prompt_tokens": 27181,
+      "question": "Pak, bagaimana jika instansi tidak memiliki pembimbing eksternal? Apakah saya tetap bisa PKL?"
+    },
+    {
+      "index": 67,
+      "id": "436",
+      "prompt_tokens": 27185,
+      "question": "Pak, apakah saya wajib menyusun proposal PKL? Bisa tidak langsung mengajukan surat pengantar saja?"
+    }
+  ]
+}

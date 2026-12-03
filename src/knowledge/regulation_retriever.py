@@ -60,6 +60,12 @@ class RegulationRetriever:
             self.metadata = json.load(f)
         self._loaded = True
 
+    def get_corpus(self) -> tuple[list[dict[str, Any]], list[str]]:
+        """Mengembalikan seluruh butir regulasi dan chunk teks untuk CAG penuh."""
+        if not self._loaded:
+            self.load()
+        return self.metadata.get("regulations", []), self.metadata.get("chunks", [])
+
     def retrieve(
         self,
         query: str,
