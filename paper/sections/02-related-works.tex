@@ -1,3 +1,24 @@
 \section{Related Works}
+\label{sec:related}
 
-% penelitian terkait yang sama atau mirip metode dan problemnya
+\subsection{Retrieval, Hybrid Fusion, and Cache-Augmented Generation}
+
+RAG menggabungkan model generatif dengan retriever agar pengetahuan eksternal dapat dimasukkan ke konteks tanpa menulis ulang parameter model \citep{lewis2020rag}. Untuk pencarian vektor berskala besar, FAISS menyediakan indeks kemiripan yang efisien dan telah menjadi pilihan umum pada pipeline RAG lokal \citep{johnson2021faiss}. Ketika beberapa sumber retrieval tersedia, \textit{reciprocal rank fusion} (RRF) menggabungkan peringkat tanpa memerlukan skor yang sebanding \citep{cormack2009rrf}. Pendekatan lain memperbaiki kueri sebelum retrieval, misalnya HyDE yang menghasilkan dokumen hipotetis untuk memperbaiki pencarian zero-shot \citep{gao2023hyde}, atau Self-RAG dan CRAG yang menambahkan refleksi serta koreksi terhadap hasil retrieval \citep{asai2024selfrag,yan2024crag}.
+
+CAG mengambil arah berlawanan: seluruh pengetahuan yang relevan dimuat ke konteks panjang dan di-cache, sehingga tidak ada retrieval per kueri \citep{chan2025cag}. Perbandingan long-context dan RAG menunjukkan bahwa keunggulan masing-masing bergantung pada ukuran korpus, jenis pertanyaan, dan biaya konteks \citep{li2025longcontext}. Temuan ini relevan untuk domain akademik karena regulasi dan silabus memiliki karakter yang berbeda. Namun, sebagian besar studi membandingkan arsitektur secara global, bukan memisahkan beban kerja berdasarkan jenis pengetahuan dan mengukur routing sebagai variabel tersendiri.
+
+\subsection{Chatbot Akademik dan Penasihat Studi}
+
+Chatbot akademik telah diteliti dalam bentuk sistem tanya jawab kurikulum, penasihat studi berbasis knowledge graph, dan asisten yang sadar profil mahasiswa. hoBIT menunjukkan bahwa pertanyaan yang tampak sama dapat membutuhkan jawaban berbeda tergantung program studi, angkatan, dan kurikulum, sehingga retriever yang buta profil berisiko mengambil bukti yang benar tetapi tidak berlaku \citep{kim2026hobit}. Sistem RAG lokal untuk pemilihan mata kuliah juga menekankan pentingnya data silabus terstruktur dan urutan prasyarat \citep{li2026localrag}. Studi-studi tersebut umumnya berfokus pada kualitas jawaban dan pengalaman pengguna, sedangkan pekerjaan ini menambahkan pengukuran retriever, router, dan gerbang keamanan sebagai komponen yang dapat diaudit secara terpisah.
+
+\subsection{Routing, Deteksi Out-of-Scope, dan Disambiguasi Intent}
+
+Router akademik harus membedakan pertanyaan silabus, prasyarat, perhitungan SKS, perencanaan studi, regulasi/SOP, dan obrolan umum. Pendekatan berbasis aturan mudah dipatahkan oleh parafrasa, salah ketik, campur kode, dan elipsis. Literatur deteksi intent out-of-domain menunjukkan bahwa batas berbasis centroid dan pembelajaran multi-klaster lebih tahan terhadap variasi semantik dibanding pencocokan kata kunci \citep{xu2026ood}. Pada sistem ini, Jev berfungsi sebagai model keputusan non-autoregresif yang mengembalikan label rute enam kelas beserta probabilitas, bukan sebagai generator teks. Keputusan rute kemudian dipetakan secara deterministik ke subset tool, sehingga model generatif tidak perlu memilih tool sendiri.
+
+\subsection{Guardrails dan Keamanan}
+
+NeMo Guardrails menyediakan bahasa konfigurasi untuk membatasi dialog dan mendefinisikan jalur penolakan \citep{rebedea2023nemo}. Pendekatan tersebut berguna untuk kontrol dialog, tetapi membutuhkan biaya inferensi tambahan dan tidak selalu menutup manipulasi numerik. Penelitian lain menunjukkan bahwa konteks RAG dapat mengubah perilaku guardrail dan membuat batas keamanan kurang stabil \citep{she2025ragunsafe}. Oleh karena itu, penelitian ini memisahkan keputusan keamanan dari generasi: Jev memberikan label keamanan dalam panggilan yang sama dengan routing, dan label tidak aman langsung berhenti di lapisan kode dengan template statis. Dengan cara ini, tidak ada panggilan generator yang dapat dibujuk untuk menghasilkan jawaban berbahaya.
+
+\subsection{Celah Penelitian}
+
+Dari literatur di atas, tiga celah terlihat. Pertama, perbandingan CAG dan RAG jarang memisahkan silabus dan regulasi, padahal keduanya memiliki sifat korpus yang berbeda. Kedua, evaluasi routing sering dilaporkan sebagai akurasi agregat tanpa menunjukkan distribusi kesalahan per jenis pengetahuan. Ketiga, klaim guardrail sering diukur pada tingkat jawaban akhir, sehingga sulit memisahkan apakah penolakan berasal dari model, filter, atau kebetulan. Penelitian ini mengisi celah tersebut dengan ground truth terstratifikasi, evaluasi routing-only dan end-to-end, serta pengukuran gate-level yang eksplisit.

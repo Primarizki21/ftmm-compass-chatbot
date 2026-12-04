@@ -64,11 +64,21 @@ Untuk submisi Word: `make docx` memakai `--citeproc --csl=apa.csl`, jadi sitasi 
 
 ## Batas ekspor docx
 
-Pandoc mewarisi dari `Format_Tugas_Laporan_NLP.docx`: ukuran halaman dan margin. Font tema Calibri **tidak** ikut (theme font dibuang pandoc; hasil memakai font default Word) dan heading memakai style pandoc. Tabel kompleks (merged cell) bisa berubah bentuk. Kalau dosen mewajibkan Word, ekspor lalu rapikan sekali di Word — bukan sebaliknya.
+Pandoc memakai `reference.docx`, yaitu `Format_Tugas_Laporan_NLP.docx` yang sudah dilengkapi style tabel bawaan Pandoc. Tanpa style itu, tabel `tabular` runtuh menjadi satu kolom sempit saat dibuka di Word/LibreOffice. Font tema Calibri tetap **tidak** ikut (theme font dibuang pandoc) dan heading memakai style pandoc. Tabel dengan merged cell masih bisa berubah bentuk; kalau dosen mewajibkan Word, ekspor lalu rapikan sekali di Word — bukan sebaliknya.
+
+`reference.docx` adalah artefak build, bukan sumber naskah. Jika template fakultas berubah, buat ulang dengan menyalin `Format_Tugas_Laporan_NLP.docx` lalu mengganti `word/styles.xml` dengan style dari dokumen Pandoc default yang memiliki style `Table`, atau minta agent memperbaruinya.
 
 ## Gambar
 
 ```python
 import matplotlib.pyplot as plt
 fig.savefig("figures/confusion.pdf", bbox_inches="tight")   # vektor, bukan PNG
+```
+
+Gambar arsitektur memakai sumber standalone TikZ `figures/arsitektur.tex`; PNG 300 DPI dipakai agar ikut terekspor ke DOCX.
+
+```bash
+cd paper
+tectonic -X compile figures/arsitektur.tex
+pdftoppm -png -r 300 -singlefile figures/arsitektur.pdf figures/arsitektur
 ```

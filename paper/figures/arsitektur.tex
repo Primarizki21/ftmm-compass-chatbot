@@ -1,0 +1,31 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=6mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, minimum height=7mm},
+  arr/.style={-{Latex[length=1.5mm]}, semithick},
+  lbl/.style={font=\scriptsize, inner sep=1pt}
+]
+\node[box] (q) {Kueri mahasiswa};
+\node[box, below=of q] (pre) {Normalisasi +\\embedding tunggal};
+\node[box, below=of pre] (t1) {Tier 1\\sanitasi sintaksis};
+\node[box, below=of t1] (t2) {Tier 2\\dual-centroid};
+\node[box, below=of t2] (jev) {Jev\\rute 6 kelas + safety};
+\node[box, left=20mm of jev] (ref) {Penolakan statis\\0 token generator};
+\node[box, below=of jev] (route) {Router\\deterministik};
+\node[box, below=20mm of route, xshift=-32mm] (cag) {CAG\\regulasi/SOP};
+\node[box, below=20mm of route] (rag) {RAG\\silabus};
+\node[box, below=20mm of route, xshift=32mm] (tool) {Tool\\planner};
+\draw[arr] (q) -- (pre);
+\draw[arr] (pre) -- (t1);
+\draw[arr] (t1) -- (t2);
+\draw[arr] (t2) -- (jev);
+\draw[arr] (jev.west) -- node[above,lbl,pos=0.25]{tidak aman} (ref.east);
+\draw[arr] (jev.south) -- node[right,lbl]{aman} (route.north);
+\draw[arr] (route.south) -- ++(0,-4mm) -| (cag.north);
+\draw[arr] (route.south) -- (rag.north);
+\draw[arr] (route.south) -- ++(0,-4mm) -| (tool.north);
+\end{tikzpicture}
+\end{document}

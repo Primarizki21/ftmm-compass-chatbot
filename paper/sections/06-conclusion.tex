@@ -1,3 +1,10 @@
 \section{Conclusion}
+\label{sec:conclusion}
 
-% kesimpulan dan future works
+Penelitian ini mengevaluasi pipeline Hybrid RAG-CAG untuk chatbot akademik FTMM UNAIR pada 449 butir ground truth dan 160 kueri adversarial. Tiga temuan utama dapat disimpulkan. Pertama, retriever dense pada 369 mata kuliah mencapai Hit@1 95,66\%, Hit@3 99,73\%, MRR 0,9765, dan nDCG@5 0,9819, sehingga cukup andal untuk beban kerja silabus. Kedua, routing Jev mencapai 99,78\% pada seluruh korpus dengan FRR 0\%, dan retrieval fallback mencapai 100\% pada 80 butir regulasi/SOP ketika Jev gagal. Ketiga, Hybrid menyelesaikan 369 dari 449 giliran tanpa token generator, dengan fact recall 59,04\%, semantic similarity 0,6349, dan P50 220,7 ms.
+
+Perbandingan arsitektur menunjukkan tidak ada pemenang universal. Pure RAG unggul pada kelengkapan silabus (94,85\% pada silabus wajib), sedangkan CAG penuh unggul tipis pada 80 butir regulasi/SOP (49,17\% versus 44,32\%). Keunggulan CAG tersebut dibayar dengan prompt sekitar 27 ribu token, biaya 2,2 kali lebih tinggi, dan latensi 405 ms lebih lambat pada P50. Hybrid tidak mengungguli keduanya pada fact recall silabus, tetapi memberikan latensi dan efisiensi token terbaik karena memilih jalur tool untuk mayoritas kueri.
+
+Gerbang keamanan Jev menurunkan ASR gate-level dari 40,83\% menjadi 5,00\% tanpa false refusal pada 40 kontrol benign. Karena penolakan terjadi sebelum generator, kueri tidak aman tidak menghasilkan token jawaban. Sisa 5,00\% terutama adalah manipulasi numerik yang ditangani planner deterministik; ASR end-to-end masih perlu diukur.
+
+Keterbatasan utama adalah kalibrasi in-sample, belum adanya evaluasi manusia, dan penggunaan satu generator hosted. Pekerjaan lanjutan mencakup holdout yang terpisah per program studi, evaluasi adekuasi jawaban oleh ahli, perluasan serangan adversarial multi-turn, pengukuran ASR end-to-end, serta hardening produksi untuk jaringan, session store, streaming, dan observability. Dengan batas-batas tersebut, hasil penelitian ini dapat dibaca sebagai bukti empiris bahwa orkestrasi rute dan gerbang keamanan yang terpisah dari generasi memberi manfaat yang terukur, bukan sebagai klaim bahwa salah satu arsitektur retrieval mengalahkan yang lain secara universal.

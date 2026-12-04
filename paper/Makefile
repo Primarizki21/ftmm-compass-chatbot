@@ -1,6 +1,6 @@
 TECTONIC ?= tectonic
 PANDOC   ?= pandoc
-REFDOC   ?= ../Format_Tugas_Laporan_NLP.docx
+REFDOC   ?= reference.docx
 
 .PHONY: pdf docx clean
 
