@@ -447,6 +447,7 @@ Narasi riset yang berlaku:
 - Benchmark exp-037: precedence seimbang; 100.00% (6 kelas, n=92), 98.66% (GT_MASTER 2 kelas, n=449), P95 628 ms.
 - Benchmark exp-034 (449 GT_MASTER): routing 98.44%, Hit@3 99.7%, FRR 1.34%, generation P50 ~9.1 s.
 - Benchmark exp-039 (449 GT_MASTER, fresh tanpa cache): 372/449 tool-only (0 token), 77 generator; P50 206 ms, 37.8 token/turn; routing 98.44%, FRR 1.34%.
+- Benchmark exp-046 (449 GT_MASTER, fresh e2e revalidation): 369/449 tool-only (0 token), 80 generator; P50 220.7 ms, 41.7 token/turn; routing 99.78%, FRR 0.00%, fact recall 59.04%, semantic 0.6349, Hit@3 99.73%.
 - Benchmark exp-040 (449 GT_MASTER, fresh): Pure CAG 70.88% recall / 4.09 s P50 / 340 tok; Pure RAG 81.60% / 3.36 s / 257 tok; Hybrid 58.44% / 0.21 s / 37.8 tok. Pada konfigurasi deployed, RAG unggul di silabus; Hybrid unggul latensi/token; CAG produksi tetap untuk regulasi/SOP.
 - Kontribusi riset tetap Hybrid RAG-CAG + guardrails; Jev adalah komponen routing, bukan variabel pembanding centroid.
 

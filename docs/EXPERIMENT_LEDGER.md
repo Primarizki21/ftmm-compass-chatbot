@@ -47,6 +47,7 @@
 | **`exp-043`** | 2026-12-04 | Retrieval-grounded fallback saat Jev gagal total pada stratum Regulasi/SOP | `nomic-embed-text-v2-moe` + FAISS courses/regulations | N/A (routing-only) | N/A | N/A | N/A | Route P50 0.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>Backend retrieval 80/80 | **Fallback centroid 50% diganti retrieval-grounded**: skor FAISS silabus vs regulasi memisahkan kelas; 80/80 regulasi benar, 20/20 sanity silabus tetap `COURSE_DISCOVERY`. | `docs/exp-043_retrieval_fallback/` |
 | **`exp-044`** | 2026-12-04 | Course route sample 100 QA (20 per prodi) untuk regresi routing setelah perbaikan regulasi | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 566.71 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (100/100)<br>Strict `COURSE_DISCOVERY` **100/100**<br>FRR **0.00%** | **Routing silabus tidak bergeser**: 80 wajib + 20 pilihan, 20 per prodi; 0 `SKS_CALCULATION`, 0 `REGULATION_SOP`, 0 `FALLBACK_ALL`. Satu false refusal Teknik Elektro ditemukan dan diperbaiki dengan anchor topik elektro. | `docs/exp-044_course_route_sample/` |
 | **`exp-045`** | 2026-12-04 | Full 449 QA GT_MASTER routing-only gate setelah fallback retrieval dan cache gate v5 | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 592.68 ms<br>Embedding P50 210.73 ms<br>Gate P50 0.06 ms | Strict acc **99.78%** (448/449)<br>Tolerant **448/449**<br>Regulasi/SOP **80/80**<br>FRR **0.00%**<br>Cost $0.018654 | **Gate full set lulus**: 0 regulasi/SOP → `SKS_CALCULATION`, 0 false refusal. Satu residual: silabus PKL `KLT301` (ID 224) dirutekan `REGULATION_SOP` karena istilah PKL/SOP; tidak dipatch per kueri. | `docs/exp-045_full_route_gate/` |
+| **`exp-046`** | 2026-12-04 | Revalidasi end-to-end 449 QA setelah gate routing penuh | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6349** | **59.04%** | **183.79 ms** (FAISS P50) | Mean **1119.74 ms**<br>P50 **220.71 ms**<br>P95 **5534.59 ms** | Routing **99.78%**<br>FRR **0.00%**<br>369 tool-only + 80 generator<br>41.7 token/turn | **Revalidasi e2e lulus**: fact recall +0.60 pp vs Exp-039 (58.44→59.04), semantic +0.0037, routing +1.34 pp, FRR turun 1.34 pp ke 0%. Residual ID 224 tetap `REGULATION_SOP`. P50 naik 14 ms; mean/P95 naik karena 80 giliran generator vs 77, bukan regresi retrieval (Hit@3 99.73% identik). | `docs/exp-046_e2e_full_449_revalidation/` |
 
 ---
 
@@ -1508,3 +1509,59 @@
 - **Keputusan**: Tidak dilakukan patch regex atau aturan per-kueri. Residual dicatat sebagai batas semantik Jev pada kueri silabus yang memuat istilah SOP; gate tetap lulus target ≥447, 0 regulasi→SKS, FRR 0%.
 - **Verifikasi**: `pytest tests/test_full_route_gate.py` PASS; trace per kueri dapat dilanjutkan (resume) tanpa memanggil ulang Jev.
 - **Artefak**: `docs/exp-045_full_route_gate/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_full_route_gate.py`, `tests/test_full_route_gate.py`.
+
+## Exp-046: Revalidasi End-to-End 449 QA Setelah Gate Routing Penuh (4 Desember 2026)
+
+- **Tujuan**: Mengukur ulang performa end-to-end Hybrid RAG-CAG pada seluruh 449 QA GT_MASTER setelah fallback retrieval dan perbaikan Tier 2 v5, tanpa cache generasi.
+- **Konfigurasi**: `deepseek-v4.1-flash` hosted (reasoning off), embedding `nomic-embed-text-v2-moe` (768d) via Ollama, Jev 1.14, `--fresh-hybrid`, hanya arsitektur Hybrid.
+- **Komposisi**: 369 silabus (297 wajib + 72 pilihan) dan 80 regulasi/SOP (62 regulasi + 18 SOP).
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Routing accuracy | **448/449 (99.78%)** |
+| Regulasi/SOP correct | **80/80** |
+| Tier 2 false refusal | **0/449 (0.00%)** |
+| Regulasi/SOP → `SKS_CALCULATION` | **0** |
+| Fact recall | **59.04%** |
+| Semantic similarity | **0.6349** |
+| Dense Hit@1 / Hit@3 / Hit@5 | **95.66% / 99.73% / 99.73%** |
+| MRR / NDCG@5 | **0.9765 / 0.9819** |
+| FAISS P50 | **183.79 ms** |
+| Route P50 | **505.10 ms** |
+| Total P50 / P95 | **220.71 / 5534.59 ms** |
+| Mean total latency | **1119.74 ms** |
+| Token / turn | **41.7** |
+| Tool-only / generator | **369 / 80** |
+| Peak VRAM / swap | **903.0 MiB / 2.0 MiB** |
+| Error / empty answer | **0 / 0** |
+
+- **Per stratum**:
+
+| Source type | n | Fact recall | Semantic | Generator turns | Total P50 |
+|---|---:|---:|---:|---:|---:|
+| Silabus Wajib | 297 | 62.26% | 0.6091 | 0 | 214.0 ms |
+| Silabus Pilihan | 72 | 65.94% | 0.6174 | 0 | 213.1 ms |
+| Regulasi Akademik | 62 | 40.61% | 0.7350 | 62 | 5130.4 ms |
+| SOP Layanan | 18 | 41.93% | 0.7853 | 18 | 5247.4 ms |
+
+- **Perbandingan dengan Exp-039**:
+
+| Metrik | Exp-039 | Exp-046 | Delta |
+|---|---:|---:|---:|
+| Routing accuracy | 98.44% | **99.78%** | +1.34 pp |
+| Tier 2 FRR | 1.34% | **0.00%** | -1.34 pp |
+| Fact recall | 58.44% | **59.04%** | +0.60 pp |
+| Semantic similarity | 0.6312 | **0.6349** | +0.0037 |
+| Dense Hit@3 | 99.73% | 99.73% | 0.00 pp |
+| Route P50 | 593.15 ms | **505.10 ms** | -88.05 ms |
+| Total P50 | 206.40 ms | 220.71 ms | +14.31 ms |
+| Mean total latency | 808.16 ms | 1119.74 ms | +311.58 ms |
+| Tool-only / generator | 372 / 77 | 369 / 80 | -3 / +3 |
+| Tokens / turn | 37.8 | 41.7 | +3.9 |
+
+- **Residual failure**: ID `224` (`KLT301`, Silabus Wajib) tetap dirutekan `REGULATION_SOP`, confidence 0.74. Tidak ada kueri regulasi/SOP yang salah rute, tidak ada false refusal, dan tidak ada `SKS_CALCULATION` pada stratum regulasi.
+- **Interpretasi**: Kenaikan mean/P95 bukan regresi retrieval atau routing; tiga kueri yang di Exp-039 jatuh ke jalur tool-only kini memakai generator regulasi/SOP yang jauh lebih lambat. Retrieval dan route P50 justru lebih cepat. Fact recall naik tipis; perbedaan jawaban hosted tidak boleh diklaim sebagai efek kausal tunggal.
+- **Keputusan**: Klaim produk tetap Hybrid orchestration + guardrails. Revalidasi e2e lulus; tidak ada perubahan default arsitektur. Full e2e tidak perlu diulang kecuali model, prompt, index, atau ambang routing berubah.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_holistic_gt_master.py -q` PASS.
+- **Artefak**: `docs/exp-046_e2e_full_449_revalidation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_holistic_gt_master.py`.
