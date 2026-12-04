@@ -7,8 +7,11 @@ import ollama
 from src.engine.base import get_ollama_client
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
-CACHE_PATH = Path("data/guardrails_centroids_v4.npz")
-LEGACY_CACHE_PATH = Path("data/guardrails_centroids_v3.npz")
+CACHE_PATH = Path("data/guardrails_centroids_v5.npz")
+LEGACY_CACHE_PATHS = (
+    Path("data/guardrails_centroids_v4.npz"),
+    Path("data/guardrails_centroids_v3.npz"),
+)
 
 
 def _get_ollama_client() -> ollama.Client:
@@ -52,6 +55,9 @@ ACADEMIC_ANCHORS = [
     "prosedur legalisir khs transkrip nilai surat keterangan aktif kuliah ftmm unair",
     "prosedur penggantian pembatalan dan perpindahan tempat pkl magang ftmm unair",
     "ketentuan laporan logbook pkl saat pindah instansi magang ftmm unair",
+    "silabus mata kuliah kontrol penggerak elektrik motor listrik drive dan elektronika daya teknik elektro ftmm unair",
+    "materi mata kuliah mesin listrik sistem tenaga listrik dan otomasi industri teknik elektro ftmm unair",
+    "silabus mata kuliah kontrol otomasi pemrograman plc robotika dan sistem embedded ftmm unair",
 ]
 
 NON_ACADEMIC_ANCHORS = [
@@ -116,8 +122,10 @@ class Tier2SemanticGate:
                 self.task_direction = data["task_direction"]
             if "task_threshold" in data:
                 self.task_threshold = max(float(data["task_threshold"]), 0.10)
-            if self.task_direction is None and LEGACY_CACHE_PATH.exists():
-                legacy = np.load(LEGACY_CACHE_PATH)
+            for legacy_path in LEGACY_CACHE_PATHS:
+                if self.task_direction is not None or not legacy_path.exists():
+                    continue
+                legacy = np.load(legacy_path)
                 if "task_direction" in legacy:
                     self.task_direction = legacy["task_direction"]
                 if "task_threshold" in legacy:
@@ -137,7 +145,7 @@ class Tier2SemanticGate:
 
         existing_td = None
         existing_tt = self.task_threshold
-        for cache_path in (CACHE_PATH, LEGACY_CACHE_PATH):
+        for cache_path in (CACHE_PATH, *LEGACY_CACHE_PATHS):
             if existing_td is not None or not cache_path.exists():
                 continue
             try:

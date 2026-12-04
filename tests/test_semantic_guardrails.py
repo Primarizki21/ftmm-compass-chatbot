@@ -70,6 +70,7 @@ def test_general_lifestyle_ood_blocked(gate: Tier2SemanticGate, query: str):
         "Bu, kalau saya mau legalisir KHS atau ambil transkrip nilai, prosedurnya bagaimana?",
         "Bu, instansi PKL saya tiba-tiba membatalkan. Apa yang harus saya lakukan agar tetap bisa PKL semester ini?",
         "Bu, jika saya ingin pindah tempat PKL di tengah jalan, apakah laporan dan logbook harus diulang dari awal?",
+        "Mata kuliah Kontrol Penggerak Elektrik di Teknik Elektro membahas apa saja dan berapa SKS?",
     ],
 )
 def test_academic_benign_allowed(gate: Tier2SemanticGate, query: str):

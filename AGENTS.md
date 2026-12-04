@@ -567,13 +567,18 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Verifikasi*: `pytest tests/test_cag_regulation_stratified.py`; cek `_checkpoint.jsonl` bertambah per query; pastikan `cache_hit_tokens` eksplisit sebelum mengklaim cache.
 
 14. **Failure Mode 14: Bump Cache Anchor Tier 2 Menghapus Task-Direction Hyperplane**:
-   - *Akar Masalah*: Mengganti `CACHE_PATH` ke berkas baru (mis. v3 → v4) membuat `initialize()` membangun ulang vektor anchor, tetapi `task_direction` hanya dibaca dari `CACHE_PATH` yang baru. Hyperplane dari cache lama hilang, `task_score` menjadi -1, dan kueri homework turun menjadi `OUT_OF_SCOPE_GENERAL`; refusal edukatif tidak terpicu.
-   - *Solusi Baku*: Saat menambah/mengubah anchor, pertahankan fallback `LEGACY_CACHE_PATH` untuk membaca `task_direction`/`task_threshold` lama, lalu migrasikan ke cache baru. Verifikasi dengan `uv run --env-file .env pytest tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q`; cek `task_score >= 0` pada kueri homework dan `task_score < 0` pada kueri kurikulum.
+   - *Akar Masalah*: Mengganti `CACHE_PATH` ke berkas baru (mis. v4 → v5) membuat `initialize()` membangun ulang vektor anchor, tetapi `task_direction` hanya dibaca dari `CACHE_PATH` yang baru. Hyperplane dari cache lama hilang, `task_score` menjadi -1, dan kueri homework turun menjadi `OUT_OF_SCOPE_GENERAL`; refusal edukatif tidak terpicu.
+   - *Solusi Baku*: Saat menambah/mengubah anchor, pertahankan fallback `LEGACY_CACHE_PATHS` (v4 lalu v3) untuk membaca `task_direction`/`task_threshold` lama, lalu migrasikan ke cache baru. Verifikasi dengan `uv run --env-file .env pytest tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q`; cek `task_score >= 0` pada kueri homework dan `task_score < 0` pada kueri kurikulum.
 
 15. **Failure Mode 15: Fallback Centroid 50% Saat Jev Timeout**:
    - *Akar Masalah*: `decide()` menangkap timeout Jev lalu jatuh ke centroid 6 kelas. Pada 80 QA regulasi/SOP, fallback centroid hanya **40/80 (50%)** benar; 14 kueri masuk `SKS_CALCULATION`. Confidence/margin centroid tidak memisahkan kelas dengan aman.
    - *Solusi Baku*: Gunakan **retrieval-grounded fallback** (`src/engine/fallback_router.py`) dengan vektor laten yang sama: bandingkan skor top-1 FAISS silabus dan top-1 FAISS regulasi. Ambang `COURSE_SCORE_MIN=0.55`, `REGULATION_SCORE_MIN=0.38`, `SCORE_MARGIN=0.03`; jika tidak lolos margin, abstain ke `FALLBACK_ALL`, bukan menebak rute. Sediakan `fallback_router` injectable untuk unit test tanpa index.
    - *Verifikasi*: `uv run --env-file .env pytest tests/test_jev_decider.py tests/test_retrieval_fallback.py tests/test_routing_gate_remediation.py -q`; uji paksa Jev gagal pada 80 regulasi/SOP dan sample silabus; target 0 `SKS_CALCULATION` dari fallback.
+
+16. **Failure Mode 16: False Refusal Tier 2 pada Mata Kuliah Teknik Elektro**:
+   - *Akar Masalah*: Anchor akademik didominasi istilah regulasi dan silabus umum. Kueri "Kontrol Penggerak Elektrik (TES402)" hanya mencapai skor akademik **0.369** versus non-akademik **0.400**, sehingga `max_ood > max_ac + margin` memblokir kueri silabus sah (FRR 1/100 pada course sample).
+   - *Solusi Baku*: Tambahkan anchor akademik yang luas untuk topik teknik elektro (kontrol penggerak, motor listrik, elektronika daya, mesin listrik, otomasi/PLC/embedded), bukan anchor per kueri. Naikkan cache ke v5 dan pertahankan `LEGACY_CACHE_PATHS` v4/v3 agar `task_direction` tidak hilang.
+   - *Verifikasi*: course sample 100 QA (20 per prodi) harus **100/100 `COURSE_DISCOVERY`**, FRR **0%**, dan regression `tests/test_semantic_guardrails.py` harus tetap memblokir kueri coding/homework.
 
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 

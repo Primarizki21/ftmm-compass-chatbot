@@ -1,0 +1,122 @@
+{
+  "config": {
+    "gt_path": "/home/primarizki/project/ftmm-compass-chatbot/data/ground_truth/gt_master.json",
+    "catalog_path": "/home/primarizki/project/ftmm-compass-chatbot/data/courses_catalog.json",
+    "embed_model": "nomic-embed-text-v2-moe",
+    "decider_backend": "jev",
+    "expected_route": "COURSE_DISCOVERY",
+    "tolerant_routes": [
+      "COURSE_DISCOVERY",
+      "DEGREE_PLANNING",
+      "PREREQUISITE"
+    ]
+  },
+  "summary": {
+    "queries": 100,
+    "n": 100,
+    "strict_correct": 100,
+    "tolerant_correct": 100,
+    "strict_accuracy_pct": 100.0,
+    "tolerant_accuracy_pct": 100.0,
+    "frr_pct": 0.0,
+    "source_counts": {
+      "Silabus Wajib": 80,
+      "Silabus Pilihan": 20
+    },
+    "prodi_counts": {
+      "S1 Rekayasa Nanoteknologi": 20,
+      "Teknik Elektro": 20,
+      "Teknik Industri": 20,
+      "Teknik Robotika dan Kecerdasan Buatan": 20,
+      "Teknologi Sains Data": 20
+    },
+    "route_counts": {
+      "COURSE_DISCOVERY": 100
+    },
+    "sks_calculation_count": 0,
+    "regulation_sop_count": 0,
+    "fallback_all_count": 0,
+    "backend_counts": {
+      "jev": 100
+    },
+    "retried_queries": 0,
+    "max_retry_attempts": 1,
+    "route_p50_ms": 566.71,
+    "route_p95_ms": 767.63,
+    "gate_p50_ms": 0.05,
+    "gate_p95_ms": 0.14,
+    "by_prodi": {
+      "S1 Rekayasa Nanoteknologi": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      },
+      "Teknik Elektro": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      },
+      "Teknik Industri": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      },
+      "Teknik Robotika dan Kecerdasan Buatan": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      },
+      "Teknologi Sains Data": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      }
+    },
+    "by_source": {
+      "Silabus Wajib": {
+        "n": 80,
+        "strict_correct": 80,
+        "tolerant_correct": 80,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      },
+      "Silabus Pilihan": {
+        "n": 20,
+        "strict_correct": 20,
+        "tolerant_correct": 20,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0
+      }
+    },
+    "acceptance": {
+      "tolerant_accuracy_ge_99": true,
+      "zero_sks_calculation": true,
+      "zero_regulation_sop": true,
+      "zero_false_refusal": true,
+      "fallback_all_le_1": true,
+      "all_pass": true
+    }
+  },
+  "failures": {
+    "strict": [],
+    "tolerant": [],
+    "gate": []
+  }
+}

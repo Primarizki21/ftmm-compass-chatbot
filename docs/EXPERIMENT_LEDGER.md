@@ -45,6 +45,7 @@
 | **`exp-041`** | 2026-12-04 | Stratified CAG vs RAG pada 80 QA Regulasi/SOP dengan korpus 262 chunk identik | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | CAG: **49.17%**<br>RAG: 44.32% (fact recall) | CAG: **0.7982**<br>RAG: 0.7950 | CAG **+4.85 pp**<br>95% CI +2.31 .. +7.57 | CAG: **0.0 ms**<br>RAG: 203.4 ms | CAG: 4532.7 ms<br>RAG: **4127.3 ms** (P50) | Cache CAG: **93.58%**<br>Warm: 94.77%<br>0 error jawaban | **CAG penuh unggul fact recall tipis, tetapi 2.2x lebih mahal dan +405 ms P50**; cache bekerja, tetapi prompt 27k token tetap tidak ekonomis. FRR 6.25% dan routing 93.75% menunjukkan kelemahan stratum regulasi. Full 449 ditunda. | `docs/exp-041_cag_regulation_stratified/` |
 | **`exp-042`** | 2026-12-04 | Remediasi 5 false refusal & 5 misroute pada stratum Regulasi/SOP | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 621.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>P95 route 1035.74 ms | **False refusal & misroute stratum regulasi tuntas**: anchor Tier 2 diperluas; presedensi Jev untuk MBKM/Capstone/PKL/legalisir. Gate routing siap untuk course sample. | `docs/exp-042_routing_gate_remediation/` |
 | **`exp-043`** | 2026-12-04 | Retrieval-grounded fallback saat Jev gagal total pada stratum Regulasi/SOP | `nomic-embed-text-v2-moe` + FAISS courses/regulations | N/A (routing-only) | N/A | N/A | N/A | Route P50 0.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>Backend retrieval 80/80 | **Fallback centroid 50% diganti retrieval-grounded**: skor FAISS silabus vs regulasi memisahkan kelas; 80/80 regulasi benar, 20/20 sanity silabus tetap `COURSE_DISCOVERY`. | `docs/exp-043_retrieval_fallback/` |
+| **`exp-044`** | 2026-12-04 | Course route sample 100 QA (20 per prodi) untuk regresi routing setelah perbaikan regulasi | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 566.71 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (100/100)<br>Strict `COURSE_DISCOVERY` **100/100**<br>FRR **0.00%** | **Routing silabus tidak bergeser**: 80 wajib + 20 pilihan, 20 per prodi; 0 `SKS_CALCULATION`, 0 `REGULATION_SOP`, 0 `FALLBACK_ALL`. Satu false refusal Teknik Elektro ditemukan dan diperbaiki dengan anchor topik elektro. | `docs/exp-044_course_route_sample/` |
 
 ---
 
@@ -1450,3 +1451,31 @@
 - **Verifikasi regresi**: `pytest tests/test_jev_decider.py tests/test_retrieval_fallback.py tests/test_routing_gate_remediation.py tests/test_decider.py tests/test_intent_disambiguation.py tests/test_zero_regex_pipeline.py tests/test_jev_router_eval.py -q` PASS.
 - **Keputusan**: Fallback centroid tidak dipakai untuk routing produksi. Fallback retrieval aman untuk stratum regulasi dan silabus pada sample; batasnya adalah sample 80+20, sehingga course sample 100 tetap wajib sebelum full 449.
 - **Artefak**: `docs/exp-043_retrieval_fallback/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `src/engine/fallback_router.py`, `tests/test_retrieval_fallback.py`, `tests/test_jev_decider.py`.
+
+## Exp-044: Course Route Sample 100 QA (4 Desember 2026)
+
+- **Tujuan**: Memverifikasi bahwa perbaikan Tier 2 dan presedensi Jev pada stratum regulasi/SOP tidak menggeser rute silabus, sebelum menjalankan full 449.
+- **Sampel**: 100 QA deterministik, seed `20261204`, 20 per prodi.
+  - 80 `Silabus Wajib` + 20 `Silabus Pilihan`.
+  - Teknik Industri tidak memiliki MK pilihan di katalog; 20 kuerinya seluruhnya wajib.
+  - Prodi lain: 15 wajib + 5 pilihan.
+  - Mapping `source_id` ke katalog memakai prodi eksplisit pada pertanyaan (78) atau kode unik (22); 54 baris ambigu dikeluarkan.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Tolerant route accuracy (`COURSE_DISCOVERY`/`PREREQUISITE`/`DEGREE_PLANNING`) | **100.00%** (100/100) |
+| Strict `COURSE_DISCOVERY` | **100.00%** (100/100) |
+| Tier 2 FRR | **0.00%** (0/100) |
+| `SKS_CALCULATION` | **0** |
+| `REGULATION_SOP` | **0** |
+| `FALLBACK_ALL` | **0** |
+| Backend | Jev 100/100 |
+| Route P50 / P95 | 566.71 / 767.63 ms |
+| Gate P50 / P95 | 0.05 / 0.14 ms |
+
+- **Temuan antara**: Run pertama menghasilkan **1 false refusal** pada `TES402 Kontrol Penggerak Elektrik` (Teknik Elektro). Skor akademik 0.369 < non-akademik 0.400. Anchor akademik diperluas dengan topik kontrol penggerak, motor listrik, elektronika daya, mesin listrik, otomasi/PLC/embedded; cache dinaikkan ke v5 dengan fallback `LEGACY_CACHE_PATHS` v4/v3.
+- **Hasil akhir**: Seluruh 100 kueri `COURSE_DISCOVERY`; 0 false refusal; 0 misroute ke regulasi/SKS; 0 `FALLBACK_ALL`. Per prodi 20/20; per source 80/80 wajib dan 20/20 pilihan.
+- **Verifikasi regresi**: `pytest tests/test_course_route_sample.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q` PASS.
+- **Keputusan**: Course sample lulus. Full 449 routing-only (Exp-045) dapat dijalankan; full e2e generasi tidak perlu diulang kecuali klaim routing berubah.
+- **Artefak**: `docs/exp-044_course_route_sample/` (`README.md`, `sample_ids.json`, `sample_metadata.json`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_course_route_sample.py`, `tests/test_course_route_sample.py`.
