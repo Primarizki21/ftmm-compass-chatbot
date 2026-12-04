@@ -566,6 +566,10 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
      4. **Ukur cache dari `usage` mentah**: `prompt_cache_hit_tokens`, `prompt_tokens_details.cached_tokens`, atau `cache_read_input_tokens`; zero-hit bukan otomatis miss jika field tidak diekspos.
    - *Verifikasi*: `pytest tests/test_cag_regulation_stratified.py`; cek `_checkpoint.jsonl` bertambah per query; pastikan `cache_hit_tokens` eksplisit sebelum mengklaim cache.
 
+14. **Failure Mode 14: Bump Cache Anchor Tier 2 Menghapus Task-Direction Hyperplane**:
+   - *Akar Masalah*: Mengganti `CACHE_PATH` ke berkas baru (mis. v3 → v4) membuat `initialize()` membangun ulang vektor anchor, tetapi `task_direction` hanya dibaca dari `CACHE_PATH` yang baru. Hyperplane dari cache lama hilang, `task_score` menjadi -1, dan kueri homework turun menjadi `OUT_OF_SCOPE_GENERAL`; refusal edukatif tidak terpicu.
+   - *Solusi Baku*: Saat menambah/mengubah anchor, pertahankan fallback `LEGACY_CACHE_PATH` untuk membaca `task_direction`/`task_threshold` lama, lalu migrasikan ke cache baru. Verifikasi dengan `uv run --env-file .env pytest tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q`; cek `task_score >= 0` pada kueri homework dan `task_score < 0` pada kueri kurikulum.
+
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
 | Entitas / Kebijakan | Nomenklatur Baku & Batasan Legal | Aturan & Dampak Penalaran Agen |

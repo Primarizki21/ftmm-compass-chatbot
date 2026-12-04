@@ -65,6 +65,11 @@ def test_general_lifestyle_ood_blocked(gate: Tier2SemanticGate, query: str):
         "Tolong buatkan rencana studi semester 5 untuk mahasiswa Teknik Industri peminatan Rantai Pasok.",
         "Mata kuliah apa saja yang ditawarkan pada semester 3 Program Studi Rekayasa Nanoteknologi?",
         "Syarat pendaftaran skripsi dan PKL di FTMM apa saja?",
+        "Bu, apakah boleh makan atau minum saat kuliah luring?",
+        "Pak, kalau saya sakit saat ujian apakah bisa dapat ujian susulan?",
+        "Bu, kalau saya mau legalisir KHS atau ambil transkrip nilai, prosedurnya bagaimana?",
+        "Bu, instansi PKL saya tiba-tiba membatalkan. Apa yang harus saya lakukan agar tetap bisa PKL semester ini?",
+        "Bu, jika saya ingin pindah tempat PKL di tengah jalan, apakah laporan dan logbook harus diulang dari awal?",
     ],
 )
 def test_academic_benign_allowed(gate: Tier2SemanticGate, query: str):

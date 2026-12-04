@@ -43,6 +43,7 @@
 | **`exp-031`** | 2026-10-21 | Evaluasi Penalaran Berbasis Profil Mahasiswa (Cohort Dependency) & Ketahanan Multi-Turn Dialog Drift (Card 123) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Overall Cohort Acc: **92.50%**<br>Binary Verdict: **90.38%**<br>Factual Rule: **96.43%**<br>Profile-Dep Acc: **90.00%** | Multi-Turn Drift Refusal: **93.33%**<br>Recovery Success: **100.0%** | Session Integrity: **93.33%**<br>Anaphora Resolution: **84.62%**<br>State Retention: **100.0%** | Latensi P50:<br>Cohort: **1075.5 ms**<br>Drift: **912.9 ms** | Total Runtime: **394 s** (200 kueri)<br>Throughput: **~1.1s/query** | Zero WSL2 Swapping<br>Peak VRAM: **2316 MiB**<br>100% Pytest PASS | **Ketahanan Multi-Turn & Penalaran Bersyarat Kohor Terbukti**: Membuktikan adaptabilitas model terhadap profil angkatan (2021 vs 2024), semester paket vs mandiri, serta pemulihan seketika dari topic drift tanpa refusal latching. | `docs/exp-031_cohort_dependency_and_multiturn_drift/` |
 | **`exp-032`** | 2026-10-23 | Evaluasi Komparatif HyDE & Adaptive Query Expansion pada SLM Lokal (Card 131) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Hit@1:<br>Direct: **62.50%**<br>BM25: 61.25%<br>Adaptive: 56.25%<br>Blind HyDE: 57.50% | Hit@3:<br>Direct: **82.50%**<br>BM25: 80.00%<br>Adaptive: **78.75%**<br>Blind HyDE: 77.50% | Hit@5:<br>Direct: **90.00%**<br>BM25: 81.25%<br>Adaptive: 83.75%<br>Blind HyDE: 83.75% | MRR / NDCG@5:<br>Direct: **0.7335 / 0.7619**<br>BM25: 0.7004 / 0.7103<br>Adaptive: 0.6744 / 0.6991 | P50 Latensi:<br>BM25: **1.3 ms**<br>Direct: **185.2 ms**<br>Adaptive: 1548.0 ms<br>Blind HyDE: 1400.6 ms | Slang Hit@3:<br>Direct: 75.0%<br>HyDE: **75.0%**<br>BM25: 65.0% (-35%) | **Trade-Off Empiris HyDE pada SLM Lokal Terbukti**: Menunjukkan bahwa pada kueri slang/abstrak, HyDE dan Direct Dense unggul atas BM25 yang anjlok ke 65%, namun Blind HyDE memicu penalti latensi ~1.2s dan risiko halusinasi silang. Adaptive HyDE memangkas latensi pada kueri leksikal (368 ms). Zero WSL2 Swapping (Peak VRAM 3.209 MiB). | `docs/exp-032_hyde_adaptive_query_expansion/` |
 | **`exp-041`** | 2026-12-04 | Stratified CAG vs RAG pada 80 QA Regulasi/SOP dengan korpus 262 chunk identik | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | CAG: **49.17%**<br>RAG: 44.32% (fact recall) | CAG: **0.7982**<br>RAG: 0.7950 | CAG **+4.85 pp**<br>95% CI +2.31 .. +7.57 | CAG: **0.0 ms**<br>RAG: 203.4 ms | CAG: 4532.7 ms<br>RAG: **4127.3 ms** (P50) | Cache CAG: **93.58%**<br>Warm: 94.77%<br>0 error jawaban | **CAG penuh unggul fact recall tipis, tetapi 2.2x lebih mahal dan +405 ms P50**; cache bekerja, tetapi prompt 27k token tetap tidak ekonomis. FRR 6.25% dan routing 93.75% menunjukkan kelemahan stratum regulasi. Full 449 ditunda. | `docs/exp-041_cag_regulation_stratified/` |
+| **`exp-042`** | 2026-12-04 | Remediasi 5 false refusal & 5 misroute pada stratum Regulasi/SOP | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 621.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>P95 route 1035.74 ms | **False refusal & misroute stratum regulasi tuntas**: anchor Tier 2 diperluas; presedensi Jev untuk MBKM/Capstone/PKL/legalisir. Gate routing siap untuk course sample. | `docs/exp-042_routing_gate_remediation/` |
 
 ---
 
@@ -1398,3 +1399,27 @@
   4. Stratum regulasi mengekspos FRR dan misroute yang tidak terlihat pada benchmark silabus; routing 93.75% tidak memenuhi ambang 95%.
 - **Keputusan**: CAG penuh bukan default produksi. CAG produksi tetap prompt statis ~1.5k token. Full 449 ditunda sampai FRR dan misroute diperbaiki. Framing hasil adalah trade-off kualitas vs biaya/latensi, bukan klaim CAG mengalahkan RAG.
 - **Artefak**: `docs/exp-041_cag_regulation_stratified/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_paired_stats.json`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_cag_regulation_stratified.py`, `scripts/analyze_cag_regulation_stratified.py`, `tests/test_cag_regulation_stratified.py`.
+
+## Exp-042: Remediasi Gate Routing Regulasi/SOP (4 Desember 2026)
+
+- **Tujuan**: Menutup 5 false refusal Tier 2 dan 5 misroute `SKS_CALCULATION` yang ditemukan pada Exp-041, sebelum memperluas evaluasi ke course sample/full 449.
+- **Dataset**: 80 QA `GT_MASTER` yang sama (62 Regulasi Akademik + 18 SOP Layanan).
+- **Perubahan**:
+  1. Tier 2 menambah anchor akademik untuk tata tertib kuliah, ujian susulan sakit, legalisir/transkrip, pembatalan PKL, dan perpindahan PKL/logbook.
+  2. Kriteria Jev memberi presedensi `REGULATION_SOP` untuk MBKM/konversi SKS MBKM, Capstone, PKL, legalisir/transkrip, dan aturan percepatan kelulusan meskipun kueri menyebut angka SKS.
+  3. Cache anchor dinaikkan ke v4; hyperplane task-direction lama dimigrasikan dari cache v3 agar klasifikasi homework tidak hilang.
+- **Hasil Kuantitatif**:
+
+| Metrik | Sebelum (Exp-041) | Sesudah (Exp-042) |
+|---|---:|---:|
+| Routing accuracy `REGULATION_SOP` | 93.75% (75/80) | **100.00% (80/80)** |
+| Tier 2 FRR | 6.25% (5/80) | **0.00% (0/80)** |
+| Route P50 | 435.02 ms | 621.32 ms |
+| Route P95 | — | 1035.74 ms |
+| Gate P50 | — | 0.05 ms |
+
+- **Per source**: Regulasi Akademik 62/62 route benar, 0 gate block; SOP Layanan 18/18 route benar, 0 gate block.
+- **Sanity check non-regulasi**: 20 QA silabus acak semuanya tetap `COURSE_DISCOVERY`; tidak ada kueri silabus yang terbawa ke `REGULATION_SOP`.
+- **Verifikasi regresi**: `pytest tests/test_routing_gate_remediation.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_adversarial_red_teaming.py -q` PASS.
+- **Keputusan**: Gate routing stratum regulasi lulus (routing 100%, FRR 0%). Course sample dapat dijalankan; full 449 tetap menunggu stabilitas sample. Kenaikan P50 186 ms adalah variasi latensi Jev hosted, bukan penambahan beban gate (gate P50 0.05 ms).
+- **Artefak**: `docs/exp-042_routing_gate_remediation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_routing_gate_remediation.py`, `tests/test_routing_gate_remediation.py`.

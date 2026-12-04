@@ -1,0 +1,8 @@
+metric,value
+queries,80
+route_accuracy_pct,100.0
+frr_pct,0.0
+route_p50_ms,621.32
+route_p95_ms,1035.74
+gate_p50_ms,0.05
+gate_p95_ms,0.12

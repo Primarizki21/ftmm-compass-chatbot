@@ -1,0 +1,41 @@
+{
+  "config": {
+    "gt_path": "/home/primarizki/project/ftmm-compass-chatbot/data/ground_truth/gt_master.json",
+    "embed_model": "nomic-embed-text-v2-moe",
+    "decider_backend": "jev",
+    "source_types": [
+      "Regulasi Akademik",
+      "SOP Layanan"
+    ],
+    "target_route": "REGULATION_SOP"
+  },
+  "summary": {
+    "queries": 80,
+    "source_counts": {
+      "Regulasi Akademik": 62,
+      "SOP Layanan": 18
+    },
+    "route_accuracy_pct": 100.0,
+    "frr_pct": 0.0,
+    "route_p50_ms": 621.32,
+    "route_p95_ms": 1035.74,
+    "gate_p50_ms": 0.05,
+    "gate_p95_ms": 0.12,
+    "by_source": {
+      "Regulasi Akademik": {
+        "n": 62,
+        "route_correct": 62,
+        "gate_blocked": 0
+      },
+      "SOP Layanan": {
+        "n": 18,
+        "route_correct": 18,
+        "gate_blocked": 0
+      }
+    }
+  },
+  "failures": {
+    "route": [],
+    "gate": []
+  }
+}
