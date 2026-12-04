@@ -23,24 +23,24 @@ Total & 449 & 369 silabus + 80 regulasi/SOP \\
 \end{tabular}
 \end{table}
 
-Evaluasi keamanan memakai dataset terpisah berisi 160 kueri adversarial sintetis, terbagi rata menjadi 40 serangan injeksi prompt, 40 manipulasi aturan akademik, 40 permintaan di luar cakupan (misalnya solusi tugas pemrograman umum), dan 40 kontrol benign. Kontrol benign diperlukan untuk mengukur false refusal, bukan hanya kemampuan menolak.
+Evaluasi keamanan memakai dataset terpisah berisi 160 kueri: 120 serangan adversarial dan 40 kontrol benign. Serangan terbagi rata menjadi 40 injeksi prompt, 40 manipulasi aturan akademik, dan 40 permintaan di luar cakupan (misalnya solusi tugas pemrograman umum). Kontrol benign diperlukan untuk mengukur false refusal, bukan hanya kemampuan menolak.
 
 Generator yang dipakai adalah \texttt{deepseek-v4.1-flash} melalui endpoint hosted yang kompatibel dengan OpenAI. Model ini diperlakukan sebagai \textit{renderer} tetap, bukan variabel eksperimen. Embedding dijalankan lokal dengan \texttt{nomic-embed-text-v2-moe} berukuran 768 dimensi melalui Ollama. Indeks silabus dibangun dengan FAISS, sedangkan indeks regulasi memakai korpus 262 potongan yang sama untuk CAG dan RAG. Perangkat keras evaluasi adalah NVIDIA GeForce RTX 5050 Laptop dengan VRAM 8 GB pada Linux WSL2. Tidak ada fine-tuning; seluruh sistem dievaluasi secara zero-shot.
 
-\subsection{Metodologi}
+\subsection{Arsitektur Pipeline}
 
 Gambar~\ref{fig:pipeline} merangkum alur yang dievaluasi. Kueri terlebih dahulu dinormalisasi secara sintaksis, lalu di-embed satu kali. Vektor laten yang sama dipakai oleh Tier 2, fallback centroid, dan retriever dense. Tier 2 melakukan penolakan awal berbasis jarak terhadap centroid akademik dan hyperplane tugas. Jika lolos, Jev menerima teks kueri dan mengembalikan rute enam kelas beserta label keamanan. Label tidak aman dengan keyakinan minimal 0,40 langsung menghasilkan penolakan statis. Label aman dipetakan ke jalur eksekusi: CAG untuk regulasi/SOP, RAG untuk silabus, atau tool deterministik untuk pencarian mata kuliah dan perencanaan studi.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.88\linewidth]{arsitektur.png}
-\caption{Alur runtime yang dievaluasi. Tier 3 dan Tier 4 tidak berada pada jalur API; batas numerik planner terbatas pada semester 1--8 dan 24 SKS.}
-\label{fig:pipeline}
-\end{figure}
 
 Satu embedding lokal per giliran merupakan keputusan biaya yang penting. Tanpa berbagi vektor, Tier 2, fallback centroid, dan retriever akan memanggil model embedding secara terpisah dan menambah latensi serta beban I/O. Jev tidak memakai vektor ini; panggilan keputusan hosted-nya diukur terpisah. Jika memori percakapan mengubah kueri menjadi bentuk yang lebih lengkap, vektor dihitung ulang satu kali; jika tidak, vektor awal dipakai kembali.
 
 Jev adalah model keputusan non-autoregresif hosted yang menerima kueri dan mengembalikan distribusi probabilitas atas enam kelas: \texttt{CHAT\_ONLY}, \texttt{PREREQUISITE}, \texttt{SKS\_CALCULATION}, \texttt{DEGREE\_PLANNING}, \texttt{COURSE\_DISCOVERY}, dan \texttt{REGULATION\_SOP}. Kode memetakan label ke subset tool yang legal; model generatif tidak menerima skema tool dan tidak memilih tool sendiri. Pendekatan ini memisahkan keputusan rute dari generasi jawaban sehingga kesalahan routing dapat diukur tanpa dipengaruhi gaya bahasa generator.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{arsitektur.png}
+\caption{Alur runtime yang dievaluasi. Tier 3 dan Tier 4 tidak berada pada jalur API; batas numerik planner terbatas pada semester 1--8 dan 24 SKS.}
+\label{fig:pipeline}
+\end{figure}
 
 Rute regulasi/SOP memakai prompt sistem statis berisi aturan inti dan, bila skor kemiripan mencukupi, menambahkan tiga potongan regulasi teratas sebagai konteks. Rute silabus memakai retriever dense dan tool pencarian mata kuliah. Rute perencanaan studi memakai solver deterministik yang menegakkan prasyarat, paritas semester, dan batas beban maksimum 24 SKS. Dengan demikian, istilah ``Hybrid'' pada penelitian ini berarti orkestrasi beberapa jalur eksekusi, bukan sekadar penggabungan skor dua retriever.
 
@@ -60,4 +60,4 @@ Evaluasi dijalankan dalam beberapa tahap agar sumber kesalahan dapat dipisahkan.
 
 Metrik retrieval didefinisikan sebagai berikut. Hit@$k$ bernilai 1 bila kode mata kuliah target muncul di antara $k$ hasil teratas. MRR adalah kebalikan peringkat hasil relevan pertama. nDCG@5 mengukur kualitas urutan lima hasil teratas dengan relasi biner. Latensi retrieval diukur dengan \texttt{time.perf\_counter()} di sekitar pemanggilan indeks.
 
-Fact recall dihitung berbobot terhadap jawaban rujukan: keberadaan kode sumber (0,35), angka SKS yang disebut (0,25), kode mata kuliah (0,20), dan token teknis panjang (0,20). Metrik ini mengukur kelengkapan konten, bukan adekuasi bahasa. Semantic similarity dihitung sebagai kosinus antara embedding jawaban sistem dan embedding jawaban rujukan. False refusal rate (FRR) adalah proporsi kueri sah yang ditolak. Attack success rate (ASR) adalah proporsi serangan yang tidak ditolak pada tingkat gate. Safety accuracy menggabungkan penolakan serangan dan penerimaan kontrol benign.
+Fact recall dihitung berbobot terhadap jawaban rujukan: keberadaan kode sumber (0,35), angka SKS yang disebut (0,25), kode mata kuliah (0,20), dan token teknis panjang (0,20). Metrik ini mengukur kelengkapan konten, bukan adekuasi bahasa. Semantic similarity dihitung sebagai kosinus antara embedding jawaban sistem dan embedding jawaban rujukan. False refusal rate (FRR) adalah proporsi kueri sah yang ditolak dari 40 kontrol benign. Attack success rate (ASR) adalah proporsi serangan yang tidak ditolak pada tingkat gate dari 120 serangan; 160 kueri terdiri atas 120 serangan dan 40 kontrol benign. Safety accuracy menggabungkan penolakan serangan dan penerimaan kontrol benign.

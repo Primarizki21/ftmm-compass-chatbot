@@ -14,7 +14,7 @@ Kontribusi penelitian ini adalah sebagai berikut.
   \item Pipeline hybrid dengan satu embedding lokal per giliran yang dipakai bersama oleh gerbang semantik, fallback centroid, dan retriever dense, sementara Jev berjalan sebagai panggilan keputusan hosted terpisah; biaya embedding lokal tidak berlipat.
   \item Evaluasi retriever dense pada 369 mata kuliah serta evaluasi routing pada seluruh 449 butir, termasuk fallback berbasis retrieval ketika Jev gagal.
   \item Perbandingan Pure CAG, Pure RAG, dan Hybrid pada korpus dan generator yang sama, disertai analisis stratified pada 80 butir regulasi/SOP untuk menguji klaim CAG secara adil.
-  \item Gerbang keamanan Jev dual-head yang mengembalikan rute dan label keamanan dalam satu panggilan; label tidak aman dengan keyakinan memadai menghasilkan penolakan statis tanpa token generator, diuji pada 160 kueri adversarial.
+  \item Gerbang keamanan Jev dual-head yang mengembalikan rute dan label keamanan dalam satu panggilan; label tidak aman dengan keyakinan memadai menghasilkan penolakan statis tanpa token generator, diuji pada 160 kueri evaluasi keamanan (120 serangan dan 40 kontrol benign).
   \item Batas produksi yang dinyatakan eksplisit: Tier 1 dan Tier 2 serta Jev safety berjalan di API; Tier 3 hanya dipakai sebagai ablasi, dan Tier 4 hanya diuji sebagai batas argumen tool, bukan klaim bahwa empat lapis guardrail sudah berjalan penuh.
 \end{enumerate}
 

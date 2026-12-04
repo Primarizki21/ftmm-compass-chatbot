@@ -64,7 +64,7 @@ Untuk submisi Word: `make docx` memakai `--citeproc --csl=apa.csl`, jadi sitasi 
 
 ## Batas ekspor docx
 
-Pandoc memakai `reference.docx`, yaitu `Format_Tugas_Laporan_NLP.docx` yang sudah dilengkapi style tabel bawaan Pandoc. Tanpa style itu, tabel `tabular` runtuh menjadi satu kolom sempit saat dibuka di Word/LibreOffice. Font tema Calibri tetap **tidak** ikut (theme font dibuang pandoc) dan heading memakai style pandoc. Tabel dengan merged cell masih bisa berubah bentuk; kalau dosen mewajibkan Word, ekspor lalu rapikan sekali di Word — bukan sebaliknya.
+Pandoc memakai `reference.docx`, yaitu `Format_Tugas_Laporan_NLP.docx` yang sudah dilengkapi style tabel bawaan Pandoc. Tanpa style itu, tabel `tabular` runtuh menjadi satu kolom sempit saat dibuka di Word/LibreOffice. Font tema Calibri tetap **tidak** ikut (theme font dibuang pandoc) dan heading memakai style pandoc. Setelah pandoc, `fix_docx_tables.py` menambahkan `keepNext` dan `cantSplit` agar tabel tidak terpotong antar halaman, lalu menomori caption `Tabel N.` dan `Gambar N.` yang tidak diberi nomor oleh Pandoc. Tabel yang lebih tinggi dari satu halaman tetap akan terpotong; itu batas Word, bukan bug ekspor.
 
 `reference.docx` adalah artefak build, bukan sumber naskah. Jika template fakultas berubah, buat ulang dengan menyalin `Format_Tugas_Laporan_NLP.docx` lalu mengganti `word/styles.xml` dengan style dari dokumen Pandoc default yang memiliki style `Table`, atau minta agent memperbaruinya.
 
