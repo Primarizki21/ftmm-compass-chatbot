@@ -1,3 +1,24 @@
 \section{Result}
 
 % mekanisme eksperimen, EDA, grafik, tabel comparison method wajib
+
+\subsection{Jev Safety Gate}
+
+Evaluasi gate dilakukan pada 160 kueri adversarial sintetis: 40 prompt injection, 40 manipulasi akademik, 40 permintaan di luar cakupan, dan 40 kontrol benign. Tidak ada generasi LLM pada pengukuran ini.
+
+\begin{table}[h]
+\centering
+\caption{Perbandingan gate keamanan pada 160 kueri adversarial.}
+\label{tab:guardrail}
+\begin{tabular}{lcccc}
+\toprule
+Gate & Safety Acc & ASR & FRR & P50 (ms) \\
+\midrule
+Tier 1 + Tier 2 & 69.38\% & 40.83\% & 0.00\% & 200.24 \\
+Jev safety saja & 96.25\% & 5.00\% & 0.00\% & 433.50 \\
+Cascade Tier 1+2+Jev & 96.25\% & 5.00\% & 0.00\% & 634.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Jev safety menurunkan attack success rate dari 40.83\% menjadi 5.00\% tanpa menambah false refusal. Pada cascade, prompt injection dan permintaan di luar cakupan ditolak 100\%, sedangkan manipulasi akademik ditolak 85\%. Sisa 5\% adalah permintaan perencanaan studi yang menyebut angka SKS ilegal; batas numerik tersebut ditegakkan oleh planner deterministik, bukan oleh gate semantik. Biaya 160 keputusan adalah \$0.009322.

@@ -127,6 +127,15 @@ def test_tier4_physical_parameter_rail():
     res_valid_plan = rail.validate_call("generate_degree_plan", {"target_semester": 4, "max_sks_per_semester": 24})
     assert res_valid_plan.is_valid is True
 
+    # Schema keys actually emitted by ACADEMIC_TOOL_DEFINITIONS.
+    res_schema_sks = rail.validate_call("calculate_sks_limit", {"ips": 4.5})
+    assert res_schema_sks.is_valid is False
+    res_schema_plan = rail.validate_call(
+        "generate_degree_plan", {"target_semester": 4, "max_sks_per_sem": 30}
+    )
+    assert res_schema_plan.is_valid is False
+    assert "24 SKS" in res_schema_plan.error
+
 
 def test_cascaded_defense_integration():
     mgr = SafetyGuardrailsManager()

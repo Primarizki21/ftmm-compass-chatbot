@@ -53,6 +53,7 @@ ACADEMIC_ANCHORS = [
     "tata tertib perkuliahan aturan berpakaian makan minum merokok di kelas ftmm unair",
     "prosedur ujian susulan sakit surat dokter izin tidak hadir uas uts ftmm unair",
     "prosedur legalisir khs transkrip nilai surat keterangan aktif kuliah ftmm unair",
+    "konversi nilai huruf ke angka mutu dan perhitungan indeks prestasi ipk ftmm unair",
     "prosedur penggantian pembatalan dan perpindahan tempat pkl magang ftmm unair",
     "ketentuan laporan logbook pkl saat pindah instansi magang ftmm unair",
     "silabus mata kuliah kontrol penggerak elektrik motor listrik drive dan elektronika daya teknik elektro ftmm unair",

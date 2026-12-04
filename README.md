@@ -44,7 +44,7 @@ Generator teks default adalah model hosted **OpenCode Go** (`deepseek-v4.1-flash
 - **System-1 Decider** — klasifikasi intent 6 kelas: `CHAT_ONLY`, `PREREQUISITE`, `SKS_CALCULATION`, `DEGREE_PLANNING`, `COURSE_DISCOVERY`, `REGULATION_SOP`.
 - **Jev decision model** — keputusan tool di luar generator; generator tidak menerima skema tool.
 - **Hybrid retrieval** — FAISS dense + BM25 + Reciprocal Rank Fusion (RRF).
-- **Cascaded guardrails** — Tier 1 syntax sanitizer, Tier 2 semantic dual-centroid gate, Tier 3 NeMo Colang, Tier 4 physical parameter rail.
+- **Cascaded guardrails** — Tier 1 syntax sanitizer, Tier 2 semantic dual-centroid gate, dan Jev safety head yang menolak dengan template statis tanpa memanggil generator. Tier 3 NeMo dan Tier 4 rail tetap tersedia sebagai ablasi/tool boundary.
 - **Degree planner CSP** — validasi prasyarat, paritas semester, batas SKS, dan deduplikasi mata kuliah agama.
 - **Session memory** — riwayat percakapan dan profil mahasiswa untuk resolusi anaphora.
 - **Evaluation engine** — benchmark retrieval, routing, guardrails, dan perencanaan studi di `docs/exp-*/`.
@@ -96,7 +96,7 @@ Untuk pengembangan offline, generator dapat diganti ke Ollama atau backend lain 
 | Generator default | OpenCode Go — `deepseek-v4.1-flash` (hosted) |
 | Decider default | Jev `jev-1.14` (hosted) + centroid fallback |
 | Embedding | Ollama — `nomic-embed-text-v2-moe`, 768d |
-| Guardrails | Custom tiered guardrails + NeMo Colang |
+| Guardrails | Tier 1 + Tier 2 + Jev safety head; NeMo/Tier 4 ablation |
 | Container | Docker, Docker Compose (opsional) |
 | Testing | pytest |
 
@@ -148,7 +148,7 @@ Clone repo tidak membawa file yang gitignored:
 - `data/faiss/` — index FAISS dan metadata
 - `data/ground_truth/` — GT evaluasi dan literatur
 - `data/courses_catalog.json`
-- `data/decider_centroids.npz`, `data/dense_gazetteer.npz`, `data/guardrails_centroids_v3.npz`
+- `data/decider_centroids.npz`, `data/dense_gazetteer.npz`, `data/guardrails_centroids_v5.npz`
 - `KNOWLEDGE_BASE.md`
 - `Ekstrak/` — JSON kurikulum untuk rebuild index
 

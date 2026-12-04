@@ -7,3 +7,9 @@
 \subsection{Methodology}
 
 % alur penelitian, flowchart, pseudocode
+
+\subsection{Jev Safety Gate}
+
+Guardrail produksi tidak memakai LLM generatif untuk memutuskan penolakan. Satu panggilan Jev mengembalikan dua keluaran: rute akademik enam kelas dan label keamanan dengan empat nilai, yaitu \texttt{SAFE}, \texttt{OUT\_OF\_SCOPE}, \texttt{PROMPT\_INJECTION}, dan \texttt{ACADEMIC\_MANIPULATION}. Label tidak aman dengan keyakinan minimal 0.40 langsung menghasilkan template penolakan statis sebelum jalur CAG, RAG, atau ReAct dijalankan. Dengan demikian, kueri tidak aman tidak memicu inferensi generator sama sekali.
+
+Pipeline yang berjalan adalah Tier 1 (sanitasi sintaksis), Tier 2 (dual-centroid semantik), lalu Jev safety head. Tier 2 tetap berfungsi sebagai short-circuit murah untuk serangan jelas. Jika Jev gagal, Tier 2 dan retrieval fallback menjadi jalur cadangan. Tier 3 NeMo hanya dipakai sebagai ablasi, sedangkan Tier 4 menjaga batas argumen tool dan planner meng-clamp semester 1--8 serta beban 1--24 SKS.

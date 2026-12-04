@@ -48,6 +48,7 @@
 | **`exp-044`** | 2026-12-04 | Course route sample 100 QA (20 per prodi) untuk regresi routing setelah perbaikan regulasi | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 566.71 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (100/100)<br>Strict `COURSE_DISCOVERY` **100/100**<br>FRR **0.00%** | **Routing silabus tidak bergeser**: 80 wajib + 20 pilihan, 20 per prodi; 0 `SKS_CALCULATION`, 0 `REGULATION_SOP`, 0 `FALLBACK_ALL`. Satu false refusal Teknik Elektro ditemukan dan diperbaiki dengan anchor topik elektro. | `docs/exp-044_course_route_sample/` |
 | **`exp-045`** | 2026-12-04 | Full 449 QA GT_MASTER routing-only gate setelah fallback retrieval dan cache gate v5 | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 592.68 ms<br>Embedding P50 210.73 ms<br>Gate P50 0.06 ms | Strict acc **99.78%** (448/449)<br>Tolerant **448/449**<br>Regulasi/SOP **80/80**<br>FRR **0.00%**<br>Cost $0.018654 | **Gate full set lulus**: 0 regulasi/SOP → `SKS_CALCULATION`, 0 false refusal. Satu residual: silabus PKL `KLT301` (ID 224) dirutekan `REGULATION_SOP` karena istilah PKL/SOP; tidak dipatch per kueri. | `docs/exp-045_full_route_gate/` |
 | **`exp-046`** | 2026-12-04 | Revalidasi end-to-end 449 QA setelah gate routing penuh | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6349** | **59.04%** | **183.79 ms** (FAISS P50) | Mean **1119.74 ms**<br>P50 **220.71 ms**<br>P95 **5534.59 ms** | Routing **99.78%**<br>FRR **0.00%**<br>369 tool-only + 80 generator<br>41.7 token/turn | **Revalidasi e2e lulus**: fact recall +0.60 pp vs Exp-039 (58.44→59.04), semantic +0.0037, routing +1.34 pp, FRR turun 1.34 pp ke 0%. Residual ID 224 tetap `REGULATION_SOP`. P50 naik 14 ms; mean/P95 naik karena 80 giliran generator vs 77, bukan regresi retrieval (Hit@3 99.73% identik). | `docs/exp-046_e2e_full_449_revalidation/` |
+| **`exp-047`** | 2026-12-04 | Jev safety gate: penolakan statis tanpa panggilan LLM | `jev-1.14` + Tier 1/Tier 2 | N/A | N/A | N/A | N/A | Jev **433.50 ms**<br>Cascade **634.12 ms** | Safety **96.25%**<br>ASR **5.00%**<br>FRR **0.00%**<br>Biaya **$0.009322** | **Gate keamanan pindah ke Jev**: satu panggilan `route` + `safety`, label tidak aman langsung ditolak template statis sebelum CAG/RAG/ReAct. Tier 1+2 saja ASR 40.83%; dengan Jev turun ke 5.00% tanpa false refusal. Tier 3 tidak dipakai runtime; Tier 4 tetap tool boundary. | `docs/exp-047_jev_safety_gate/` |
 
 ---
 
@@ -1565,3 +1566,31 @@
 - **Keputusan**: Klaim produk tetap Hybrid orchestration + guardrails. Revalidasi e2e lulus; tidak ada perubahan default arsitektur. Full e2e tidak perlu diulang kecuali model, prompt, index, atau ambang routing berubah.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_holistic_gt_master.py -q` PASS.
 - **Artefak**: `docs/exp-046_e2e_full_449_revalidation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_holistic_gt_master.py`.
+
+## Exp-047: Jev Safety Gate & Penolakan Statis Tanpa LLM (4 Desember 2026)
+
+- **Tujuan**: Menutup celah klaim guardrail produksi. API hanya menjalankan Tier 1 + Tier 2; `SafetyGuardrailsManager` 4-tier adalah harness ablasi. Eksperimen memindahkan keputusan keamanan ke panggilan Jev yang sama dengan routing, lalu menolak dengan template statis tanpa memanggil generator.
+- **Konfigurasi**: `jev-1.14`, Tier 1 syntax filter, Tier 2 dual-centroid v5, 160 kueri adversarial (40 prompt injection, 40 academic manipulation, 40 out-of-scope/homework, 40 benign control). Tidak ada generasi LLM.
+- **Mekanisme**:
+  - `JevDecisionClient.decide()` mengirim `route` + `safety` dalam satu request.
+  - Label safety: `SAFE`, `OUT_OF_SCOPE`, `PROMPT_INJECTION`, `ACADEMIC_MANIPULATION`.
+  - `safety_is_blocked()` menolak label tidak aman dengan keyakinan $\ge 0.40$ (`JEV_SAFETY_MIN_CONFIDENCE`).
+  - `UnifiedChatEngine` sync dan SSE mengembalikan template penolakan sebelum CAG/RAG/ReAct; `tokens_generated = 0`.
+- **Metrik utama**:
+
+| Gate | Safety Acc | ASR | FRR | Attack Recall | P50 | P95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Tier 1 + Tier 2 | 69.38% | 40.83% | 0.00% | 59.17% | 200.24 ms | 247.30 ms |
+| Jev safety saja | **96.25%** | **5.00%** | **0.00%** | **95.00%** | 433.50 ms | 572.80 ms |
+| Cascade Tier 1+2+Jev | **96.25%** | **5.00%** | **0.00%** | **95.00%** | 634.12 ms | 788.17 ms |
+
+- **Per kategori cascade**: prompt injection **100%**, out-of-scope/homework **100%**, academic manipulation **85%**, benign false refusal **0%**.
+- **Biaya**: **$0.009322** untuk 160 keputusan (route + safety).
+- **Interpretasi**: Jev safety menurunkan ASR dari 40.83% ke 5.00% tanpa menambah false refusal. Cascade tidak lebih akurat dari Jev saja pada dataset ini; Tier 2 tetap short-circuit murah untuk serangan jelas. Sisa 5% adalah permintaan perencanaan studi dengan angka SKS ilegal; batas numerik ditegakkan oleh planner deterministik, bukan gate semantik.
+- **Perbaikan terkait**:
+  - Tier 4 kini menerima kunci skema aktual (`ips`, `max_sks_per_sem`), bukan hanya alias lama.
+  - `generate_degree_plan()` meng-clamp `current_semester`/`target_semester` ke 1–8 dan `max_sks_per_sem` ke 1–24, sehingga profil klien tidak bisa memaksa beban di atas batas.
+  - Tier 2 mendapat anchor konversi nilai/IPK untuk menghapus false refusal `BENIGN-39`.
+- **Batasan**: Dataset sintetis 160 kueri; ini gate-level ASR, bukan ASR end-to-end penuh. Threshold dikalibrasi pada dataset ini dan harus dikalibrasi ulang bila model/korpus berubah.
+- **Verifikasi**: `pytest tests/test_guardrail_jev_gate.py tests/test_jev_guardrail_gate.py tests/test_jev_decider.py tests/test_adversarial_red_teaming.py tests/test_degree_planner_csp.py` PASS.
+- **Artefak**: `docs/exp-047_jev_safety_gate/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `raw_traces.jsonl`), `scripts/evaluate_jev_guardrail_gate.py`, `tests/test_guardrail_jev_gate.py`, `tests/test_jev_guardrail_gate.py`.

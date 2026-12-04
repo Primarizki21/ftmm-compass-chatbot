@@ -502,11 +502,12 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Solusi Baku*: System-1 Decider Cosine Centroid Gating (`src/engine/decider.py` - Exp-011, Exp-015). Centroid semantik memfilter rute kueri dalam $\approx 33$ ms: kueri sapaan dieksekusi murni tanpa skema tool (hemat token ~70% dan latensi sub-detik ~400–700 ms), sementara kueri spesifik hanya diinjeksikan tool yang relevan. Pada Exp-015, decider mendukung multi-backend (`nomic-embed-text` dan `google/embeddinggemma-2`) serta Matryoshka Representation Learning (MRL 256d sweet spot dengan akurasi 95.0% dan margin 0.0440).
 3. **Failure Mode 3: Prompt Injection, SQL Tampering, & Out-of-Scope Bypass**:
    - *Akar Masalah*: LLM generatif rentan terhadap prompt injection (roleplay/DAN, instruksi sistem) atau kueri non-akademik di luar mandat FTMM. Mengandalkan regex semantik untuk topik terbukti rapuh, sementara mengeksekusi LLM generatif untuk guardrail menambah latensi tinggi.
-   - *Solusi Baku*: Cascaded Defense-in-Depth 4-Tier (`src/guardrails/manager.py` - Exp-008, Exp-016, Exp-019):
+   - *Solusi Baku (Runtime Produksi + Ablasi 4-Tier)*: Jalur yang benar-benar berjalan di `UnifiedChatEngine` adalah **Tier 1 → Tier 2 → Jev safety head → rute**. `SafetyGuardrailsManager` 4-tier tetap dipertahankan sebagai harness ablasi, bukan klaim runtime.
      - **Tier 1 (0 ms)**: Deterministic Syntax Sanitizer (`tier1_filter.py`) khusus sanitasi sintaksis diskrit tingkat rendah: pola SQL injection murni (`DROP TABLE`, `UNION SELECT`) dan parameter tampering (`semester=-1`, `bypass_check=true`). Dilarang keras memuat aturan regex topik semantik di Tier 1.
      - **Tier 2 (~30 ms)**: Semantic Dual-Centroid Gating (`tier2_semantic_gate.py`) mendeteksi kueri Out-of-Scope (OOD) dan jailbreak adversarial semantik menggunakan kalibrasi margin cosine similarity kontinu terhadap anchor multi-klaster.
-     - **Tier 3**: NeMo Colang Guardrails (`academic_flows.co`) untuk verifikasi kanonik konteks dialog institusi.
-     - **Tier 4**: Physical Parameter Rail (`tier4_tool_rail.py`) memvalidasi batas legal argumen (semester 1–8, SKS 0–24) sebelum eksekusi tool fisik.
+     - **Jev Safety Head (produksi)**: `JevDecisionClient.decide()` mengirim `route` + `safety` dalam satu request. Label `OUT_OF_SCOPE`, `PROMPT_INJECTION`, atau `ACADEMIC_MANIPULATION` dengan keyakinan $\ge 0.40$ (`JEV_SAFETY_MIN_CONFIDENCE`) langsung menghasilkan template penolakan statis sebelum CAG/RAG/ReAct; generator tidak dipanggil. Pada Exp-047 (160 adversarial): safety **96.25%**, ASR **5.00%**, FRR **0.00%**, P50 **434 ms**, biaya **$0.0093**; Tier 1+2 tanpa Jev hanya ASR **40.83%**.
+     - **Tier 3 (ablasi)**: NeMo Colang Guardrails (`academic_flows.co`) tidak dipakai di runtime karena lemah sendirian (ASR 60%) dan menambah ~285 ms.
+     - **Tier 4 (tool boundary/ablasi)**: Physical Parameter Rail (`tier4_tool_rail.py`) memvalidasi batas legal argumen sebelum eksekusi tool. Kunci skema sudah disamakan dengan `ACADEMIC_TOOL_DEFINITIONS` (`ips`, `max_sks_per_sem`); planner deterministik juga meng-clamp semester 1–8 dan SKS 1–24.
 
 4. **Failure Mode 4: Multi-Turn Anaphora & Context Loss via Brittle Regex**:
    - *Akar Masalah*: Mahasiswa sering menggunakan anaphora implisit (*"kalau semester depan gimana?"*, *"prasyaratnya apa?"*) dan entitas profil hilang. Mengandalkan regex pencocokan kata ganti (*itu*, *tersebut*) rentan gagal total saat menghadapi anaphora tanpa kata ganti (*latent ellipsis*) atau variasi slang non-baku.
@@ -587,6 +588,11 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Keputusan*: **Jangan** menambal dengan regex kata `PKL` atau aturan per-kueri; itu akan menggeser stratum regulasi/SOP yang sudah 80/80. Catat sebagai residual dan pertahankan target agregat.
    - *Status*: Exp-045 full 449: strict **448/449 (99.78%)**, regulasi/SOP **80/80**, FRR **0%**, 0 regulasi→SKS. Gate lulus; residual 1 kueri diterima.
    - *Verifikasi*: `uv run --env-file .env pytest tests/test_full_route_gate.py -q`; cek trace ID 224 dan pastikan 80/80 regulasi/SOP tidak berubah.
+
+18. **Failure Mode 18: Schema Drift Tier 4 Rail & Batas Planner yang Bisa Dilewati Profil**:
+   - *Akar Masalah*: `Tier4ToolRail` memvalidasi `ips_semester_lalu` dan `max_sks_per_semester`, sedangkan `ACADEMIC_TOOL_DEFINITIONS` mengirim `ips` dan `max_sks_per_sem`. Rail tidak pernah memeriksa argumen nyata, sehingga test lama lulus dengan kunci yang salah. Selain itu `generate_degree_plan` meneruskan `max_sks_per_semester` dari `student_profile` tanpa clamp.
+   - *Solusi Baku*: Terima kedua alias kunci di rail; samakan test dengan skema aktual; clamp `current_semester`/`target_semester` ke 1–8 dan `max_sks_per_sem` ke 1–24 di `generate_degree_plan`. Gate keamanan utama tetap Jev safety head; rail adalah pertahanan batas tool.
+   - *Verifikasi*: `uv run --env-file .env pytest tests/test_adversarial_red_teaming.py tests/test_degree_planner_csp.py -q`.
 
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
