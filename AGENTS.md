@@ -245,6 +245,7 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
 | **Flowchart Pipeline Python** | `docs/architecture/ftmm_compass_pipeline_flowchart.png` & `.pdf` | SSOT diagram alur flowchart beresolusi tinggi (300 DPI & vektor PDF) yang digenerate via `scripts/generate_architecture_flowchart.py`. |
 | **Panduan Istilah Teknis Visual** | `docs/VISUAL_TERMINOLOGY_GUIDE.md` | SSOT kamus padanan istilah teknis kanonik (Bahasa Inggris baku vs terjemahan terlarang). Wajib dirujuk saat membuat diagram alur, poster, atau dokumen publik. |
 | **Master Kurikulum & SOP Akademik** | `KNOWLEDGE_BASE.md` *(Gitignored)* | Master cache kurikulum 5 prodi FTMM (369 mata kuliah), aturan batas SKS, prasyarat, dan SOP akademik fakultas. |
+| **Naskah Laporan & Paper (LaTeX)** | `paper/` (`main.tex`, `sections/`, `refs.bib`, `apa.csl`) | Sumber tunggal naskah laporan/paper berbasis LaTeX. Diubah hanya lewat `.tex`; `paper/out/*.docx` adalah artefak ekspor. Lihat `paper/README.md`. |
 | **Ekstrak Kurikulum JSON** | `Ekstrak/` *(Gitignored)* | Ekstrak JSON mentah kurikulum 5 prodi (TSD, TRKB, RN, TI, TE) untuk validasi struktur data mata kuliah. |
 | **Katalog Kurikulum JSON (SSOT)** | `data/courses_catalog.json` *(Gitignored)* | Single Source of Truth kurikulum mata kuliah 5 prodi FTMM (369 mata kuliah). Seluruh penambahan, pengubahan, atau koreksi data kurikulum WAJIB dilakukan di berkas JSON ini, lalu dikompilasi ke FAISS via `scripts/ingest_faiss.py`. |
 | **Google Drive & Ground Truth NLP** | `DRIVE_KNOWLEDGE.md` *(Gitignored)* | Registri aset Google Drive (Folder ID `127DPRBrV9Ng7uiIwRGCPF_7OBeaVVnsz`) dan Ground Truth NLP Sheet ID (`1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM`). |
@@ -596,6 +597,18 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
 | **Paritas Semester** | **Semester Ganjil**: 1, 3, 5, 7<br>**Semester Genap**: 2, 4, 6, 8 | Mata kuliah hanya ditawarkan pada semester dengan paritas yang sesuai kecuali program khusus/SP. |
 | **Prasyarat Skripsi & PKL** | **Skripsi**: Lulus $\ge$ 120 SKS + lulus Metodologi Penelitian<br>**PKL**: Lulus $\ge$ 80 SKS | Verifikasi jumlah SKS kumulatif mahasiswa sebelum merekomendasikan pendaftaran Skripsi atau PKL. |
 | **Kategori Mata Kuliah** | **MKWF**: Wajib Fakultas<br>**MKWP**: Wajib Program Studi<br>**MKP**: Pilihan / Peminatan | MKWF wajib diambil oleh seluruh mahasiswa dari ke-5 prodi FTMM. |
+
+## Naskah Laporan & Paper: LaTeX di `paper/`
+
+Seluruh laporan dan paper ditulis sebagai LaTeX, bukan `.docx`. Sumber tunggal ada di `paper/`.
+
+1. **Struktur**: `paper/main.tex` (preamble + `\input`, tanpa konten), satu file per bab di `paper/sections/`, referensi di `paper/refs.bib`, gambar vektor di `paper/figures/`.
+2. **Build**: `cd paper && make pdf` (tectonic). `make docx` mengekspor `paper/out/laporan.docx` dengan `Format_Tugas_Laporan_NLP.docx` sebagai `--reference-doc`, `--citeproc --csl=apa.csl` untuk APA. Untuk submisi Word: edit `.tex`, ekspor ulang — **dilarang** menyunting `out/*.docx` secara manual.
+3. **Ekspor docx hanya mewarisi ukuran halaman + margin** dari template Word; font tema Calibri dan style heading tidak ikut. Jangan mengklaim paritas format penuh.
+4. **Sitasi** memakai `apacite` + `refs.bib` dengan `\citep`/`\citet` agar konsisten di PDF dan docx.
+5. **Gambar** dari `matplotlib.savefig(..., format="pdf")` (vektor), bukan PNG.
+6. **Artefak build tidak di-commit**: `paper/out/` dan semua `*.pdf` sudah tercakup `.gitignore`.
+7. **Tanda bahaya**: `TeX rerun seems needed` dari tectonic + bibtex bersifat jinak; kegagalan nyata ditandai baris `! `. Compile sukses belum tentu konten utuh — karakter `% _ & #` yang tidak di-escape menghapus teks tanpa error.
 
 ## Repository & Portfolio Rules
 - **Confidentiality**: Never commit PDFs, `*KNOWLEDGE*.md`, `Ekstrak/`, or dataset sheets.

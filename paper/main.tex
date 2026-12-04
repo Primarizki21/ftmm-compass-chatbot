@@ -1,0 +1,47 @@
+\documentclass[12pt,letterpaper]{article}
+
+% Font template Word: Calibri 12pt -> Carlito (metrik identik, tersedia di Linux)
+\usepackage{fontspec}
+\setmainfont{Carlito}
+\usepackage[english]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{name=Tabel,labelsep=period,position=top,font=small}
+\captionsetup[figure]{name=Gambar,labelsep=period,position=bottom,font=small}
+
+\usepackage{amsmath,amssymb}
+\usepackage[natbibapa]{apacite}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{Judul Laporan}}
+\author{Nama Penulis}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/01-introduction}
+\input{sections/02-related-works}
+\input{sections/03-methods}
+\input{sections/04-result}
+\input{sections/05-discussion}
+\input{sections/06-conclusion}
+
+\bibliographystyle{apacite}
+\bibliography{refs}
+
+\end{document}
