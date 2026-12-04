@@ -16,7 +16,14 @@ class FakeJev:
 
 
 def _decider(fake: FakeJev) -> System1Decider:
-    decider = System1Decider(backend="jev", jev_client=fake)
+    decider = System1Decider(
+        backend="jev",
+        jev_client=fake,
+        fallback_router=lambda query, query_vec: (
+            DecisionCategory.FALLBACK_ALL,
+            {"retrieval_course": 0.0, "retrieval_regulation": 0.0},
+        ),
+    )
     decider._initialized = True
     decider.centroid_matrix = np.zeros((6, 768), dtype=np.float32)
     decider.exemplar_matrix = None
@@ -44,7 +51,7 @@ def test_jev_label_maps_to_tools_and_margin():
     assert "calculate_sks_limit" in tool_names
 
 
-def test_jev_invalid_label_falls_back_to_centroid():
+def test_jev_invalid_label_uses_retrieval_fallback():
     fake = FakeJev(
         JevResult(
             category="NOT_A_ROUTE",
@@ -58,13 +65,32 @@ def test_jev_invalid_label_falls_back_to_centroid():
     result = decider.decide("Berapa SKS jika IPS 3.5?", query_vec=np.ones(768, dtype=np.float32))
 
     assert result.category == DecisionCategory.FALLBACK_ALL
+    assert result.backend == "retrieval"
 
 
-def test_jev_error_falls_back_to_centroid():
+def test_jev_error_routes_regulation_via_retrieval_fallback():
+    decider = System1Decider(
+        backend="jev",
+        jev_client=FakeJev(error=TimeoutError("timeout")),
+        fallback_router=lambda query, query_vec: (
+            DecisionCategory.REGULATION_SOP,
+            {"retrieval_course": 0.31, "retrieval_regulation": 0.54},
+        ),
+    )
+    decider._initialized = True
+    result = decider.decide("Apa prosedur legalisir transkrip?", query_vec=np.ones(768, dtype=np.float32))
+
+    assert result.category == DecisionCategory.REGULATION_SOP
+    assert result.backend == "retrieval"
+    assert result.confidence == 0.54
+
+
+def test_jev_error_uses_retrieval_fallback():
     decider = _decider(FakeJev(error=RuntimeError("timeout")))
     result = decider.decide("Berapa SKS jika IPS 3.5?", query_vec=np.ones(768, dtype=np.float32))
 
     assert result.category == DecisionCategory.FALLBACK_ALL
+    assert result.backend == "retrieval"
 
 
 def test_jev_error_raises_when_fallback_disabled():

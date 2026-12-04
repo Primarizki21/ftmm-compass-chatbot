@@ -44,6 +44,7 @@
 | **`exp-032`** | 2026-10-23 | Evaluasi Komparatif HyDE & Adaptive Query Expansion pada SLM Lokal (Card 131) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Hit@1:<br>Direct: **62.50%**<br>BM25: 61.25%<br>Adaptive: 56.25%<br>Blind HyDE: 57.50% | Hit@3:<br>Direct: **82.50%**<br>BM25: 80.00%<br>Adaptive: **78.75%**<br>Blind HyDE: 77.50% | Hit@5:<br>Direct: **90.00%**<br>BM25: 81.25%<br>Adaptive: 83.75%<br>Blind HyDE: 83.75% | MRR / NDCG@5:<br>Direct: **0.7335 / 0.7619**<br>BM25: 0.7004 / 0.7103<br>Adaptive: 0.6744 / 0.6991 | P50 Latensi:<br>BM25: **1.3 ms**<br>Direct: **185.2 ms**<br>Adaptive: 1548.0 ms<br>Blind HyDE: 1400.6 ms | Slang Hit@3:<br>Direct: 75.0%<br>HyDE: **75.0%**<br>BM25: 65.0% (-35%) | **Trade-Off Empiris HyDE pada SLM Lokal Terbukti**: Menunjukkan bahwa pada kueri slang/abstrak, HyDE dan Direct Dense unggul atas BM25 yang anjlok ke 65%, namun Blind HyDE memicu penalti latensi ~1.2s dan risiko halusinasi silang. Adaptive HyDE memangkas latensi pada kueri leksikal (368 ms). Zero WSL2 Swapping (Peak VRAM 3.209 MiB). | `docs/exp-032_hyde_adaptive_query_expansion/` |
 | **`exp-041`** | 2026-12-04 | Stratified CAG vs RAG pada 80 QA Regulasi/SOP dengan korpus 262 chunk identik | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | CAG: **49.17%**<br>RAG: 44.32% (fact recall) | CAG: **0.7982**<br>RAG: 0.7950 | CAG **+4.85 pp**<br>95% CI +2.31 .. +7.57 | CAG: **0.0 ms**<br>RAG: 203.4 ms | CAG: 4532.7 ms<br>RAG: **4127.3 ms** (P50) | Cache CAG: **93.58%**<br>Warm: 94.77%<br>0 error jawaban | **CAG penuh unggul fact recall tipis, tetapi 2.2x lebih mahal dan +405 ms P50**; cache bekerja, tetapi prompt 27k token tetap tidak ekonomis. FRR 6.25% dan routing 93.75% menunjukkan kelemahan stratum regulasi. Full 449 ditunda. | `docs/exp-041_cag_regulation_stratified/` |
 | **`exp-042`** | 2026-12-04 | Remediasi 5 false refusal & 5 misroute pada stratum Regulasi/SOP | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 621.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>P95 route 1035.74 ms | **False refusal & misroute stratum regulasi tuntas**: anchor Tier 2 diperluas; presedensi Jev untuk MBKM/Capstone/PKL/legalisir. Gate routing siap untuk course sample. | `docs/exp-042_routing_gate_remediation/` |
+| **`exp-043`** | 2026-12-04 | Retrieval-grounded fallback saat Jev gagal total pada stratum Regulasi/SOP | `nomic-embed-text-v2-moe` + FAISS courses/regulations | N/A (routing-only) | N/A | N/A | N/A | Route P50 0.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>Backend retrieval 80/80 | **Fallback centroid 50% diganti retrieval-grounded**: skor FAISS silabus vs regulasi memisahkan kelas; 80/80 regulasi benar, 20/20 sanity silabus tetap `COURSE_DISCOVERY`. | `docs/exp-043_retrieval_fallback/` |
 
 ---
 
@@ -1423,3 +1424,29 @@
 - **Verifikasi regresi**: `pytest tests/test_routing_gate_remediation.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_adversarial_red_teaming.py -q` PASS.
 - **Keputusan**: Gate routing stratum regulasi lulus (routing 100%, FRR 0%). Course sample dapat dijalankan; full 449 tetap menunggu stabilitas sample. Kenaikan P50 186 ms adalah variasi latensi Jev hosted, bukan penambahan beban gate (gate P50 0.05 ms).
 - **Artefak**: `docs/exp-042_routing_gate_remediation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_routing_gate_remediation.py`, `tests/test_routing_gate_remediation.py`.
+
+## Exp-043: Retrieval-Grounded Fallback Saat Jev Gagal (4 Desember 2026)
+
+- **Tujuan**: Mengukur perilaku routing ketika Jev tidak dapat dihubungi. Fallback centroid lama tidak boleh dibiarkan menjadi jalur produksi tanpa bukti.
+- **Baseline fallback centroid**: dari 80 QA regulasi/SOP, hanya **40/80 (50.00%)** yang benar; 14 kueri jatuh ke `SKS_CALCULATION`, sisanya `FALLBACK_ALL`, `PREREQUISITE`, `COURSE_DISCOVERY`, atau `CHAT_ONLY`. Confidence dan margin centroid tidak memisahkan kelas dengan aman (contoh: 43 kueri margin >= 0.04 hanya 29 benar).
+- **Perubahan**:
+  1. Fallback Jev diganti menjadi **retrieval-grounded router** di `src/engine/fallback_router.py`: skor top-1 FAISS silabus dan top-1 FAISS regulasi dibandingkan memakai vektor laten yang sama.
+  2. Ambang: `COURSE_SCORE_MIN=0.55`, `REGULATION_SCORE_MIN=0.38`, `SCORE_MARGIN=0.03`; jika tidak memenuhi margin, abstain ke `FALLBACK_ALL`, bukan menebak rute spesifik.
+  3. Jev client tetap jalur utama; fallback hanya dieksekusi saat timeout/error/label invalid.
+  4. `System1Decider` menerima `fallback_router` injectable untuk pengujian tanpa index nyata.
+- **Hasil Kuantitatif**:
+
+| Metrik | Baseline centroid | Retrieval fallback |
+|---|---:|---:|
+| Routing accuracy `REGULATION_SOP` | 50.00% (40/80) | **100.00% (80/80)** |
+| `SKS_CALCULATION` false route | 14 kueri | **0** |
+| Tier 2 FRR | 0.00% | **0.00%** |
+| Backend | centroid 80/80 | retrieval 80/80 |
+| Route P50 | 0.23 ms | **0.32 ms** |
+| Gate P50 | 0.06 ms | **0.05 ms** |
+
+- **Holdout**: 40 QA regulasi/SOP (posisi genap) dievaluasi terpisah: **40/40** `REGULATION_SOP`, 0 `SKS_CALCULATION`.
+- **Sanity check non-regulasi**: 20 QA silabus acak dengan fallback dipaksa tetap **20/20 `COURSE_DISCOVERY`**.
+- **Verifikasi regresi**: `pytest tests/test_jev_decider.py tests/test_retrieval_fallback.py tests/test_routing_gate_remediation.py tests/test_decider.py tests/test_intent_disambiguation.py tests/test_zero_regex_pipeline.py tests/test_jev_router_eval.py -q` PASS.
+- **Keputusan**: Fallback centroid tidak dipakai untuk routing produksi. Fallback retrieval aman untuk stratum regulasi dan silabus pada sample; batasnya adalah sample 80+20, sehingga course sample 100 tetap wajib sebelum full 449.
+- **Artefak**: `docs/exp-043_retrieval_fallback/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `src/engine/fallback_router.py`, `tests/test_retrieval_fallback.py`, `tests/test_jev_decider.py`.

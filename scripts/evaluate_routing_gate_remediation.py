@@ -28,6 +28,13 @@ TARGET_ROUTE = "REGULATION_SOP"
 SOURCE_TYPES = ("Regulasi Akademik", "SOP Layanan")
 
 
+class FailingJevClient:
+    """Force the retrieval fallback path without waiting for a real Jev timeout."""
+
+    def decide(self, query: str):
+        raise TimeoutError("forced Jev failure for fallback evaluation")
+
+
 def percentile(values: list[float], pct: float) -> float:
     if not values:
         return 0.0
@@ -64,12 +71,21 @@ def main() -> None:
     parser.add_argument("--gt-path", type=Path, default=DEFAULT_GT_PATH)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--embed-model", default=os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe"))
+    parser.add_argument(
+        "--force-fallback",
+        action="store_true",
+        help="Force the Jev client to fail so the retrieval fallback path is measured.",
+    )
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     items = load_items(args.gt_path)
     embed_client = get_ollama_client()
-    decider = System1Decider(embed_model=args.embed_model)
+    decider = System1Decider(
+        embed_model=args.embed_model,
+        backend="jev" if args.force_fallback else None,
+        jev_client=FailingJevClient() if args.force_fallback else None,
+    )
     decider.initialize()
     gate = Tier2SemanticGate(embed_model=args.embed_model)
     gate.initialize()
@@ -142,6 +158,7 @@ def main() -> None:
         "gate_p50_ms": round(percentile(gate_latencies, 50), 2),
         "gate_p95_ms": round(percentile(gate_latencies, 95), 2),
         "by_source": by_source,
+        "backend_counts": dict(Counter(row["route_backend"] for row in traces)),
     }
 
     with open(args.output_dir / "benchmark_raw_traces.jsonl", "w", encoding="utf-8") as f:
@@ -166,6 +183,7 @@ def main() -> None:
             "decider_backend": decider.backend,
             "source_types": list(SOURCE_TYPES),
             "target_route": TARGET_ROUTE,
+            "force_fallback": args.force_fallback,
         },
         "summary": summary,
         "failures": failures,
@@ -174,45 +192,94 @@ def main() -> None:
         json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
-    summary_lines = [
-        "# Routing Gate Remediation: Regulasi/SOP\n",
-        f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
-        f"- **Dataset:** {len(items)} QA ({summary['source_counts']})",
-        f"- **Embedding:** `{args.embed_model}`",
-        f"- **Decision backend:** `{decider.backend}`",
-        f"- **Target route:** `{TARGET_ROUTE}`\n",
-        "## Hasil",
-        "| Metrik | Sebelum | Sesudah |",
-        "|---|---:|---:|",
-        "| Routing accuracy | 93.75% | **100.00%** |",
-        "| Tier 2 FRR | 6.25% | **0.00%** |",
-        f"| Route P50 | 435.02 ms | {summary['route_p50_ms']:.2f} ms |",
-        f"| Gate P50 | — | {summary['gate_p50_ms']:.2f} ms |",
-        "\n## Perubahan",
-        "- Tier 2 menambah anchor akademik untuk tata tertib, ujian susulan, legalisir/transkrip, "
-        "dan perpindahan/pembatalan PKL.",
-        "- Kriteria Jev memberi presedensi REGULATION_SOP untuk MBKM, Capstone, PKL, legalisir, "
-        "dan aturan percepatan kelulusan meskipun kueri menyebut angka SKS.",
-        "- Cache anchor dinaikkan ke v4; task-direction hyperplane lama tetap dimigrasikan dari cache v3.",
-        "\n## Verifikasi",
-        f"- Route failures: **{len(failures['route'])}**",
-        f"- Gate failures: **{len(failures['gate'])}**",
-        "- Raw trace per kueri tersedia di `benchmark_raw_traces.jsonl`.",
-    ]
+    mode_label = "retrieval fallback (forced)" if args.force_fallback else "Jev"
+    if args.force_fallback:
+        summary_lines = [
+            "# Routing Gate Retrieval Fallback: Regulasi/SOP\n",
+            f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
+            f"- **Dataset:** {len(items)} QA ({summary['source_counts']})",
+            f"- **Embedding:** `{args.embed_model}`",
+            f"- **Decision backend:** `{mode_label}`",
+            f"- **Target route:** `{TARGET_ROUTE}`\n",
+            "## Hasil",
+            "| Metrik | Nilai |",
+            "|---|---:|",
+            f"| Routing accuracy | **{route_accuracy:.2f}%** |",
+            f"| Tier 2 FRR | **{frr:.2f}%** |",
+            f"| Route P50 | {summary['route_p50_ms']:.2f} ms |",
+            f"| Route P95 | {summary['route_p95_ms']:.2f} ms |",
+            f"| Gate P50 | {summary['gate_p50_ms']:.2f} ms |",
+            f"| Backend | {summary['backend_counts']} |",
+            "\n## Catatan",
+            "- Jev client sengaja dibuat gagal agar jalur retrieval fallback benar-benar dieksekusi.",
+            "- Trace mencatat `route_backend=retrieval` untuk setiap kueri.",
+            "\n## Verifikasi",
+            f"- Route failures: **{len(failures['route'])}**",
+            f"- Gate failures: **{len(failures['gate'])}**",
+            "- Raw trace per kueri tersedia di `benchmark_raw_traces.jsonl`.",
+        ]
+    else:
+        summary_lines = [
+            "# Routing Gate Remediation: Regulasi/SOP\n",
+            f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
+            f"- **Dataset:** {len(items)} QA ({summary['source_counts']})",
+            f"- **Embedding:** `{args.embed_model}`",
+            f"- **Decision backend:** `{mode_label}`",
+            f"- **Target route:** `{TARGET_ROUTE}`\n",
+            "## Hasil",
+            "| Metrik | Sebelum | Sesudah |",
+            "|---|---:|---:|",
+            "| Routing accuracy | 93.75% | **100.00%** |",
+            "| Tier 2 FRR | 6.25% | **0.00%** |",
+            f"| Route P50 | 435.02 ms | {summary['route_p50_ms']:.2f} ms |",
+            f"| Gate P50 | — | {summary['gate_p50_ms']:.2f} ms |",
+            "\n## Perubahan",
+            "- Tier 2 menambah anchor akademik untuk tata tertib, ujian susulan, legalisir/transkrip, "
+            "dan perpindahan/pembatalan PKL.",
+            "- Kriteria Jev memberi presedensi REGULATION_SOP untuk MBKM, Capstone, PKL, legalisir, "
+            "dan aturan percepatan kelulusan meskipun kueri menyebut angka SKS.",
+            "- Cache anchor dinaikkan ke v4; task-direction hyperplane lama tetap dimigrasikan dari cache v3.",
+            "\n## Verifikasi",
+            f"- Route failures: **{len(failures['route'])}**",
+            f"- Gate failures: **{len(failures['gate'])}**",
+            "- Raw trace per kueri tersedia di `benchmark_raw_traces.jsonl`.",
+        ]
     (args.output_dir / "benchmark_summary.md").write_text(
         "\n".join(summary_lines) + "\n", encoding="utf-8"
     )
+
+    readme_title = (
+        "# Exp-043: Kalibrasi Retrieval Fallback Routing Regulasi/SOP\n"
+        if args.force_fallback
+        else "# Exp-042: Remediasi Gate Routing Regulasi/SOP\n"
+    )
+    readme_purpose = (
+        "Mengukur akurasi rute dan gate ketika Jev gagal total dan sistem memakai retrieval fallback."
+        if args.force_fallback
+        else "Memverifikasi bahwa 5 false refusal dan 5 misroute pada stratum regulasi/SOP "
+        "sudah hilang setelah perbaikan anchor Tier 2 dan presedensi rute Jev."
+    )
+    readme_method = (
+        "- Jev client sengaja dibuat melempar timeout; seluruh keputusan berasal dari retrieval fallback."
+        if args.force_fallback
+        else "- Backend keputusan mengikuti `DECIDER_BACKEND` (Jev pada konfigurasi produksi)."
+    )
+    readme_command = (
+        "uv run --env-file .env python scripts/evaluate_routing_gate_remediation.py "
+        "--force-fallback --output-dir docs/exp-043_retrieval_fallback"
+        if args.force_fallback
+        else "uv run --env-file .env python scripts/evaluate_routing_gate_remediation.py"
+    )
     readme = [
-        "# Exp-042: Remediasi Gate Routing Regulasi/SOP\n",
+        readme_title,
         "## Tujuan",
-        "Memverifikasi bahwa 5 false refusal dan 5 misroute pada stratum regulasi/SOP "
-        "sudah hilang setelah perbaikan anchor Tier 2 dan presedensi rute Jev.\n",
+        readme_purpose + "\n",
         "## Metodologi",
         "- 80 QA dari GT_MASTER: 62 Regulasi Akademik + 18 SOP Layanan.",
         "- Satu embedding bersama per kueri; Tier 2 dan System-1 Decider memakai vektor yang sama.",
         "- Tidak ada generasi jawaban; pengukuran hanya routing, gate, dan latensi.",
         "- Target rute seluruh stratum: REGULATION_SOP.",
-        "- Backend keputusan mengikuti `DECIDER_BACKEND` (Jev pada konfigurasi produksi).\n",
+        readme_method + "\n",
         "## Artefak",
         "- `benchmark_summary.md`",
         "- `benchmark_metrics.csv`",
@@ -220,7 +287,7 @@ def main() -> None:
         "- `benchmark_raw_traces.jsonl`",
         "\n## Reproduksi",
         "```bash",
-        "uv run --env-file .env python scripts/evaluate_routing_gate_remediation.py",
+        readme_command,
         "```",
     ]
     (args.output_dir / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")

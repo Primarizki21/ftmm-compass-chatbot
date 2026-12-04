@@ -181,6 +181,7 @@ class System1Decider:
         margin_threshold: float = 0.012,
         model_instance: Any = None,
         jev_client: Any = None,
+        fallback_router: Any | None = None,
     ):
         self.embed_model = embed_model
         self.backend = (backend or os.getenv("DECIDER_BACKEND", "centroid")).strip().lower()
@@ -188,6 +189,7 @@ class System1Decider:
             "ENABLE_CENTROID_FALLBACK", "true"
         ).strip().lower() in ("1", "true", "yes")
         self.jev_client = jev_client
+        self.fallback_router = fallback_router
         if self.backend == "jev" and self.jev_client is None:
             self.jev_client = JevDecisionClient()
         self.centroids_path = Path(centroids_path) if centroids_path is not None else CENTROIDS_PATH
@@ -340,7 +342,35 @@ class System1Decider:
                 if not self.centroid_fallback:
                     raise
                 logger.warning(
-                    "Jev decision failed (%s); falling back to centroid.", exc
+                    "Jev decision failed (%s); using retrieval fallback.", exc
+                )
+                fallback_router = self.fallback_router
+                if fallback_router is None:
+                    from src.engine.fallback_router import route_with_retrieval
+
+                    fallback_router = route_with_retrieval
+                chosen_cat, fallback_scores = fallback_router(query, q_vec)
+                tool_names = CATEGORY_TOOL_NAMES[chosen_cat]
+                selected_tools = (
+                    [
+                        t
+                        for t in ACADEMIC_TOOL_DEFINITIONS
+                        if t["function"]["name"] in tool_names
+                    ]
+                    if tool_names
+                    else None
+                )
+                ranked = sorted(fallback_scores.values(), reverse=True)
+                return DecisionResult(
+                    category=chosen_cat,
+                    confidence=ranked[0] if ranked else 0.0,
+                    selected_tools=selected_tools,
+                    latency_ms=(time.perf_counter() - t0) * 1000.0,
+                    embedding_latency_ms=t_embed_ms,
+                    scores=fallback_scores,
+                    margin=(ranked[0] - ranked[1]) if len(ranked) > 1 else 0.0,
+                    query_vec=q_vec,
+                    backend="retrieval",
                 )
 
         # 2. Matrix Dot Product: s = C · q
