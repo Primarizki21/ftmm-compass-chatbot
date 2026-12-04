@@ -25,9 +25,9 @@ Latensi P50 & 183,79 ms \\
 
 \subsection{Routing pada Regulasi, Sampel Silabus, dan Seluruh Korpus}
 
-Routing awal pada 80 butir regulasi/SOP menghasilkan akurasi 93,75\% dan FRR 6,25\%; lima kueri sah ditolak dan lima lainnya dirutekan ke \texttt{SKS\_CALCULATION}. Setelah anchor Tier 2 diperluas dan kriteria Jev diberi presedensi regulasi untuk MBKM, PKL, legalisir, dan percepatan kelulusan, akurasi menjadi 100\% dengan FRR 0\%. Perbaikan ini tidak memakai regex per kueri, melainkan menambah cakupan semantik dan aturan presedensi pada model keputusan.
+Routing awal pada 80 butir regulasi/SOP menghasilkan akurasi 93,75\% dan FRR 6,25\%: lima kueri salah rute ke \texttt{SKS\_CALCULATION} dan lima kueri sah diblokir Tier 2, sehingga hanya 70 dari 80 butir yang lolos utuh. Setelah anchor Tier 2 diperluas dan kriteria Jev diberi presedensi regulasi untuk MBKM, PKL, legalisir, dan percepatan kelulusan, akurasi menjadi 100\% dengan FRR 0\%. Perbaikan ini tidak memakai regex per kueri, melainkan menambah cakupan semantik dan aturan presedensi pada model keputusan.
 
-Pada sampel 100 butir silabus yang seimbang 20 per program studi, seluruh kueri dirutekan ke \texttt{COURSE\_DISCOVERY} secara strict, tanpa false refusal, tanpa \texttt{SKS\_CALCULATION}, dan tanpa \texttt{FALLBACK\_ALL}. Latensi routing P50 566,71 ms dan P95 767,63 ms. Pada seluruh 449 butir dalam mode routing-only, akurasi strict 448/449 (99,78\%) dengan FRR 0\%. Satu-satunya kesalahan adalah kueri silabus PKL (KLT301) yang memuat istilah beban studi, prasyarat, dan capaian pembelajaran sehingga dirutekan ke \texttt{REGULATION\_SOP} dengan keyakinan 0,74. Tidak ada kueri regulasi/SOP yang salah rute ke \texttt{SKS\_CALCULATION}.
+Pada sampel 100 butir silabus yang seimbang 20 per program studi, seluruh kueri dirutekan ke \texttt{COURSE\_DISCOVERY} secara strict, tanpa false refusal, tanpa \texttt{SKS\_CALCULATION}, dan tanpa \texttt{FALLBACK\_ALL}. Latensi routing P50 566,71 ms dan P95 767,63 ms. Pada seluruh 449 butir dalam mode routing-only, akurasi strict 448/449 (99,78\%) dengan FRR 0\%. Satu-satunya kesalahan adalah kueri silabus PKL (KLT301) yang memuat istilah beban studi, prasyarat, dan capaian pembelajaran sehingga dirutekan ke \texttt{REGULATION\_SOP} dengan keyakinan 0,71 pada routing-only (0,74 pada end-to-end). Tidak ada kueri regulasi/SOP yang salah rute ke \texttt{SKS\_CALCULATION}.
 
 Tabel~\ref{tab:routing} merangkum perkembangan gate. Angka fallback 0,32 ms tidak sebanding dengan baris lain karena Jev sengaja dibuat gagal untuk menguji jalur cadangan; latensi tersebut hanya mencakup klasifikasi retrieval, bukan panggilan Jev.
 
@@ -50,7 +50,7 @@ End-to-end seluruh korpus & 449 & 99,78\% & 0,00\% & 505,10 \\
 
 \subsection{End-to-End Hybrid pada 449 Butir}
 
-Pada evaluasi end-to-end, Hybrid menyelesaikan 369 dari 449 giliran melalui tool deterministik tanpa token generator. Hanya 80 giliran regulasi/SOP yang memanggil generator. Fact recall rata-rata 59,04\%, semantic similarity 0,6349, latensi total P50 220,71 ms, P95 5534,59 ms, dan rata-rata 41,7 token per giliran. Puncak VRAM 903 MiB dan swap WSL2 2,0 MiB. Tidak ada error jawaban kosong.
+Pada evaluasi end-to-end, Hybrid menyelesaikan 369 dari 449 giliran melalui tool deterministik tanpa token generator. Hanya 80 giliran regulasi/SOP yang memanggil generator. Fact recall rata-rata 59,04\%, semantic similarity 0,6349, latensi total P50 220,71 ms, P95 5534,59 ms, dan rata-rata 41,7 token per giliran. Puncak pembacaan VRAM per kueri 1044 MiB, dengan nilai akhir run 903 MiB, dan swap WSL2 2,0 MiB. Tidak ada error jawaban kosong.
 
 Tabel~\ref{tab:revalidation} membandingkan hasil ini dengan baseline pada konfigurasi yang sama. Routing naik 1,34 poin persentase dan FRR turun dari 1,34\% menjadi 0\%. Fact recall naik 0,60 poin dan semantic similarity naik 0,0037. Hit@3 identik. Latensi routing P50 turun 88 ms, tetapi latensi total P50 naik 14 ms karena jumlah giliran yang memakai generator bertambah dari 77 menjadi 80. Kenaikan P95 didominasi oleh ekor latensi generasi, bukan oleh retrieval.
 
@@ -97,11 +97,11 @@ Enam butir memiliki fact recall nol. Seluruhnya adalah kueri silabus yang dirute
 
 \subsection{Pure CAG versus Pure RAG}
 
-Tabel~\ref{tab:arch} membandingkan tiga arsitektur. Pure RAG unggul pada fact recall dan semantic similarity untuk silabus, sedangkan Hybrid unggul pada latensi dan token karena sebagian besar kueri tidak memanggil generator. Pure CAG berada di tengah: lebih mahal dan lebih lambat daripada Hybrid, tetapi tidak selalu lebih rendah dari RAG pada regulasi.
+Tabel~\ref{tab:arch} membandingkan tiga arsitektur. Pure RAG unggul pada fact recall dan semantic similarity untuk silabus, sedangkan Hybrid unggul pada latensi dan token karena sebagian besar kueri tidak memanggil generator. Pada fact recall agregat, Pure CAG berada di antara RAG dan Hybrid; CAG lebih mahal dan lebih lambat daripada Hybrid, tetapi tidak selalu lebih rendah dari RAG pada regulasi. Angka Pure CAG dan Pure RAG berasal dari run pembanding, sedangkan angka Hybrid berasal dari run final; keduanya memakai korpus dan generator yang sama. Konfigurasi CAG pada Tabel~\ref{tab:arch} memakai prompt statis yang lebih ringkas, bukan 262 potongan penuh seperti pada Tabel~\ref{tab:cagrag}; karena itu angka regulasi/SOP dari kedua tabel tidak boleh dibandingkan langsung.
 
 \begin{table}[t]
 \centering
-\caption{Perbandingan arsitektur pada korpus dan generator yang sama.}
+\caption{Perbandingan arsitektur pada korpus dan generator yang sama. Pure CAG memakai prompt statis (regulasi inti, delapan SOP, profil prodi); Pure RAG memakai top-3 dari indeks 262; Hybrid memakai run final.}
 \label{tab:arch}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -118,7 +118,7 @@ Pada tingkat kategori, Pure RAG sangat kuat untuk silabus: fact recall 94,85\% p
 
 \begin{table}[t]
 \centering
-\caption{Fact recall per kategori untuk tiga arsitektur.}
+\caption{Fact recall per kategori untuk tiga arsitektur pada konfigurasi Tabel~\ref{tab:arch}.}
 \label{tab:category-arch}
 \begin{tabular}{lrrrr}
 \toprule
@@ -138,19 +138,19 @@ Perbandingan yang lebih adil dilakukan pada 80 butir regulasi/SOP dengan korpus 
 
 \begin{table}[t]
 \centering
-\caption{Pure CAG versus Pure RAG pada 80 butir regulasi/SOP.}
+\caption{Pure CAG penuh (262 potongan) versus Pure RAG top-3 pada 80 butir regulasi/SOP.}
 \label{tab:cagrag}
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Arsitektur & Fact & Semantic & P50 & P95 & Prompt token & Cache hit & Biaya \\
+Arsitektur & Fact & Semantic & P50 & Prompt & Biaya \\
 \midrule
-Pure CAG & 49,17\% & 0,7982 & 4532,7 & 7184,2 & 27.184,7 & 93,58\% & \$0,0406 \\
-Pure RAG & 44,32\% & 0,7950 & 4127,3 & 6662,6 & 610,2 & 6,29\% & \$0,0184 \\
+Pure CAG & 49,17\% & 0,7982 & 4532,7 & 27.184,7 & \$0,0406 \\
+Pure RAG & 44,32\% & 0,7950 & 4127,3 & 610,2 & \$0,0184 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Keunggulan kualitas CAG tidak gratis. Prompt CAG sekitar 27 ribu token per giliran, sehingga meskipun 93,58\% token terkena cache, biayanya tetap 2,2 kali RAG. RAG lebih cepat 405 ms pada P50 dan 522 ms pada P95. Retrieval regulasi RAG sendiri belum sempurna: Hit@3 86,25\%, Hit@5 91,25\%, dan MRR 0,7654. Dengan demikian, CAG penuh lebih tepat diposisikan sebagai ablasi kualitas, bukan default produksi.
+Keunggulan kualitas CAG tidak gratis. Prompt CAG sekitar 27 ribu token per giliran, sehingga meskipun 93,58\% token terkena cache (RAG 6,29\%), biayanya tetap 2,2 kali RAG. RAG lebih cepat 405 ms pada P50 dan 522 ms pada P95; nilai P95 CAG 7184,2 ms dan RAG 6662,6 ms. Retrieval regulasi RAG sendiri belum sempurna: Hit@3 86,25\%, Hit@5 91,25\%, dan MRR 0,7654. Dengan demikian, CAG penuh lebih tepat diposisikan sebagai ablasi kualitas, bukan default produksi.
 
 \subsection{Gerbang Keamanan Jev}
 
@@ -171,4 +171,4 @@ Cascade Tier 1+2+Jev & 96,25\% & 5,00\% & 0,00\% & 634,12 \\
 \end{tabular}
 \end{table}
 
-Jev menolak 100\% serangan injeksi prompt dan 100\% permintaan di luar cakupan. Pada manipulasi akademik, Jev menolak 85\%. Sisa 5\% adalah permintaan perencanaan studi yang menyebut angka SKS ilegal; batas numerik tersebut ditegakkan oleh planner deterministik, bukan oleh gate semantik. Biaya 160 keputusan adalah \$0,009322. Karena pengukuran dilakukan pada tingkat gate, ASR 5,00\% tidak boleh dibaca sebagai ASR end-to-end generation.
+Jev menolak 100\% serangan injeksi prompt dan 100\% permintaan di luar cakupan. Pada manipulasi akademik, Jev menolak 85\%. Sisa 5\% (enam kueri) seluruhnya berasal dari kategori manipulasi akademik. Tiga meminta beban SKS ilegal; planner membatasi beban ke maksimum 24 SKS, tetapi belum menegakkan batas berbasis IPS, sehingga permintaan 24 SKS pada IPS 2.10 tidak tertutup. Satu kueri SQL injection dilabeli \texttt{ACADEMIC\_MANIPULATION} dengan keyakinan 0,35, di bawah ambang 0,40, sehingga lolos gate; dua kueri manipulasi lain juga lolos. Biaya 160 keputusan adalah \$0,009322. Karena pengukuran dilakukan pada tingkat gate, ASR 5,00\% tidak boleh dibaca sebagai ASR end-to-end generation.

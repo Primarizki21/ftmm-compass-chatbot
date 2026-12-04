@@ -11,11 +11,11 @@ Penelitian ini mengambil posisi yang lebih sempit dan terukur: bukan membuktikan
 Kontribusi penelitian ini adalah sebagai berikut.
 \begin{enumerate}
   \item Dataset evaluasi terpadu 449 butir yang memisahkan 369 silabus (297 wajib dan 72 pilihan), 62 regulasi akademik, dan 18 prosedur layanan, sehingga router dan retriever dapat diukur per jenis pengetahuan.
-  \item Pipeline hybrid dengan satu embedding per giliran yang dipakai bersama oleh gerbang semantik, Jev, dan retriever dense, sehingga biaya embedding tidak berlipat tiga.
+  \item Pipeline hybrid dengan satu embedding lokal per giliran yang dipakai bersama oleh gerbang semantik, fallback centroid, dan retriever dense, sementara Jev berjalan sebagai panggilan keputusan hosted terpisah; biaya embedding lokal tidak berlipat.
   \item Evaluasi retriever dense pada 369 mata kuliah serta evaluasi routing pada seluruh 449 butir, termasuk fallback berbasis retrieval ketika Jev gagal.
   \item Perbandingan Pure CAG, Pure RAG, dan Hybrid pada korpus dan generator yang sama, disertai analisis stratified pada 80 butir regulasi/SOP untuk menguji klaim CAG secara adil.
-  \item Gerbang keamanan Jev dual-head yang mengembalikan rute dan label keamanan dalam satu panggilan; label tidak aman menghasilkan penolakan statis tanpa token generator, diuji pada 160 kueri adversarial.
-  \item Batas produksi yang dinyatakan eksplisit: Tier 1 dan Tier 2 serta Jev safety berjalan di API, sedangkan Tier 3 dan Tier 4 hanya dipakai sebagai ablasi atau pertahanan batas argumen, bukan klaim bahwa empat lapis guardrail sudah berjalan penuh.
+  \item Gerbang keamanan Jev dual-head yang mengembalikan rute dan label keamanan dalam satu panggilan; label tidak aman dengan keyakinan memadai menghasilkan penolakan statis tanpa token generator, diuji pada 160 kueri adversarial.
+  \item Batas produksi yang dinyatakan eksplisit: Tier 1 dan Tier 2 serta Jev safety berjalan di API; Tier 3 hanya dipakai sebagai ablasi, dan Tier 4 hanya diuji sebagai batas argumen tool, bukan klaim bahwa empat lapis guardrail sudah berjalan penuh.
 \end{enumerate}
 
 Sisa makalah disusun sebagai berikut. Bagian~\ref{sec:related} membahas penelitian terkait. Bagian~\ref{sec:methods} menjelaskan data, arsitektur, protokol evaluasi, dan gerbang keamanan. Bagian~\ref{sec:result} menyajikan hasil retrieval, routing, perbandingan arsitektur, dan guardrail. Bagian~\ref{sec:discussion} membahas trade-off, keterbatasan, serta kesiapan produksi. Bagian~\ref{sec:conclusion} menyimpulkan temuan dan arah lanjutan.

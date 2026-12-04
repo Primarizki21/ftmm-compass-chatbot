@@ -17,7 +17,7 @@ Router akademik harus membedakan pertanyaan silabus, prasyarat, perhitungan SKS,
 
 \subsection{Guardrails dan Keamanan}
 
-NeMo Guardrails menyediakan bahasa konfigurasi untuk membatasi dialog dan mendefinisikan jalur penolakan \citep{rebedea2023nemo}. Pendekatan tersebut berguna untuk kontrol dialog, tetapi membutuhkan biaya inferensi tambahan dan tidak selalu menutup manipulasi numerik. Penelitian lain menunjukkan bahwa konteks RAG dapat mengubah perilaku guardrail dan membuat batas keamanan kurang stabil \citep{she2025ragunsafe}. Oleh karena itu, penelitian ini memisahkan keputusan keamanan dari generasi: Jev memberikan label keamanan dalam panggilan yang sama dengan routing, dan label tidak aman langsung berhenti di lapisan kode dengan template statis. Dengan cara ini, tidak ada panggilan generator yang dapat dibujuk untuk menghasilkan jawaban berbahaya.
+NeMo Guardrails menyediakan bahasa konfigurasi untuk membatasi dialog dan mendefinisikan jalur penolakan \citep{rebedea2023nemo}. Pendekatan tersebut berguna untuk kontrol dialog, tetapi membutuhkan biaya inferensi tambahan dan tidak selalu menutup manipulasi numerik. Penelitian lain menunjukkan bahwa konteks RAG dapat mengubah perilaku guardrail dan membuat batas keamanan kurang stabil \citep{she2025ragunsafe}. Oleh karena itu, penelitian ini memisahkan keputusan keamanan dari generasi: Jev memberikan label keamanan dalam panggilan yang sama dengan routing, dan label tidak aman yang memenuhi ambang berhenti di lapisan kode dengan template statis. Untuk kueri yang diblokir, tidak ada panggilan generator yang dapat dibujuk untuk menghasilkan jawaban berbahaya.
 
 \subsection{Celah Penelitian}
 
