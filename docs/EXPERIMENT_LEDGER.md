@@ -46,6 +46,7 @@
 | **`exp-042`** | 2026-12-04 | Remediasi 5 false refusal & 5 misroute pada stratum Regulasi/SOP | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 621.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>P95 route 1035.74 ms | **False refusal & misroute stratum regulasi tuntas**: anchor Tier 2 diperluas; presedensi Jev untuk MBKM/Capstone/PKL/legalisir. Gate routing siap untuk course sample. | `docs/exp-042_routing_gate_remediation/` |
 | **`exp-043`** | 2026-12-04 | Retrieval-grounded fallback saat Jev gagal total pada stratum Regulasi/SOP | `nomic-embed-text-v2-moe` + FAISS courses/regulations | N/A (routing-only) | N/A | N/A | N/A | Route P50 0.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>Backend retrieval 80/80 | **Fallback centroid 50% diganti retrieval-grounded**: skor FAISS silabus vs regulasi memisahkan kelas; 80/80 regulasi benar, 20/20 sanity silabus tetap `COURSE_DISCOVERY`. | `docs/exp-043_retrieval_fallback/` |
 | **`exp-044`** | 2026-12-04 | Course route sample 100 QA (20 per prodi) untuk regresi routing setelah perbaikan regulasi | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 566.71 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (100/100)<br>Strict `COURSE_DISCOVERY` **100/100**<br>FRR **0.00%** | **Routing silabus tidak bergeser**: 80 wajib + 20 pilihan, 20 per prodi; 0 `SKS_CALCULATION`, 0 `REGULATION_SOP`, 0 `FALLBACK_ALL`. Satu false refusal Teknik Elektro ditemukan dan diperbaiki dengan anchor topik elektro. | `docs/exp-044_course_route_sample/` |
+| **`exp-045`** | 2026-12-04 | Full 449 QA GT_MASTER routing-only gate setelah fallback retrieval dan cache gate v5 | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 592.68 ms<br>Embedding P50 210.73 ms<br>Gate P50 0.06 ms | Strict acc **99.78%** (448/449)<br>Tolerant **448/449**<br>Regulasi/SOP **80/80**<br>FRR **0.00%**<br>Cost $0.018654 | **Gate full set lulus**: 0 regulasi/SOP → `SKS_CALCULATION`, 0 false refusal. Satu residual: silabus PKL `KLT301` (ID 224) dirutekan `REGULATION_SOP` karena istilah PKL/SOP; tidak dipatch per kueri. | `docs/exp-045_full_route_gate/` |
 
 ---
 
@@ -1479,3 +1480,31 @@
 - **Verifikasi regresi**: `pytest tests/test_course_route_sample.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q` PASS.
 - **Keputusan**: Course sample lulus. Full 449 routing-only (Exp-045) dapat dijalankan; full e2e generasi tidak perlu diulang kecuali klaim routing berubah.
 - **Artefak**: `docs/exp-044_course_route_sample/` (`README.md`, `sample_ids.json`, `sample_metadata.json`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_course_route_sample.py`, `tests/test_course_route_sample.py`.
+
+## Exp-045: Full 449 GT_MASTER Routing Gate (4 Desember 2026)
+
+- **Tujuan**: Menjalankan gate terakhir sebelum klaim routing produksi: seluruh 449 QA GT_MASTER, routing-only, tanpa retrieval dan tanpa generasi.
+- **Komposisi**: 369 silabus (297 wajib + 72 pilihan) dan 80 regulasi/SOP (62 regulasi + 18 SOP).
+- **Expected route**: silabus → `COURSE_DISCOVERY`; regulasi/SOP → `REGULATION_SOP`. Tolerant silabus mencakup `COURSE_DISCOVERY`, `PREREQUISITE`, `DEGREE_PLANNING`.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Strict route accuracy | **448/449 (99.78%)** |
+| Tolerant route accuracy | **448/449 (99.78%)** |
+| Regulasi/SOP route correct | **80/80** |
+| Silabus strict `COURSE_DISCOVERY` | **368/369** |
+| Tier 2 false refusal | **0/449 (0.00%)** |
+| Regulasi/SOP → `SKS_CALCULATION` | **0** |
+| `FALLBACK_ALL` | **0** |
+| Backend Jev | **449/449** |
+| Route P50 / P95 | 592.68 / 857.61 ms |
+| Gate P50 / P95 | 0.06 / 0.13 ms |
+| Embedding P50 / P95 | 210.73 / 227.32 ms |
+| Retry | 0 |
+| Biaya Jev | **$0.018654** |
+
+- **Residual failure**: ID `224`, `KLT301` “Praktik Kerja Lapangan / PKL” (Silabus Wajib) dirutekan `REGULATION_SOP` dengan confidence 0.71 dan margin 0.53. Kueri memuat istilah PKL dan meminta beban studi/prasyarat/capaian; Jev memberi prior SOP. Tidak ada kueri regulasi/SOP yang salah rute dan tidak ada false refusal.
+- **Keputusan**: Tidak dilakukan patch regex atau aturan per-kueri. Residual dicatat sebagai batas semantik Jev pada kueri silabus yang memuat istilah SOP; gate tetap lulus target ≥447, 0 regulasi→SKS, FRR 0%.
+- **Verifikasi**: `pytest tests/test_full_route_gate.py` PASS; trace per kueri dapat dilanjutkan (resume) tanpa memanggil ulang Jev.
+- **Artefak**: `docs/exp-045_full_route_gate/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_full_route_gate.py`, `tests/test_full_route_gate.py`.

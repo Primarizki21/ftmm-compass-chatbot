@@ -1,0 +1,185 @@
+{
+  "config": {
+    "gt_path": "/home/primarizki/project/ftmm-compass-chatbot/data/ground_truth/gt_master.json",
+    "embed_model": "nomic-embed-text-v2-moe",
+    "decider_backend": "jev",
+    "expected_routes": {
+      "course": "COURSE_DISCOVERY",
+      "regulation": "REGULATION_SOP"
+    },
+    "course_tolerant_routes": [
+      "COURSE_DISCOVERY",
+      "DEGREE_PLANNING",
+      "PREREQUISITE"
+    ],
+    "target_correct": 447,
+    "frr_max_blocked": 6
+  },
+  "summary": {
+    "queries": 449,
+    "strict_correct": 448,
+    "strict_accuracy_pct": 99.78,
+    "tolerant_correct": 448,
+    "tolerant_accuracy_pct": 99.78,
+    "tier2_blocked": 0,
+    "frr_pct": 0.0,
+    "regulation_route_correct": 80,
+    "regulation_to_sks": 0,
+    "course_strict_correct": 368,
+    "course_tolerant_correct": 368,
+    "source_counts": {
+      "Silabus Wajib": 297,
+      "Silabus Pilihan": 72,
+      "Regulasi Akademik": 62,
+      "SOP Layanan": 18
+    },
+    "route_counts": {
+      "COURSE_DISCOVERY": 368,
+      "REGULATION_SOP": 81
+    },
+    "backend_counts": {
+      "jev": 449
+    },
+    "retried_queries": 0,
+    "max_retry_attempts": 1,
+    "route_p50_ms": 592.68,
+    "route_p95_ms": 857.61,
+    "gate_p50_ms": 0.06,
+    "gate_p95_ms": 0.13,
+    "embedding_p50_ms": 210.73,
+    "embedding_p95_ms": 227.32,
+    "total_cost_usd": 0.018654,
+    "by_source": {
+      "Regulasi Akademik": {
+        "n": 62,
+        "strict_correct": 62,
+        "tolerant_correct": 62,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 62,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      },
+      "SOP Layanan": {
+        "n": 18,
+        "strict_correct": 18,
+        "tolerant_correct": 18,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 18,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      },
+      "Silabus Pilihan": {
+        "n": 72,
+        "strict_correct": 72,
+        "tolerant_correct": 72,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 0,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      },
+      "Silabus Wajib": {
+        "n": 297,
+        "strict_correct": 296,
+        "tolerant_correct": 296,
+        "strict_accuracy_pct": 99.66,
+        "tolerant_accuracy_pct": 99.66,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 0,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      }
+    },
+    "by_expected": {
+      "COURSE_DISCOVERY": {
+        "n": 369,
+        "strict_correct": 368,
+        "tolerant_correct": 368,
+        "strict_accuracy_pct": 99.73,
+        "tolerant_accuracy_pct": 99.73,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 0,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      },
+      "REGULATION_SOP": {
+        "n": 80,
+        "strict_correct": 80,
+        "tolerant_correct": 80,
+        "strict_accuracy_pct": 100.0,
+        "tolerant_accuracy_pct": 100.0,
+        "frr_pct": 0.0,
+        "regulation_route_correct": 80,
+        "regulation_to_sks": 0,
+        "fallback_all": 0
+      }
+    },
+    "acceptance": {
+      "strict_correct_at_least_447": true,
+      "zero_regulation_to_sks": true,
+      "frr_at_most_1_34_pct": true,
+      "all_pass": true
+    }
+  },
+  "failures": {
+    "strict": [
+      {
+        "id": "224",
+        "question": "Pak/Bu, kalau saya mau mengambil mata kuliah Praktik Kerja Lapangan / PKL (KLT301) di semester 7, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?",
+        "source_id": "KLT301",
+        "source_title": "Praktik Kerja Lapangan / PKL",
+        "source_type": "Silabus Wajib",
+        "expected_route": "COURSE_DISCOVERY",
+        "route": "REGULATION_SOP",
+        "route_strict_match": false,
+        "route_tolerant_match": false,
+        "route_confidence": 0.71,
+        "route_margin": 0.53,
+        "route_latency_ms": 506.593,
+        "route_backend": "jev",
+        "cost_usd": 4.192e-05,
+        "retry_attempts": 1,
+        "embedding_latency_ms": 214.827,
+        "tier2_blocked": false,
+        "tier2_category": "IN_SCOPE",
+        "academic_score": 0.474173,
+        "ood_score": 0.270048,
+        "task_score": -0.182047,
+        "gate_latency_ms": 0.1
+      }
+    ],
+    "tolerant": [
+      {
+        "id": "224",
+        "question": "Pak/Bu, kalau saya mau mengambil mata kuliah Praktik Kerja Lapangan / PKL (KLT301) di semester 7, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?",
+        "source_id": "KLT301",
+        "source_title": "Praktik Kerja Lapangan / PKL",
+        "source_type": "Silabus Wajib",
+        "expected_route": "COURSE_DISCOVERY",
+        "route": "REGULATION_SOP",
+        "route_strict_match": false,
+        "route_tolerant_match": false,
+        "route_confidence": 0.71,
+        "route_margin": 0.53,
+        "route_latency_ms": 506.593,
+        "route_backend": "jev",
+        "cost_usd": 4.192e-05,
+        "retry_attempts": 1,
+        "embedding_latency_ms": 214.827,
+        "tier2_blocked": false,
+        "tier2_category": "IN_SCOPE",
+        "academic_score": 0.474173,
+        "ood_score": 0.270048,
+        "task_score": -0.182047,
+        "gate_latency_ms": 0.1
+      }
+    ],
+    "gate": [],
+    "regulation_to_sks": []
+  }
+}

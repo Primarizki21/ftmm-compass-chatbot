@@ -580,6 +580,12 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Solusi Baku*: Tambahkan anchor akademik yang luas untuk topik teknik elektro (kontrol penggerak, motor listrik, elektronika daya, mesin listrik, otomasi/PLC/embedded), bukan anchor per kueri. Naikkan cache ke v5 dan pertahankan `LEGACY_CACHE_PATHS` v4/v3 agar `task_direction` tidak hilang.
    - *Verifikasi*: course sample 100 QA (20 per prodi) harus **100/100 `COURSE_DISCOVERY`**, FRR **0%**, dan regression `tests/test_semantic_guardrails.py` harus tetap memblokir kueri coding/homework.
 
+17. **Failure Mode 17: Silabus PKL Dirutekan `REGULATION_SOP` (Residual, Bukan Regex Patch)**:
+   - *Akar Masalah*: Kueri silabus `KLT301 Praktik Kerja Lapangan / PKL` memuat istilah PKL, beban studi, prasyarat, dan capaian pembelajaran. Jev melihat prior SOP dan merutekan `REGULATION_SOP` (confidence 0.71, margin 0.53), padahal `source_type` GT adalah `Silabus Wajib`. Ini overlap semantik sah antara entitas mata kuliah dan proses layanan, bukan kerusakan gate.
+   - *Keputusan*: **Jangan** menambal dengan regex kata `PKL` atau aturan per-kueri; itu akan menggeser stratum regulasi/SOP yang sudah 80/80. Catat sebagai residual dan pertahankan target agregat.
+   - *Status*: Exp-045 full 449: strict **448/449 (99.78%)**, regulasi/SOP **80/80**, FRR **0%**, 0 regulasi→SKS. Gate lulus; residual 1 kueri diterima.
+   - *Verifikasi*: `uv run --env-file .env pytest tests/test_full_route_gate.py -q`; cek trace ID 224 dan pastikan 80/80 regulasi/SOP tidak berubah.
+
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
 | Entitas / Kebijakan | Nomenklatur Baku & Batasan Legal | Aturan & Dampak Penalaran Agen |

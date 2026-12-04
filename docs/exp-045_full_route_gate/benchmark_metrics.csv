@@ -1,0 +1,60 @@
+scope,metric,value
+overall,queries,449
+overall,strict_correct,448
+overall,strict_accuracy_pct,99.78
+overall,tolerant_correct,448
+overall,tolerant_accuracy_pct,99.78
+overall,tier2_blocked,0
+overall,frr_pct,0.0
+overall,regulation_route_correct,80
+overall,regulation_to_sks,0
+overall,course_strict_correct,368
+overall,course_tolerant_correct,368
+overall,route_p50_ms,592.68
+overall,route_p95_ms,857.61
+overall,gate_p50_ms,0.06
+overall,gate_p95_ms,0.13
+overall,embedding_p50_ms,210.73
+overall,embedding_p95_ms,227.32
+overall,retried_queries,0
+overall,total_cost_usd,0.018654
+expected:COURSE_DISCOVERY,n,369
+expected:COURSE_DISCOVERY,strict_correct,368
+expected:COURSE_DISCOVERY,tolerant_correct,368
+expected:COURSE_DISCOVERY,strict_accuracy_pct,99.73
+expected:COURSE_DISCOVERY,tolerant_accuracy_pct,99.73
+expected:COURSE_DISCOVERY,frr_pct,0.0
+expected:COURSE_DISCOVERY,regulation_to_sks,0
+expected:REGULATION_SOP,n,80
+expected:REGULATION_SOP,strict_correct,80
+expected:REGULATION_SOP,tolerant_correct,80
+expected:REGULATION_SOP,strict_accuracy_pct,100.0
+expected:REGULATION_SOP,tolerant_accuracy_pct,100.0
+expected:REGULATION_SOP,frr_pct,0.0
+expected:REGULATION_SOP,regulation_to_sks,0
+source:Regulasi Akademik,n,62
+source:Regulasi Akademik,strict_correct,62
+source:Regulasi Akademik,tolerant_correct,62
+source:Regulasi Akademik,strict_accuracy_pct,100.0
+source:Regulasi Akademik,tolerant_accuracy_pct,100.0
+source:Regulasi Akademik,frr_pct,0.0
+source:SOP Layanan,n,18
+source:SOP Layanan,strict_correct,18
+source:SOP Layanan,tolerant_correct,18
+source:SOP Layanan,strict_accuracy_pct,100.0
+source:SOP Layanan,tolerant_accuracy_pct,100.0
+source:SOP Layanan,frr_pct,0.0
+source:Silabus Pilihan,n,72
+source:Silabus Pilihan,strict_correct,72
+source:Silabus Pilihan,tolerant_correct,72
+source:Silabus Pilihan,strict_accuracy_pct,100.0
+source:Silabus Pilihan,tolerant_accuracy_pct,100.0
+source:Silabus Pilihan,frr_pct,0.0
+source:Silabus Wajib,n,297
+source:Silabus Wajib,strict_correct,296
+source:Silabus Wajib,tolerant_correct,296
+source:Silabus Wajib,strict_accuracy_pct,99.66
+source:Silabus Wajib,tolerant_accuracy_pct,99.66
+source:Silabus Wajib,frr_pct,0.0
+route,COURSE_DISCOVERY,368
+route,REGULATION_SOP,81
