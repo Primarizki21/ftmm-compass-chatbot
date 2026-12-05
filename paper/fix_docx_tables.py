@@ -66,10 +66,10 @@ def keep_caption(match: re.Match) -> str:
     paragraph = match.group(0)
     if 'w:val="TableCaption"' in paragraph:
         _caption_number += 1
-        return keep_paragraph_text(number_caption(paragraph, "Tabel", _caption_number))
+        return keep_paragraph_text(number_caption(paragraph, "Table", _caption_number))
     if 'w:val="ImageCaption"' in paragraph:
         _figure_number += 1
-        return number_caption(paragraph, "Gambar", _figure_number)
+        return number_caption(paragraph, "Figure", _figure_number)
     return paragraph
 
 
@@ -82,10 +82,10 @@ def verify(path: Path) -> None:
             assert KEEP in row and CANT_SPLIT in row, "table row missing keepNext/cantSplit"
     captions = re.findall(r'<w:p\b[^>]*>(?:(?!</w:p>).)*?w:val="TableCaption".*?</w:p>', document, re.S)
     for number, caption in enumerate(captions, 1):
-        assert f"Tabel {number}." in caption, f"caption {number} not numbered"
+        assert f"Table {number}." in caption, f"caption {number} not numbered"
     figures = re.findall(r'<w:p\b[^>]*>(?:(?!</w:p>).)*?w:val="ImageCaption".*?</w:p>', document, re.S)
     for number, figure in enumerate(figures, 1):
-        assert f"Gambar {number}." in figure, f"figure caption {number} not numbered"
+        assert f"Figure {number}." in figure, f"figure caption {number} not numbered"
 
 
 def patch(path: Path) -> None:

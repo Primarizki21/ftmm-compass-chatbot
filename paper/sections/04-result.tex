@@ -3,7 +3,7 @@
 
 \subsection{Retrieval Dense pada 369 Mata Kuliah}
 
-Pada 369 butir silabus, retriever dense mencapai Hit@1 95,66\%, Hit@3 99,73\%, dan Hit@5 99,73\%. MRR 0,9765 dan nDCG@5 0,9819 menunjukkan bahwa hasil relevan umumnya berada di peringkat pertama. Latensi pencarian FAISS adalah 183,79 ms pada P50. Tabel~\ref{tab:ir} merangkumnya. Dengan hanya satu butir yang tidak menemukan kode mata kuliah target di top-3, indeks dan model embedding dapat dianggap memadai untuk beban kerja silabus.
+Pada 369 butir silabus, retriever dense mencapai Hit@1 95,66\%, Hit@3 99,73\%, dan Hit@5 99,73\%. MRR 0,9765 dan nDCG@5 0,9819 menunjukkan bahwa hasil relevan umumnya berada di peringkat pertama. Latensi pencarian FAISS adalah 183,79 ms pada P50. Table~\ref{tab:ir} merangkumnya. Dengan hanya satu butir yang tidak menemukan kode mata kuliah target di top-3, indeks dan model embedding dapat dianggap memadai untuk beban kerja silabus.
 
 \begin{table}[H]
 \centering
@@ -29,7 +29,7 @@ Routing awal pada 80 butir regulasi/SOP menghasilkan akurasi 93,75\% dan FRR 6,2
 
 Pada sampel 100 butir silabus yang seimbang 20 per program studi, seluruh kueri dirutekan ke \texttt{COURSE\_DISCOVERY} secara strict, tanpa false refusal, tanpa \texttt{SKS\_CALCULATION}, dan tanpa \texttt{FALLBACK\_ALL}. Latensi routing P50 566,71 ms dan P95 767,63 ms. Pada seluruh 449 butir dalam mode routing-only, akurasi strict 448/449 (99,78\%) dengan FRR 0\%. Satu-satunya kesalahan adalah kueri silabus PKL (KLT301) yang memuat istilah beban studi, prasyarat, dan capaian pembelajaran sehingga dirutekan ke \texttt{REGULATION\_SOP} dengan keyakinan 0,71 pada routing-only (0,74 pada end-to-end). Tidak ada kueri regulasi/SOP yang salah rute ke \texttt{SKS\_CALCULATION}.
 
-Tabel~\ref{tab:routing} merangkum perkembangan gate. Angka fallback 0,32 ms tidak sebanding dengan baris lain karena Jev sengaja dibuat gagal untuk menguji jalur cadangan; latensi tersebut hanya mencakup klasifikasi retrieval, bukan panggilan Jev.
+Table~\ref{tab:routing} merangkum perkembangan gate. Angka fallback 0,32 ms tidak sebanding dengan baris lain karena Jev sengaja dibuat gagal untuk menguji jalur cadangan; latensi tersebut hanya mencakup klasifikasi retrieval, bukan panggilan Jev.
 
 \begin{table}[H]
 \centering
@@ -52,7 +52,7 @@ End-to-end & 449 & 99,78\% & 0,00\% & 505,10 \\
 
 Pada evaluasi end-to-end, Hybrid menyelesaikan 369 dari 449 giliran melalui tool deterministik tanpa token generator. Hanya 80 giliran regulasi/SOP yang memanggil generator. Fact recall rata-rata 59,04\%, semantic similarity 0,6349, latensi total P50 220,71 ms, P95 5534,59 ms, dan rata-rata 41,7 token per giliran. Puncak pembacaan VRAM per kueri 1044 MiB, dengan nilai akhir run 903 MiB, dan swap WSL2 2,0 MiB. Tidak ada error jawaban kosong.
 
-Tabel~\ref{tab:revalidation} membandingkan hasil ini dengan baseline pada konfigurasi yang sama. Routing naik 1,34 poin persentase dan FRR turun dari 1,34\% menjadi 0\%. Fact recall naik 0,60 poin dan semantic similarity naik 0,0037. Hit@3 identik. Latensi routing P50 turun 88 ms, tetapi latensi total P50 naik 14 ms karena jumlah giliran yang memakai generator bertambah dari 77 menjadi 80. Kenaikan P95 konsisten dengan ekor latensi generasi: jalur regulasi/SOP berada di kisaran 5,1--5,2 detik, sedangkan jalur tool sekitar 214 ms.
+Table~\ref{tab:revalidation} membandingkan hasil ini dengan baseline pada konfigurasi yang sama. Routing naik 1,34 poin persentase dan FRR turun dari 1,34\% menjadi 0\%. Fact recall naik 0,60 poin dan semantic similarity naik 0,0037. Hit@3 identik. Latensi routing P50 turun 88 ms, tetapi latensi total P50 naik 14 ms karena jumlah giliran yang memakai generator bertambah dari 77 menjadi 80. Kenaikan P95 konsisten dengan ekor latensi generasi: jalur regulasi/SOP berada di kisaran 5,1--5,2 detik, sedangkan jalur tool sekitar 214 ms.
 
 \begin{table}[H]
 \centering
@@ -75,7 +75,7 @@ Giliran generator & 77 & 80 \\
 \end{tabular}
 \end{table}
 
-Tabel~\ref{tab:category} memecah fact recall per jenis sumber. Hybrid sangat efisien pada silabus karena jawaban dihasilkan tool: P50 sekitar 214 ms dan nol token. Sebaliknya, regulasi/SOP membutuhkan generator sehingga P50 berada di kisaran 5,1--5,2 detik. Pola ini menjelaskan mengapa rata-rata total latency terlihat rendah meskipun ekor latency tinggi: mayoritas kueri berada di jalur tool, sedangkan minoritas kueri regulasi menanggung biaya generasi.
+Table~\ref{tab:category} memecah fact recall per jenis sumber. Hybrid sangat efisien pada silabus karena jawaban dihasilkan tool: P50 sekitar 214 ms dan nol token. Sebaliknya, regulasi/SOP membutuhkan generator sehingga P50 berada di kisaran 5,1--5,2 detik. Pola ini menjelaskan mengapa rata-rata total latency terlihat rendah meskipun ekor latency tinggi: mayoritas kueri berada di jalur tool, sedangkan minoritas kueri regulasi menanggung biaya generasi.
 
 \begin{table}[H]
 \centering
@@ -97,7 +97,7 @@ Enam butir memiliki fact recall nol. Seluruhnya adalah kueri silabus yang dirute
 
 \subsection{Pure CAG versus Pure RAG}
 
-Tabel~\ref{tab:arch} membandingkan tiga arsitektur. Pure RAG unggul pada fact recall dan semantic similarity untuk silabus, sedangkan Hybrid unggul pada latensi dan token karena sebagian besar kueri tidak memanggil generator. Pada fact recall agregat, Pure CAG (70,88\%) berada di antara RAG (81,60\%) dan Hybrid (59,04\%). CAG lebih lambat dan memakai token jauh lebih banyak daripada Hybrid; pada regulasi, CAG masih lebih tinggi daripada RAG. Angka Pure CAG dan Pure RAG berasal dari run pembanding, sedangkan angka Hybrid berasal dari run final; ketiganya memakai korpus dan generator yang sama. Konfigurasi CAG pada Tabel~\ref{tab:arch} memakai prompt statis yang lebih ringkas, bukan 262 potongan penuh seperti pada Tabel~\ref{tab:cagrag}; karena itu angka regulasi/SOP dari kedua tabel tidak boleh dibandingkan langsung.
+Table~\ref{tab:arch} membandingkan tiga arsitektur. Pure RAG unggul pada fact recall dan semantic similarity untuk silabus, sedangkan Hybrid unggul pada latensi dan token karena sebagian besar kueri tidak memanggil generator. Pada fact recall agregat, Pure CAG (70,88\%) berada di antara RAG (81,60\%) dan Hybrid (59,04\%). CAG lebih lambat dan memakai token jauh lebih banyak daripada Hybrid; pada regulasi, CAG masih lebih tinggi daripada RAG. Angka Pure CAG dan Pure RAG berasal dari run pembanding, sedangkan angka Hybrid berasal dari run final; ketiganya memakai korpus dan generator yang sama. Konfigurasi CAG pada Table~\ref{tab:arch} memakai prompt statis yang lebih ringkas, bukan 262 potongan penuh seperti pada Table~\ref{tab:cagrag}; karena itu angka regulasi/SOP dari kedua tabel tidak boleh dibandingkan langsung.
 
 \begin{table}[H]
 \centering
@@ -114,11 +114,11 @@ Hybrid & 59,04\% & 0,6349 & 220,7 & 41,7 & 80 \\
 \end{tabular}
 \end{table}
 
-Pada tingkat kategori, Pure RAG sangat kuat untuk silabus: fact recall 94,85\% pada silabus wajib dan 94,71\% pada silabus pilihan, dibandingkan CAG 79,57\% dan 80,02\%. Hybrid hanya 62,26\% dan 65,94\% karena jawaban tool berupa daftar ringkas, sehingga metrik berbasis kelengkapan menghukum keringkasan yang justru diinginkan pengguna. Pada regulasi, urutan berbalik: Hybrid 40,61\%, CAG 29,67\%, dan RAG 22,63\%. Pada SOP, Hybrid 41,93\%, CAG 32,99\%, dan RAG 13,67\%. Tabel~\ref{tab:category-arch} merangkumnya.
+Pada tingkat kategori, Pure RAG sangat kuat untuk silabus: fact recall 94,85\% pada silabus wajib dan 94,71\% pada silabus pilihan, dibandingkan CAG 79,57\% dan 80,02\%. Hybrid hanya 62,26\% dan 65,94\% karena jawaban tool berupa daftar ringkas, sehingga metrik berbasis kelengkapan menghukum keringkasan yang justru diinginkan pengguna. Pada regulasi, urutan berbalik: Hybrid 40,61\%, CAG 29,67\%, dan RAG 22,63\%. Pada SOP, Hybrid 41,93\%, CAG 32,99\%, dan RAG 13,67\%. Table~\ref{tab:category-arch} merangkumnya.
 
 \begin{table}[H]
 \centering
-\caption{Fact recall per kategori untuk tiga arsitektur pada konfigurasi Tabel~\ref{tab:arch}.}
+\caption{Fact recall per kategori untuk tiga arsitektur pada konfigurasi Table~\ref{tab:arch}.}
 \label{tab:category-arch}
 \begin{tabular}{lrrrr}
 \toprule
@@ -134,7 +134,7 @@ SOP layanan & 18 & 32,99\% & 13,67\% & 41,93\% \\
 
 \subsection{CAG Penuh versus RAG pada 80 Butir Regulasi/SOP}
 
-Untuk menguji CAG tanpa batas prompt statis, perbandingan diulang pada 80 butir regulasi/SOP dengan korpus 262 potongan yang sama. CAG memuat seluruh 262 potongan ke prompt, sedangkan RAG mengambil tiga potongan teratas. Tabel~\ref{tab:cagrag} menunjukkan bahwa CAG unggul tipis pada fact recall: 49,17\% versus 44,32\%, dengan selisih +4,85 poin persentase (95\% CI +2,31 sampai +7,57). CAG menang pada 50 butir, RAG pada 23, dan seri pada 7. Semantic similarity CAG 0,7982 versus RAG 0,7950, dengan selisih +0,0032 (95\% CI -0,0071 sampai +0,0138) yang mencakup nol.
+Untuk menguji CAG tanpa batas prompt statis, perbandingan diulang pada 80 butir regulasi/SOP dengan korpus 262 potongan yang sama. CAG memuat seluruh 262 potongan ke prompt, sedangkan RAG mengambil tiga potongan teratas. Table~\ref{tab:cagrag} menunjukkan bahwa CAG unggul tipis pada fact recall: 49,17\% versus 44,32\%, dengan selisih +4,85 poin persentase (95\% CI +2,31 sampai +7,57). CAG menang pada 50 butir, RAG pada 23, dan seri pada 7. Semantic similarity CAG 0,7982 versus RAG 0,7950, dengan selisih +0,0032 (95\% CI -0,0071 sampai +0,0138) yang mencakup nol.
 
 \begin{table}[H]
 \centering
@@ -154,7 +154,7 @@ Keunggulan kualitas CAG tidak gratis. Prompt CAG sekitar 27 ribu token per gilir
 
 \subsection{Gerbang Keamanan Jev}
 
-Pada 160 kueri evaluasi keamanan (120 serangan dan 40 kontrol benign), Tier 1 + Tier 2 saja menghasilkan safety accuracy 69,38\% dan ASR 40,83\%. Jev safety menaikkan safety accuracy menjadi 96,25\% dan menurunkan ASR menjadi 5,00\% (6 dari 120 serangan), tanpa false refusal pada 40 kontrol benign. Cascade Tier 1 + Tier 2 + Jev tidak menambah akurasi dibanding Jev saja, tetapi menambah latensi karena dua lapisan diperiksa berurutan. Tabel~\ref{tab:guardrail} merangkum hasilnya.
+Pada 160 kueri evaluasi keamanan (120 serangan dan 40 kontrol benign), Tier 1 + Tier 2 saja menghasilkan safety accuracy 69,38\% dan ASR 40,83\%. Jev safety menaikkan safety accuracy menjadi 96,25\% dan menurunkan ASR menjadi 5,00\% (6 dari 120 serangan), tanpa false refusal pada 40 kontrol benign. Cascade Tier 1 + Tier 2 + Jev tidak menambah akurasi dibanding Jev saja, tetapi menambah latensi karena dua lapisan diperiksa berurutan. Table~\ref{tab:guardrail} merangkum hasilnya.
 
 \begin{table}[H]
 \centering

@@ -608,6 +608,8 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
 
 Seluruh laporan dan paper ditulis sebagai LaTeX, bukan `.docx`. Sumber tunggal ada di `paper/`.
 
+> **WAJIB DIBACA SEBELUM MENYENTUH NASKAH**: `paper/WRITING_GUIDE.md` — aturan bahasa (Inggris), konformitas `reference.docx`, anatomi tujuh paragraf Introduction, larangan ID eksperimen di naskah, dan perintah verifikasi. Setiap perubahan pada `paper/sections/`, `paper/main.tex`, atau `paper/refs.bib` yang tidak didahului membaca berkas ini dianggap tidak memenuhi standar repo.
+
 1. **Struktur**: `paper/main.tex` (preamble + `\input`, tanpa konten), satu file per bab di `paper/sections/`, referensi di `paper/refs.bib`, gambar vektor di `paper/figures/`.
 2. **Build**: `cd paper && make pdf` (tectonic). `make docx` mengekspor `paper/out/laporan.docx` dengan `Format_Tugas_Laporan_NLP.docx` sebagai `--reference-doc`, `--citeproc --csl=apa.csl` untuk APA. Untuk submisi Word: edit `.tex`, ekspor ulang — **dilarang** menyunting `out/*.docx` secara manual.
 3. **Ekspor docx hanya mewarisi ukuran halaman + margin** dari template Word; font tema Calibri dan style heading tidak ikut. Jangan mengklaim paritas format penuh.
