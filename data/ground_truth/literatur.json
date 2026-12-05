@@ -25,7 +25,7 @@
     "penulis": "A. Jahangir, T. Mushtaq, S. Hussain",
     "tahun": "2025",
     "abstrak": "Implementasi sistem RAG pada korpus multi-sumber akademik kampus (silabus, jadwal, panduan studi) menggunakan embedding open-source dan model bahasa terkuantisasi lokal. Berhasil mencapai latensi inferensi responsif dan akurasi tinggi pada dokumen terstruktur.",
-    "artinya untuk project ini": "Rujukan praktis penanganan dokumen heterogen kampus (tabel kurikulum vs teks SOP) dan integrasi model LLM lokal untuk efisiensi komputasi."
+    "artinya untuk project ini": "[UNVERIFIED] Tidak ditemukan di OpenAlex maupun Crossref dan tidak ada PDF lokal. Jangan dikutip sebelum sumbernya ditemukan. Rujukan praktis penanganan dokumen heterogen kampus (tabel kurikulum vs teks SOP) dan integrasi model LLM lokal untuk efisiensi komputasi."
   },
   {
     "judul": "Implementing Retrieval-Augmented Generation and Vector Databases for Chatbots in Public Services Agencies Context",
@@ -102,7 +102,7 @@
     "penulis": "M. L. Husain, Y. Wibisono, A. Anisyah",
     "tahun": "2025",
     "abstrak": "Menganalisis performa retrieval precision pada korpus aturan akademik fakultas ilmu komputer menggunakan model embedding multi-bahasa dan LLM open-weights.",
-    "artinya untuk project ini": "Mendukung pemilihan model embedding bilingual/multilingual berdimensi efisien (Nomic Embed Text / Qwen3-Embedding / BGE-M3) pada Exp-021."
+    "artinya untuk project ini": "[UNVERIFIED] Judul identik dengan entri lain yang ber-DOI; pencarian hanya menemukan paper berbeda, sehingga entri ini kemungkinan duplikat. Jangan dikutip sebelum sumbernya ditemukan. Mendukung pemilihan model embedding bilingual/multilingual berdimensi efisien (Nomic Embed Text / Qwen3-Embedding / BGE-M3) pada Exp-021."
   },
   {
     "judul": "RAG-Based AI Chatbot for Student and Institutional Assistance",
@@ -151,7 +151,7 @@
     "penulis": "Team NOVA Research",
     "tahun": "2025",
     "abstrak": "Pengembangan sistem asisten kampus terintegrasi yang melayani konsultasi akademik, kegiatan kemahasiswaan, dan fasilitas institusi dengan antarmuka real-time.",
-    "artinya untuk project ini": "Rujukan perancangan skenario multi-domain dan transisi konteks percakapan di `ConversationMemoryManager` FTMM."
+    "artinya untuk project ini": "[UNVERIFIED] Tidak ditemukan di OpenAlex maupun Crossref. Jangan dikutip sebelum sumbernya ditemukan. Rujukan perancangan skenario multi-domain dan transisi konteks percakapan di `ConversationMemoryManager` FTMM."
   },
   {
     "judul": "Chatbot Berbasis Retrieval Augmented Generation (RAG) untuk Peningkatan Layanan Informasi Sekolah",
@@ -214,7 +214,7 @@
     "penulis": "M. Hamza, R. Ajam (ACM)",
     "tahun": "2026",
     "abstrak": "Arsitektur hybrid retrieval modern yang memadukan shared latent single-embedding dengan pemilahan rute cerdas (Fast-path Cache vs Deep Dense Retrieval) untuk menekan latensi inferensi hingga 65% tanpa penurunan recall.",
-    "artinya untuk project ini": "Dasar ilmiah arsitektur Single-Embed Shared Latent Pipeline FTMM COMPASS (Exp-019): kueri di-embed tepat 1 kali untuk melayani Guardrail, System-1 Decider, dan Dense Retrieval serempak."
+    "artinya untuk project ini": "[UNVERIFIED] DOI 10.26422/repa.2026.0100 menunjuk Revista de Estudios Parlamentarios Austral (jurnal hukum Chile) dengan judul kosong di Crossref. Jangan dikutip sebelum sumbernya ditemukan. Dasar ilmiah arsitektur Single-Embed Shared Latent Pipeline FTMM COMPASS (Exp-019): kueri di-embed tepat 1 kali untuk melayani Guardrail, System-1 Decider, dan Dense Retrieval serempak."
   },
   {
     "judul": "HOBIT: Student Profile-Aware Academic Advising Agent",
