@@ -5,7 +5,7 @@ Repositori literatur ilmiah, acuan teoritis, dan studi komparatif peer-reviewed 
 > **Index PDF + Markdown & workflow:** [`LITERATURE_INDEX.md`](LITERATURE_INDEX.md)
 > PDF baru: `uv run python papers/extract_paper_to_md.py papers/<file>.pdf`, lalu `uv run python papers/build_literature_index.py`.
 >
-> **Registry vs bibliografi paper:** `data/ground_truth/literatur.json` (67 entri) adalah superset dari `paper/refs.bib` (33 karya terkutip). Entri yang tidak dikutip berstatus bahan bacaan atau riwayat penggantian: `singh2025agenticrag`, `gan2025ragevalsurvey`, dan `sharma2025ragsurvey` digantikan versi peer-reviewed (`liang2025reasoningrag`, `fan2024ragsurvey`, `huang2026ragsurvey`); dua survei terbaru (agentic-era dan stronger-baselines) disimpan sebagai bacaan pendukung tanpa klaim di naskah.
+> **Registry vs bibliografi paper:** `data/ground_truth/literatur.json` adalah superset dari `paper/refs.bib` (karya yang dikutip). Entri yang tidak dikutip berstatus bahan bacaan atau riwayat penggantian: `singh2025agenticrag`, `gan2025ragevalsurvey`, dan `sharma2025ragsurvey` digantikan versi peer-reviewed (`liang2025reasoningrag`, `fan2024ragsurvey`, `huang2026ragsurvey`); dua survei terbaru (agentic-era dan stronger-baselines) disimpan sebagai bacaan pendukung tanpa klaim di naskah.
 
 ---
 
