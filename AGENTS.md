@@ -172,7 +172,7 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
      - **Struktur Pelaporan Hasil:** Utamakan penyajian metrik kuantitatif dalam tabel Markdown terstruktur di awal laporan, disusul poin analisis empiris dan tindakan konkret berikutnya.
 
 ### FASE 4: Atomic Commit & Scoped Integrity Gate
-1. **In-Scope Commit di Branch `main` (Mandatory Same-Turn Commit)**:
+1. **In-Scope Commit di Branch Kerja (Mandatory Same-Turn Commit)**:
    - **WAJIB COMMIT LANGSUNG DI GILIRAN YANG SAMA**: Begitu unit pekerjaan / fitur / eksperimen tuntas dan terverifikasi secara empiris (100% PASS), agen **WAJIB mengeksekusi `git commit` seketika di dalam giliran (*turn*) yang sama sebelum membalas ke pengguna**.
    - **DILARANG MENUNGGU KONFIRMASI USER UNTUK COMMIT LOKAL**: Agen **DILARANG KERAS** menunda commit hanya untuk menunggu persetujuan review diff atau respon pengguna berikutnya. Commit lokal bersifat aman dan terisolasi di working tree lokal. Yang menahan agen hanyalah `git push` ke `main` dan merge PR.
    - Gunakan pesan commit konvensional yang deskriptif (`feat(...)`, `fix(...)`, `docs(...)`, `refactor(...)`, `test(...)`).
@@ -193,13 +193,14 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
    - **Hentikan commit dan wajib konfirmasi pengguna** jika mendeteksi berkas biner/vektor/model/arsip (`*.faiss`, `*.pkl`, `*.bin`, `*.pt`, zip) dengan ukuran >5 MB. Pastikan berkas artefak riset publik yang ditrack di `docs/` hanya berupa berkas teks terstruktur (Markdown, CSV, JSON/JSONL).
 5. **Ephemeral Auto-Cleanup**:
    - Seluruh berkas uji/scratch sementara (`test_tmp_*`, `tmp_*`, render uji, `.bak`, dump sementara) WAJIB langsung dibersihkan dan dihapus dari disk sebelum commit dijalankan.
-6. **Push hanya lewat branch fitur & PR (bukan per commit)**:
-   - Agen **BOLEH** push ke branch fitur non-`main` dan memperbarui Pull Request yang sudah ada, termasuk menambah commit baru ke PR tersebut.
-   - **DILARANG KERAS** push ke `main`, `git push --force`, atau membuat PR baru untuk setiap commit/satu perbaikan kecil.
-   - **Satu PR = satu unit pekerjaan yang koheren** (satu alur kerja, satu kapabilitas, atau satu rangkaian perbaikan yang saling terkait). Commit-commit terkait diakumulasi ke PR yang sama sampai unit itu selesai; PR baru dibuka hanya ketika mulai unit pekerjaan yang berbeda.
-   - PR baru dibuka setelah unit pekerjaan mencapai keadaan yang bisa diverifikasi (build/test lulus), bukan pada commit pertama, agar jumlah PR tetap sedikit dan review tidak terpecah.
-   - **Merge PR tetap di tangan user.** Agen hanya boleh merge bila diminta eksplisit; utamakan squash-merge supaya satu PR menghasilkan satu commit di `main`.
-
+6. **Push hanya lewat branch PR — satu PR per workstream**:
+   - Agen **BOLEH** `git push` ke branch fitur yang sudah punya Pull Request, dan memperbarui PR itu dengan commit-commit baru.
+   - **DILARANG KERAS** push ke `main`, `git push --force`, merge PR, atau push ke branch yang bukan branch PR.
+   - **Satu PR = satu workstream** (satu alur kerja atau kapabilitas, mis. "paper workflow" atau "literature pipeline"), bukan satu task.
+   - **DILARANG membuka PR baru untuk lanjutan pekerjaan yang masih satu workstream.** Perubahan berikutnya di workstream yang sama (perbaikan, tambahan analisis, koreksi metadata) ditambahkan sebagai commit ke PR yang sudah terbuka.
+   - **DILARANG merge di tengah workstream.** PR dibiarkan terbuka sampai workstream selesai, agar user tidak harus merge berulang untuk rangkaian pekerjaan yang sama.
+   - PR baru hanya dibuka ketika memulai workstream yang benar-benar berbeda, dan hanya setelah unitnya bisa diverifikasi (build/test lulus).
+   - Jika remote meminta kredensial, hentikan dan laporkan perintah yang harus dijalankan user di terminal sendiri; jangan mencoba melewati prompt kredensial.
 
 ## Protokol Pelaporan Status Tugas & Progres Proyek (Strict Task Report Protocol)
 
