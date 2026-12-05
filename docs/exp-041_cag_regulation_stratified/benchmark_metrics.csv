@@ -1,0 +1,3 @@
+architecture,queries,fact_recall_pct,semantic_similarity,p50_latency_ms,p95_latency_ms,mean_prompt_tokens,mean_completion_tokens,total_prompt_tokens,total_completion_tokens,cache_hit_tokens,cache_hit_rate_pct,warm_cache_hit_rate_pct,warm_p50_latency_ms,total_cost_usd_estimate
+Pure CAG,80,49.17,0.7982,4532.74,7184.19,27184.7,283.0,2174775,22643,2035200,93.58,94.77,4510.67,0.040628
+Pure RAG,80,44.32,0.795,4127.25,6662.61,610.2,240.2,48816,19212,3072,6.29,6.35,4133.28,0.018398

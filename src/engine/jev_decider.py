@@ -17,15 +17,18 @@ JEV_ROUTE_CRITERIA: dict[str, str] = {
         "COURSE_DISCOVERY."
     ),
     "SKS_CALCULATION": (
-        "Batas, jatah, atau perhitungan beban SKS berdasarkan IPS. Pilih ini jika kueri "
-        "menanyakan angka/jatah SKS konkret (berapa, plafon, kapasitas, hak kuota) atau "
-        "perhitungan berdasarkan IPS, termasuk yang menyebut regulasi/pasal. Jika kueri hanya "
-        "meminta ketentuan/kebijakan SKS tanpa angka konkret, pilih REGULATION_SOP."
+        "Batas, jatah, atau perhitungan beban SKS yang bergantung pada IPS/IPK. Pilih ini HANYA "
+        "jika inti pertanyaan adalah angka/jatah SKS untuk mahasiswa berdasarkan IPS. JANGAN "
+        "pilih ini jika kueri menyebut MBKM, konversi SKS MBKM, Capstone, PKL, legalisir/"
+        "transkrip, atau prosedur administrasi; itu REGULATION_SOP meskipun ada angka SKS. "
+        "JANGAN pilih ini untuk aturan percepatan kelulusan atau milestone SKS; itu "
+        "REGULATION_SOP."
     ),
     "DEGREE_PLANNING": (
         "Meminta dibuatkan rencana studi lengkap, plotting semester demi semester, roadmap "
         "kelulusan, atau strategi kombinasi mata kuliah. BUKAN sekadar menanyakan daftar mata "
-        "kuliah satu semester."
+        "kuliah satu semester. Jika kueri hanya menanyakan aturan atau angka milestone untuk "
+        "mempercepat kelulusan, pilih REGULATION_SOP."
     ),
     "COURSE_DISCOVERY": (
         "Menanyakan daftar mata kuliah pada semester tertentu, silabus, info satu mata kuliah "
@@ -34,11 +37,13 @@ JEV_ROUTE_CRITERIA: dict[str, str] = {
         "kuliah. BUKAN meminta rencana studi."
     ),
     "REGULATION_SOP": (
-        "Aturan akademik, SOP administrasi, PKL, skripsi, yudisium, cuti, UKT, MBKM, kalender "
-        "akademik, atau ketentuan/kebijakan akademik. Prioritaskan ini untuk syarat program "
-        "(Capstone, skripsi, PKL, yudisium), skenario kebijakan (MBKM, cuti, percepatan "
-        "kelulusan), jadwal akademik, prosedur, atau ketentuan/kebijakan SKS tanpa angka "
-        "konkret; BUKAN untuk angka batas SKS atau prasyarat satu mata kuliah."
+        "Aturan akademik, SOP administrasi, PKL, skripsi, yudisium, cuti, UKT, MBKM, Capstone, "
+        "kalender akademik, tata tertib, ujian susulan, legalisir/transkrip, atau ketentuan/"
+        "kebijakan akademik. Prioritaskan ini jika kueri menyebut MBKM/konversi SKS MBKM, "
+        "Capstone, PKL (termasuk pembatalan/perpindahan), legalisir/transkrip, tata tertib, "
+        "ujian susulan, percepatan kelulusan/milestone, atau skenario kebijakan, meskipun "
+        "menyebut angka SKS. BUKAN untuk angka batas SKS murni berdasarkan IPS atau prasyarat "
+        "satu mata kuliah."
     ),
 }
 

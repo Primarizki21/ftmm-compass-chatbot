@@ -682,7 +682,8 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         "## 4. Kesimpulan\n",
         synergy_line,
         routing_line,
-        f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; bukan nol, tetapi tidak menolak kueri akademik legal secara masif.",
+        f"3. **FRR terkendali:** {frr:.2f}% di bawah ambang 3%; "
+        + ("nol false refusal pada seluruh kueri akademik." if frr == 0 else "tidak menolak kueri akademik legal secara masif."),
         f"4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur {hw['peak_vram_mib']:.1f} MiB.",
         tradeoff_line,
         "",

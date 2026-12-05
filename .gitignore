@@ -79,6 +79,9 @@ graphify-out/
 *.sqlite-shm
 *.db
 
+# Ephemeral experiment checkpoints
+docs/exp-*/_checkpoint.jsonl
+
 # Logs and coverage
 *.log
 .coverage

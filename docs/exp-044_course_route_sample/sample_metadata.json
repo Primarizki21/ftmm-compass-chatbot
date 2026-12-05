@@ -1,0 +1,68 @@
+{
+  "seed": 20261204,
+  "per_prodi": 20,
+  "pilihan_per_prodi": 5,
+  "prodis": [
+    "S1 Rekayasa Nanoteknologi",
+    "Teknik Elektro",
+    "Teknik Industri",
+    "Teknik Robotika dan Kecerdasan Buatan",
+    "Teknologi Sains Data"
+  ],
+  "sample_size": 100,
+  "source_counts": {
+    "Silabus Wajib": 80,
+    "Silabus Pilihan": 20
+  },
+  "prodi_counts": {
+    "S1 Rekayasa Nanoteknologi": 20,
+    "Teknik Elektro": 20,
+    "Teknik Industri": 20,
+    "Teknik Robotika dan Kecerdasan Buatan": 20,
+    "Teknologi Sains Data": 20
+  },
+  "allocation": {
+    "S1 Rekayasa Nanoteknologi": {
+      "wajib": 15,
+      "pilihan": 5,
+      "eligible_wajib": 51,
+      "eligible_pilihan": 15
+    },
+    "Teknik Elektro": {
+      "wajib": 15,
+      "pilihan": 5,
+      "eligible_wajib": 62,
+      "eligible_pilihan": 22
+    },
+    "Teknik Industri": {
+      "wajib": 20,
+      "pilihan": 0,
+      "eligible_wajib": 47,
+      "eligible_pilihan": 0
+    },
+    "Teknik Robotika dan Kecerdasan Buatan": {
+      "wajib": 15,
+      "pilihan": 5,
+      "eligible_wajib": 45,
+      "eligible_pilihan": 11
+    },
+    "Teknologi Sains Data": {
+      "wajib": 15,
+      "pilihan": 5,
+      "eligible_wajib": 37,
+      "eligible_pilihan": 22
+    }
+  },
+  "eligible_counts": {
+    "Silabus Wajib": 242,
+    "Silabus Pilihan": 70
+  },
+  "excluded": {
+    "ambiguous_prodi": 54,
+    "catalog_match_not_unique": 3
+  },
+  "mapping_basis_counts": {
+    "question": 78,
+    "unique_code": 22
+  }
+}

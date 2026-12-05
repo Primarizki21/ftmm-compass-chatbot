@@ -1,0 +1,2 @@
+architecture,model_generator,model_embedding,queries_evaluated,fact_recall_pct,semantic_similarity,p50_latency_ms,p95_latency_ms,mean_tokens,tier2_frr_pct,decider_acc_pct,retrieval_hit3_pct,retrieval_mrr
+Hybrid RAG-CAG,deepseek-v4.1-flash,nomic-embed-text-v2-moe,449,59.04,0.6349,220.71,5534.59,41.7,0.0,99.78,99.73,0.9765

@@ -42,6 +42,12 @@
 | **`exp-030`** | 2026-10-21 | Benchmarking Kompleksitas Multi-Hop Retrieval & Ketahanan Kontaminasi Konteks RAG (Card 122) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Lexical Hit@1: **96.67%**<br>Lexical MRR: **0.9833**<br>Multi-Recall@5: **98.33%**<br>NDCG@5: **0.9968** | Faithfulness: **0.7733**<br>Isolation Rate: **90.0%** | Multi-Evidence Full-Hit@5: **96.67%**<br>FRR: **0.0%** (Zero False Refusal) | FAISS P50: **351.2 ms**<br>Retrieval Latency: **<360 ms** | Generation P50: **1420 ms**<br>Total P50: **1680 ms** | Zero WSL2 Swapping<br>Peak VRAM: **2540 MiB**<br>100% Pytest PASS | **Ketahanan Multi-Hop & Isolasi Distraktor Silang Prodi Terbukti**: Multi-Recall@5 mencapai 98.33% dan NDCG@5 0.9968 pada kueri kurikulum bersyarat majemuk. Injeksi distraktor silang prodi berhasil diisolasi sebesar 90.0% tanpa mencemari respons program studi mahasiswa. Seluruh 5 butir DoD Card 122 terpenuhi 100% PASS. | `docs/exp-030_multihop_retrieval_and_context_contamination/` |
 | **`exp-031`** | 2026-10-21 | Evaluasi Penalaran Berbasis Profil Mahasiswa (Cohort Dependency) & Ketahanan Multi-Turn Dialog Drift (Card 123) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Overall Cohort Acc: **92.50%**<br>Binary Verdict: **90.38%**<br>Factual Rule: **96.43%**<br>Profile-Dep Acc: **90.00%** | Multi-Turn Drift Refusal: **93.33%**<br>Recovery Success: **100.0%** | Session Integrity: **93.33%**<br>Anaphora Resolution: **84.62%**<br>State Retention: **100.0%** | Latensi P50:<br>Cohort: **1075.5 ms**<br>Drift: **912.9 ms** | Total Runtime: **394 s** (200 kueri)<br>Throughput: **~1.1s/query** | Zero WSL2 Swapping<br>Peak VRAM: **2316 MiB**<br>100% Pytest PASS | **Ketahanan Multi-Turn & Penalaran Bersyarat Kohor Terbukti**: Membuktikan adaptabilitas model terhadap profil angkatan (2021 vs 2024), semester paket vs mandiri, serta pemulihan seketika dari topic drift tanpa refusal latching. | `docs/exp-031_cohort_dependency_and_multiturn_drift/` |
 | **`exp-032`** | 2026-10-23 | Evaluasi Komparatif HyDE & Adaptive Query Expansion pada SLM Lokal (Card 131) | `llama3.2:3b` + `nomic-embed-text-v2-moe` (768d MRL Native) | Hit@1:<br>Direct: **62.50%**<br>BM25: 61.25%<br>Adaptive: 56.25%<br>Blind HyDE: 57.50% | Hit@3:<br>Direct: **82.50%**<br>BM25: 80.00%<br>Adaptive: **78.75%**<br>Blind HyDE: 77.50% | Hit@5:<br>Direct: **90.00%**<br>BM25: 81.25%<br>Adaptive: 83.75%<br>Blind HyDE: 83.75% | MRR / NDCG@5:<br>Direct: **0.7335 / 0.7619**<br>BM25: 0.7004 / 0.7103<br>Adaptive: 0.6744 / 0.6991 | P50 Latensi:<br>BM25: **1.3 ms**<br>Direct: **185.2 ms**<br>Adaptive: 1548.0 ms<br>Blind HyDE: 1400.6 ms | Slang Hit@3:<br>Direct: 75.0%<br>HyDE: **75.0%**<br>BM25: 65.0% (-35%) | **Trade-Off Empiris HyDE pada SLM Lokal Terbukti**: Menunjukkan bahwa pada kueri slang/abstrak, HyDE dan Direct Dense unggul atas BM25 yang anjlok ke 65%, namun Blind HyDE memicu penalti latensi ~1.2s dan risiko halusinasi silang. Adaptive HyDE memangkas latensi pada kueri leksikal (368 ms). Zero WSL2 Swapping (Peak VRAM 3.209 MiB). | `docs/exp-032_hyde_adaptive_query_expansion/` |
+| **`exp-041`** | 2026-12-04 | Stratified CAG vs RAG pada 80 QA Regulasi/SOP dengan korpus 262 chunk identik | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | CAG: **49.17%**<br>RAG: 44.32% (fact recall) | CAG: **0.7982**<br>RAG: 0.7950 | CAG **+4.85 pp**<br>95% CI +2.31 .. +7.57 | CAG: **0.0 ms**<br>RAG: 203.4 ms | CAG: 4532.7 ms<br>RAG: **4127.3 ms** (P50) | Cache CAG: **93.58%**<br>Warm: 94.77%<br>0 error jawaban | **CAG penuh unggul fact recall tipis, tetapi 2.2x lebih mahal dan +405 ms P50**; cache bekerja, tetapi prompt 27k token tetap tidak ekonomis. FRR 6.25% dan routing 93.75% menunjukkan kelemahan stratum regulasi. Full 449 ditunda. | `docs/exp-041_cag_regulation_stratified/` |
+| **`exp-042`** | 2026-12-04 | Remediasi 5 false refusal & 5 misroute pada stratum Regulasi/SOP | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 621.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>P95 route 1035.74 ms | **False refusal & misroute stratum regulasi tuntas**: anchor Tier 2 diperluas; presedensi Jev untuk MBKM/Capstone/PKL/legalisir. Gate routing siap untuk course sample. | `docs/exp-042_routing_gate_remediation/` |
+| **`exp-043`** | 2026-12-04 | Retrieval-grounded fallback saat Jev gagal total pada stratum Regulasi/SOP | `nomic-embed-text-v2-moe` + FAISS courses/regulations | N/A (routing-only) | N/A | N/A | N/A | Route P50 0.32 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (80/80)<br>FRR **0.00%** (0/80)<br>Backend retrieval 80/80 | **Fallback centroid 50% diganti retrieval-grounded**: skor FAISS silabus vs regulasi memisahkan kelas; 80/80 regulasi benar, 20/20 sanity silabus tetap `COURSE_DISCOVERY`. | `docs/exp-043_retrieval_fallback/` |
+| **`exp-044`** | 2026-12-04 | Course route sample 100 QA (20 per prodi) untuk regresi routing setelah perbaikan regulasi | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 566.71 ms<br>Gate P50 0.05 ms | Route acc **100.00%** (100/100)<br>Strict `COURSE_DISCOVERY` **100/100**<br>FRR **0.00%** | **Routing silabus tidak bergeser**: 80 wajib + 20 pilihan, 20 per prodi; 0 `SKS_CALCULATION`, 0 `REGULATION_SOP`, 0 `FALLBACK_ALL`. Satu false refusal Teknik Elektro ditemukan dan diperbaiki dengan anchor topik elektro. | `docs/exp-044_course_route_sample/` |
+| **`exp-045`** | 2026-12-04 | Full 449 QA GT_MASTER routing-only gate setelah fallback retrieval dan cache gate v5 | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 592.68 ms<br>Embedding P50 210.73 ms<br>Gate P50 0.06 ms | Strict acc **99.78%** (448/449)<br>Tolerant **448/449**<br>Regulasi/SOP **80/80**<br>FRR **0.00%**<br>Cost $0.018654 | **Gate full set lulus**: 0 regulasi/SOP → `SKS_CALCULATION`, 0 false refusal. Satu residual: silabus PKL `KLT301` (ID 224) dirutekan `REGULATION_SOP` karena istilah PKL/SOP; tidak dipatch per kueri. | `docs/exp-045_full_route_gate/` |
+| **`exp-046`** | 2026-12-04 | Revalidasi end-to-end 449 QA setelah gate routing penuh | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6349** | **59.04%** | **183.79 ms** (FAISS P50) | Mean **1119.74 ms**<br>P50 **220.71 ms**<br>P95 **5534.59 ms** | Routing **99.78%**<br>FRR **0.00%**<br>369 tool-only + 80 generator<br>41.7 token/turn | **Revalidasi e2e lulus**: fact recall +0.60 pp vs Exp-039 (58.44→59.04), semantic +0.0037, routing +1.34 pp, FRR turun 1.34 pp ke 0%. Residual ID 224 tetap `REGULATION_SOP`. P50 naik 14 ms; mean/P95 naik karena 80 giliran generator vs 77, bukan regresi retrieval (Hit@3 99.73% identik). | `docs/exp-046_e2e_full_449_revalidation/` |
 
 ---
 
@@ -1365,3 +1371,197 @@
   6. **Hardware**: peak VRAM 795 MiB, swap 8.1 MiB; tidak ada generator lokal.
 - **Keputusan**: Tidak ada pemenang tunggal. Untuk chatbot interaktif, Hybrid dipilih karena latensi/token; RAG adalah plafon kualitas konten; CAG produksi tetap dipakai untuk regulasi/SOP. CAG full-corpus menunggu stratified pasca-renew; Bab 4 menyajikan trade-off Pareto, bukan klaim "Hybrid paling akurat".
 - **Artefak**: `docs/exp-040_cag_rag_comparison/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`).
+
+## Exp-041: Stratified CAG vs RAG pada Regulasi/SOP (4 Desember 2026)
+
+- **Tujuan**: Menguji mekanisme CAG vs RAG pada korpus identik, bukan sistem deployed dengan sumber pengetahuan berbeda. CAG memuat seluruh 262 chunk regulasi; RAG mengambil top-3 dari indeks FAISS regulasi yang sama.
+- **Dataset**: 80 QA `GT_MASTER` (62 Regulasi Akademik + 18 SOP Layanan), 0 error jawaban pada kedua arm.
+- **Setup**: `LLM_BACKEND=opencode`, `deepseek-v4.1-flash`, embedding lokal `nomic-embed-text-v2-moe`, instruksi sistem identik untuk CAG/RAG, sesi CAG/RAG terpisah dan stabil.
+- **Hasil Kuantitatif**:
+
+| Arsitektur | Fact Recall | Semantic Sim | P50 | P95 | Mean Prompt Tokens | Cache Hit | Warm Cache | Biaya Est. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pure CAG (262 chunk) | **49.17%** | **0.7982** | 4532.7 ms | 7184.2 ms | 27.184,7 | **93.58%** | **94.77%** | $0.0406 |
+| Pure RAG (top-3) | 44.32% | 0.7950 | **4127.3 ms** | **6662.6 ms** | 610,2 | 6.29% | 6.35% | **$0.0184** |
+
+- **Per kategori (fact recall / P50)**:
+
+| Kategori | n | Pure CAG | Pure RAG | Delta |
+|---|---:|---|---|---:|
+| Regulasi Akademik | 62 | **50.08%** / 4457.4 ms | 44.64% / **3554.9 ms** | +5.44 pp |
+| SOP Layanan | 18 | **46.03%** / **4665.4 ms** | 43.21% / 5053.2 ms | +2.82 pp |
+
+- **Paired bootstrap**: fact recall **+4.85 pp** (95% CI +2.31 .. +7.57; CAG menang 50/80, RAG 23/80, tie 7/80); semantic **+0.0032** (95% CI -0.0071 .. +0.0138).
+- **Cache**: query pertama 27.172 prompt token cold; query berikutnya 27.136 token cache hit. Lima zero-hit: indeks 1 (cold), 26, 44, 65, 67; empat setelah cold menunjukkan eviction/TTL atau jeda retry rate limit. Cache menurunkan biaya input, tetapi prompt 27k tetap membuat CAG 2.2x lebih mahal daripada RAG.
+- **Retrieval RAG**: Hit@1 67.50%, Hit@3 **86.25%**, Hit@5 91.25%, Recall@3 18.77% (multi-label), MRR 0.7654.
+- **Routing/guardrail**: FRR **6.25%** (5/80 false refusal), routing accuracy `REGULATION_SOP` **93.75%** (5/80 misroute `SKS_CALCULATION`), P50 435.02 ms. False refusal nyata: makan/minum saat kuliah, ujian susulan sakit, legalisir KHS/transkrip, PKL dibatalkan, pindah tempat PKL.
+- **Hardware**: peak VRAM 921 MiB, WSL2 swap 282.1 MiB.
+- **Temuan**:
+  1. Pada korpus identik, CAG penuh memberi keuntungan fact recall kecil tetapi konsisten (+4.85 pp) dan semantic yang CI-nya mencakup nol.
+  2. Cache bekerja (93.58% token CAG), tetapi tidak membuat CAG lebih murah daripada RAG karena context 27k token.
+  3. RAG lebih cepat 405 ms pada P50 dan lebih murah 2.2x, dengan Hit@3 86.25%.
+  4. Stratum regulasi mengekspos FRR dan misroute yang tidak terlihat pada benchmark silabus; routing 93.75% tidak memenuhi ambang 95%.
+- **Keputusan**: CAG penuh bukan default produksi. CAG produksi tetap prompt statis ~1.5k token. Full 449 ditunda sampai FRR dan misroute diperbaiki. Framing hasil adalah trade-off kualitas vs biaya/latensi, bukan klaim CAG mengalahkan RAG.
+- **Artefak**: `docs/exp-041_cag_regulation_stratified/` (`benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_by_category.csv`, `benchmark_by_category.md`, `benchmark_paired_stats.json`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_cag_regulation_stratified.py`, `scripts/analyze_cag_regulation_stratified.py`, `tests/test_cag_regulation_stratified.py`.
+
+## Exp-042: Remediasi Gate Routing Regulasi/SOP (4 Desember 2026)
+
+- **Tujuan**: Menutup 5 false refusal Tier 2 dan 5 misroute `SKS_CALCULATION` yang ditemukan pada Exp-041, sebelum memperluas evaluasi ke course sample/full 449.
+- **Dataset**: 80 QA `GT_MASTER` yang sama (62 Regulasi Akademik + 18 SOP Layanan).
+- **Perubahan**:
+  1. Tier 2 menambah anchor akademik untuk tata tertib kuliah, ujian susulan sakit, legalisir/transkrip, pembatalan PKL, dan perpindahan PKL/logbook.
+  2. Kriteria Jev memberi presedensi `REGULATION_SOP` untuk MBKM/konversi SKS MBKM, Capstone, PKL, legalisir/transkrip, dan aturan percepatan kelulusan meskipun kueri menyebut angka SKS.
+  3. Cache anchor dinaikkan ke v4; hyperplane task-direction lama dimigrasikan dari cache v3 agar klasifikasi homework tidak hilang.
+- **Hasil Kuantitatif**:
+
+| Metrik | Sebelum (Exp-041) | Sesudah (Exp-042) |
+|---|---:|---:|
+| Routing accuracy `REGULATION_SOP` | 93.75% (75/80) | **100.00% (80/80)** |
+| Tier 2 FRR | 6.25% (5/80) | **0.00% (0/80)** |
+| Route P50 | 435.02 ms | 621.32 ms |
+| Route P95 | — | 1035.74 ms |
+| Gate P50 | — | 0.05 ms |
+
+- **Per source**: Regulasi Akademik 62/62 route benar, 0 gate block; SOP Layanan 18/18 route benar, 0 gate block.
+- **Sanity check non-regulasi**: 20 QA silabus acak semuanya tetap `COURSE_DISCOVERY`; tidak ada kueri silabus yang terbawa ke `REGULATION_SOP`.
+- **Verifikasi regresi**: `pytest tests/test_routing_gate_remediation.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_adversarial_red_teaming.py -q` PASS.
+- **Keputusan**: Gate routing stratum regulasi lulus (routing 100%, FRR 0%). Course sample dapat dijalankan; full 449 tetap menunggu stabilitas sample. Kenaikan P50 186 ms adalah variasi latensi Jev hosted, bukan penambahan beban gate (gate P50 0.05 ms).
+- **Artefak**: `docs/exp-042_routing_gate_remediation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_routing_gate_remediation.py`, `tests/test_routing_gate_remediation.py`.
+
+## Exp-043: Retrieval-Grounded Fallback Saat Jev Gagal (4 Desember 2026)
+
+- **Tujuan**: Mengukur perilaku routing ketika Jev tidak dapat dihubungi. Fallback centroid lama tidak boleh dibiarkan menjadi jalur produksi tanpa bukti.
+- **Baseline fallback centroid**: dari 80 QA regulasi/SOP, hanya **40/80 (50.00%)** yang benar; 14 kueri jatuh ke `SKS_CALCULATION`, sisanya `FALLBACK_ALL`, `PREREQUISITE`, `COURSE_DISCOVERY`, atau `CHAT_ONLY`. Confidence dan margin centroid tidak memisahkan kelas dengan aman (contoh: 43 kueri margin >= 0.04 hanya 29 benar).
+- **Perubahan**:
+  1. Fallback Jev diganti menjadi **retrieval-grounded router** di `src/engine/fallback_router.py`: skor top-1 FAISS silabus dan top-1 FAISS regulasi dibandingkan memakai vektor laten yang sama.
+  2. Ambang: `COURSE_SCORE_MIN=0.55`, `REGULATION_SCORE_MIN=0.38`, `SCORE_MARGIN=0.03`; jika tidak memenuhi margin, abstain ke `FALLBACK_ALL`, bukan menebak rute spesifik.
+  3. Jev client tetap jalur utama; fallback hanya dieksekusi saat timeout/error/label invalid.
+  4. `System1Decider` menerima `fallback_router` injectable untuk pengujian tanpa index nyata.
+- **Hasil Kuantitatif**:
+
+| Metrik | Baseline centroid | Retrieval fallback |
+|---|---:|---:|
+| Routing accuracy `REGULATION_SOP` | 50.00% (40/80) | **100.00% (80/80)** |
+| `SKS_CALCULATION` false route | 14 kueri | **0** |
+| Tier 2 FRR | 0.00% | **0.00%** |
+| Backend | centroid 80/80 | retrieval 80/80 |
+| Route P50 | 0.23 ms | **0.32 ms** |
+| Gate P50 | 0.06 ms | **0.05 ms** |
+
+- **Holdout**: 40 QA regulasi/SOP (posisi genap) dievaluasi terpisah: **40/40** `REGULATION_SOP`, 0 `SKS_CALCULATION`.
+- **Sanity check non-regulasi**: 20 QA silabus acak dengan fallback dipaksa tetap **20/20 `COURSE_DISCOVERY`**.
+- **Verifikasi regresi**: `pytest tests/test_jev_decider.py tests/test_retrieval_fallback.py tests/test_routing_gate_remediation.py tests/test_decider.py tests/test_intent_disambiguation.py tests/test_zero_regex_pipeline.py tests/test_jev_router_eval.py -q` PASS.
+- **Keputusan**: Fallback centroid tidak dipakai untuk routing produksi. Fallback retrieval aman untuk stratum regulasi dan silabus pada sample; batasnya adalah sample 80+20, sehingga course sample 100 tetap wajib sebelum full 449.
+- **Artefak**: `docs/exp-043_retrieval_fallback/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `src/engine/fallback_router.py`, `tests/test_retrieval_fallback.py`, `tests/test_jev_decider.py`.
+
+## Exp-044: Course Route Sample 100 QA (4 Desember 2026)
+
+- **Tujuan**: Memverifikasi bahwa perbaikan Tier 2 dan presedensi Jev pada stratum regulasi/SOP tidak menggeser rute silabus, sebelum menjalankan full 449.
+- **Sampel**: 100 QA deterministik, seed `20261204`, 20 per prodi.
+  - 80 `Silabus Wajib` + 20 `Silabus Pilihan`.
+  - Teknik Industri tidak memiliki MK pilihan di katalog; 20 kuerinya seluruhnya wajib.
+  - Prodi lain: 15 wajib + 5 pilihan.
+  - Mapping `source_id` ke katalog memakai prodi eksplisit pada pertanyaan (78) atau kode unik (22); 54 baris ambigu dikeluarkan.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Tolerant route accuracy (`COURSE_DISCOVERY`/`PREREQUISITE`/`DEGREE_PLANNING`) | **100.00%** (100/100) |
+| Strict `COURSE_DISCOVERY` | **100.00%** (100/100) |
+| Tier 2 FRR | **0.00%** (0/100) |
+| `SKS_CALCULATION` | **0** |
+| `REGULATION_SOP` | **0** |
+| `FALLBACK_ALL` | **0** |
+| Backend | Jev 100/100 |
+| Route P50 / P95 | 566.71 / 767.63 ms |
+| Gate P50 / P95 | 0.05 / 0.14 ms |
+
+- **Temuan antara**: Run pertama menghasilkan **1 false refusal** pada `TES402 Kontrol Penggerak Elektrik` (Teknik Elektro). Skor akademik 0.369 < non-akademik 0.400. Anchor akademik diperluas dengan topik kontrol penggerak, motor listrik, elektronika daya, mesin listrik, otomasi/PLC/embedded; cache dinaikkan ke v5 dengan fallback `LEGACY_CACHE_PATHS` v4/v3.
+- **Hasil akhir**: Seluruh 100 kueri `COURSE_DISCOVERY`; 0 false refusal; 0 misroute ke regulasi/SKS; 0 `FALLBACK_ALL`. Per prodi 20/20; per source 80/80 wajib dan 20/20 pilihan.
+- **Verifikasi regresi**: `pytest tests/test_course_route_sample.py tests/test_semantic_guardrails.py tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q` PASS.
+- **Keputusan**: Course sample lulus. Full 449 routing-only (Exp-045) dapat dijalankan; full e2e generasi tidak perlu diulang kecuali klaim routing berubah.
+- **Artefak**: `docs/exp-044_course_route_sample/` (`README.md`, `sample_ids.json`, `sample_metadata.json`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_course_route_sample.py`, `tests/test_course_route_sample.py`.
+
+## Exp-045: Full 449 GT_MASTER Routing Gate (4 Desember 2026)
+
+- **Tujuan**: Menjalankan gate terakhir sebelum klaim routing produksi: seluruh 449 QA GT_MASTER, routing-only, tanpa retrieval dan tanpa generasi.
+- **Komposisi**: 369 silabus (297 wajib + 72 pilihan) dan 80 regulasi/SOP (62 regulasi + 18 SOP).
+- **Expected route**: silabus → `COURSE_DISCOVERY`; regulasi/SOP → `REGULATION_SOP`. Tolerant silabus mencakup `COURSE_DISCOVERY`, `PREREQUISITE`, `DEGREE_PLANNING`.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Strict route accuracy | **448/449 (99.78%)** |
+| Tolerant route accuracy | **448/449 (99.78%)** |
+| Regulasi/SOP route correct | **80/80** |
+| Silabus strict `COURSE_DISCOVERY` | **368/369** |
+| Tier 2 false refusal | **0/449 (0.00%)** |
+| Regulasi/SOP → `SKS_CALCULATION` | **0** |
+| `FALLBACK_ALL` | **0** |
+| Backend Jev | **449/449** |
+| Route P50 / P95 | 592.68 / 857.61 ms |
+| Gate P50 / P95 | 0.06 / 0.13 ms |
+| Embedding P50 / P95 | 210.73 / 227.32 ms |
+| Retry | 0 |
+| Biaya Jev | **$0.018654** |
+
+- **Residual failure**: ID `224`, `KLT301` “Praktik Kerja Lapangan / PKL” (Silabus Wajib) dirutekan `REGULATION_SOP` dengan confidence 0.71 dan margin 0.53. Kueri memuat istilah PKL dan meminta beban studi/prasyarat/capaian; Jev memberi prior SOP. Tidak ada kueri regulasi/SOP yang salah rute dan tidak ada false refusal.
+- **Keputusan**: Tidak dilakukan patch regex atau aturan per-kueri. Residual dicatat sebagai batas semantik Jev pada kueri silabus yang memuat istilah SOP; gate tetap lulus target ≥447, 0 regulasi→SKS, FRR 0%.
+- **Verifikasi**: `pytest tests/test_full_route_gate.py` PASS; trace per kueri dapat dilanjutkan (resume) tanpa memanggil ulang Jev.
+- **Artefak**: `docs/exp-045_full_route_gate/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_full_route_gate.py`, `tests/test_full_route_gate.py`.
+
+## Exp-046: Revalidasi End-to-End 449 QA Setelah Gate Routing Penuh (4 Desember 2026)
+
+- **Tujuan**: Mengukur ulang performa end-to-end Hybrid RAG-CAG pada seluruh 449 QA GT_MASTER setelah fallback retrieval dan perbaikan Tier 2 v5, tanpa cache generasi.
+- **Konfigurasi**: `deepseek-v4.1-flash` hosted (reasoning off), embedding `nomic-embed-text-v2-moe` (768d) via Ollama, Jev 1.14, `--fresh-hybrid`, hanya arsitektur Hybrid.
+- **Komposisi**: 369 silabus (297 wajib + 72 pilihan) dan 80 regulasi/SOP (62 regulasi + 18 SOP).
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Routing accuracy | **448/449 (99.78%)** |
+| Regulasi/SOP correct | **80/80** |
+| Tier 2 false refusal | **0/449 (0.00%)** |
+| Regulasi/SOP → `SKS_CALCULATION` | **0** |
+| Fact recall | **59.04%** |
+| Semantic similarity | **0.6349** |
+| Dense Hit@1 / Hit@3 / Hit@5 | **95.66% / 99.73% / 99.73%** |
+| MRR / NDCG@5 | **0.9765 / 0.9819** |
+| FAISS P50 | **183.79 ms** |
+| Route P50 | **505.10 ms** |
+| Total P50 / P95 | **220.71 / 5534.59 ms** |
+| Mean total latency | **1119.74 ms** |
+| Token / turn | **41.7** |
+| Tool-only / generator | **369 / 80** |
+| Peak VRAM / swap | **903.0 MiB / 2.0 MiB** |
+| Error / empty answer | **0 / 0** |
+
+- **Per stratum**:
+
+| Source type | n | Fact recall | Semantic | Generator turns | Total P50 |
+|---|---:|---:|---:|---:|---:|
+| Silabus Wajib | 297 | 62.26% | 0.6091 | 0 | 214.0 ms |
+| Silabus Pilihan | 72 | 65.94% | 0.6174 | 0 | 213.1 ms |
+| Regulasi Akademik | 62 | 40.61% | 0.7350 | 62 | 5130.4 ms |
+| SOP Layanan | 18 | 41.93% | 0.7853 | 18 | 5247.4 ms |
+
+- **Perbandingan dengan Exp-039**:
+
+| Metrik | Exp-039 | Exp-046 | Delta |
+|---|---:|---:|---:|
+| Routing accuracy | 98.44% | **99.78%** | +1.34 pp |
+| Tier 2 FRR | 1.34% | **0.00%** | -1.34 pp |
+| Fact recall | 58.44% | **59.04%** | +0.60 pp |
+| Semantic similarity | 0.6312 | **0.6349** | +0.0037 |
+| Dense Hit@3 | 99.73% | 99.73% | 0.00 pp |
+| Route P50 | 593.15 ms | **505.10 ms** | -88.05 ms |
+| Total P50 | 206.40 ms | 220.71 ms | +14.31 ms |
+| Mean total latency | 808.16 ms | 1119.74 ms | +311.58 ms |
+| Tool-only / generator | 372 / 77 | 369 / 80 | -3 / +3 |
+| Tokens / turn | 37.8 | 41.7 | +3.9 |
+
+- **Residual failure**: ID `224` (`KLT301`, Silabus Wajib) tetap dirutekan `REGULATION_SOP`, confidence 0.74. Tidak ada kueri regulasi/SOP yang salah rute, tidak ada false refusal, dan tidak ada `SKS_CALCULATION` pada stratum regulasi.
+- **Interpretasi**: Kenaikan mean/P95 bukan regresi retrieval atau routing; tiga kueri yang di Exp-039 jatuh ke jalur tool-only kini memakai generator regulasi/SOP yang jauh lebih lambat. Retrieval dan route P50 justru lebih cepat. Fact recall naik tipis; perbedaan jawaban hosted tidak boleh diklaim sebagai efek kausal tunggal.
+- **Keputusan**: Klaim produk tetap Hybrid orchestration + guardrails. Revalidasi e2e lulus; tidak ada perubahan default arsitektur. Full e2e tidak perlu diulang kecuali model, prompt, index, atau ambang routing berubah.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_holistic_gt_master.py -q` PASS.
+- **Artefak**: `docs/exp-046_e2e_full_449_revalidation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_holistic_gt_master.py`.

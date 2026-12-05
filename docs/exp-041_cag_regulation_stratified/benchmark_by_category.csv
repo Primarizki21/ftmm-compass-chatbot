@@ -1,0 +1,3 @@
+source_type,n,cag_fact_recall_pct,rag_fact_recall_pct,delta_fact_pp,cag_semantic,rag_semantic,cag_p50_latency_ms,rag_p50_latency_ms
+Regulasi Akademik,62,50.0808,44.6431,5.4376,0.7962,0.7932,4457.3988,3554.8505
+SOP Layanan,18,46.0318,43.2146,2.8172,0.805,0.8011,4665.4282,5053.2189

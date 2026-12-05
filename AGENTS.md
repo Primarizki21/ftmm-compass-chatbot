@@ -447,6 +447,7 @@ Narasi riset yang berlaku:
 - Benchmark exp-037: precedence seimbang; 100.00% (6 kelas, n=92), 98.66% (GT_MASTER 2 kelas, n=449), P95 628 ms.
 - Benchmark exp-034 (449 GT_MASTER): routing 98.44%, Hit@3 99.7%, FRR 1.34%, generation P50 ~9.1 s.
 - Benchmark exp-039 (449 GT_MASTER, fresh tanpa cache): 372/449 tool-only (0 token), 77 generator; P50 206 ms, 37.8 token/turn; routing 98.44%, FRR 1.34%.
+- Benchmark exp-046 (449 GT_MASTER, fresh e2e revalidation): 369/449 tool-only (0 token), 80 generator; P50 220.7 ms, 41.7 token/turn; routing 99.78%, FRR 0.00%, fact recall 59.04%, semantic 0.6349, Hit@3 99.73%.
 - Benchmark exp-040 (449 GT_MASTER, fresh): Pure CAG 70.88% recall / 4.09 s P50 / 340 tok; Pure RAG 81.60% / 3.36 s / 257 tok; Hybrid 58.44% / 0.21 s / 37.8 tok. Pada konfigurasi deployed, RAG unggul di silabus; Hybrid unggul latensi/token; CAG produksi tetap untuk regulasi/SOP.
 - Kontribusi riset tetap Hybrid RAG-CAG + guardrails; Jev adalah komponen routing, bukan variabel pembanding centroid.
 
@@ -557,6 +558,35 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
 12. **Failure Mode 12: Tool `edit` Mencetak Secret ke Transkrip**:
    - *Akar Masalah*: `edit` menampilkan konteks baris di sekitar perubahan; ketika baris secret berada dalam radius konteks, nilainya ikut tercetak.
    - *Solusi Baku*: Jangan pernah memakai `edit` pada `.env`/kredensial. Gunakan skrip transformasi yang hanya menyentuh baris non-secret dan tidak mencetak isi file; verifikasi dengan parser yang meredaksi nilai secret. Jika secret sudah tercetak, rotate key dan perbarui `.env`.
+13. **Failure Mode 13: OpenCode Go Rate Limit & Prompt-Cache TTL pada CAG Full-Corpus**:
+   - *Akar Masalah*: CAG 262 chunk menghasilkan prompt ~27.2k token per turn. Burst request memicu HTTP 429 `rate_limit_error`; jeda retry dan TTL cache membuat sebagian request kehilangan cache hit (Exp-041: 93.58% overall, 94.77% warm, 4 zero-hit setelah cold). Run gabungan CAG+RAG 160 request melewati batas 3.600 detik.
+   - *Solusi Baku*:
+     1. **Stable session + throttle**: satu `OPENCODE_SESSION_ID` per arm, interval minimal 15 detik, retry exponential backoff (20s, 40s, dst.) hanya untuk 429.
+     2. **Checkpoint per arm/query**: tulis hasil ke `_checkpoint.jsonl` segera setelah tiap respons; resume melewati `(arm, query_id)` yang sudah selesai. Jangan menahan 80–160 respons di memori sampai akhir.
+     3. **Split arm**: jalankan CAG dan RAG sebagai proses terpisah; artefak final ditulis setelah kedua arm lengkap.
+     4. **Ukur cache dari `usage` mentah**: `prompt_cache_hit_tokens`, `prompt_tokens_details.cached_tokens`, atau `cache_read_input_tokens`; zero-hit bukan otomatis miss jika field tidak diekspos.
+   - *Verifikasi*: `pytest tests/test_cag_regulation_stratified.py`; cek `_checkpoint.jsonl` bertambah per query; pastikan `cache_hit_tokens` eksplisit sebelum mengklaim cache.
+
+14. **Failure Mode 14: Bump Cache Anchor Tier 2 Menghapus Task-Direction Hyperplane**:
+   - *Akar Masalah*: Mengganti `CACHE_PATH` ke berkas baru (mis. v4 → v5) membuat `initialize()` membangun ulang vektor anchor, tetapi `task_direction` hanya dibaca dari `CACHE_PATH` yang baru. Hyperplane dari cache lama hilang, `task_score` menjadi -1, dan kueri homework turun menjadi `OUT_OF_SCOPE_GENERAL`; refusal edukatif tidak terpicu.
+   - *Solusi Baku*: Saat menambah/mengubah anchor, pertahankan fallback `LEGACY_CACHE_PATHS` (v4 lalu v3) untuk membaca `task_direction`/`task_threshold` lama, lalu migrasikan ke cache baru. Verifikasi dengan `uv run --env-file .env pytest tests/test_intent_disambiguation.py tests/test_routing_gate_remediation.py -q`; cek `task_score >= 0` pada kueri homework dan `task_score < 0` pada kueri kurikulum.
+
+15. **Failure Mode 15: Fallback Centroid 50% Saat Jev Timeout**:
+   - *Akar Masalah*: `decide()` menangkap timeout Jev lalu jatuh ke centroid 6 kelas. Pada 80 QA regulasi/SOP, fallback centroid hanya **40/80 (50%)** benar; 14 kueri masuk `SKS_CALCULATION`. Confidence/margin centroid tidak memisahkan kelas dengan aman.
+   - *Solusi Baku*: Gunakan **retrieval-grounded fallback** (`src/engine/fallback_router.py`) dengan vektor laten yang sama: bandingkan skor top-1 FAISS silabus dan top-1 FAISS regulasi. Ambang `COURSE_SCORE_MIN=0.55`, `REGULATION_SCORE_MIN=0.38`, `SCORE_MARGIN=0.03`; jika tidak lolos margin, abstain ke `FALLBACK_ALL`, bukan menebak rute. Sediakan `fallback_router` injectable untuk unit test tanpa index.
+   - *Verifikasi*: `uv run --env-file .env pytest tests/test_jev_decider.py tests/test_retrieval_fallback.py tests/test_routing_gate_remediation.py -q`; uji paksa Jev gagal pada 80 regulasi/SOP dan sample silabus; target 0 `SKS_CALCULATION` dari fallback.
+
+16. **Failure Mode 16: False Refusal Tier 2 pada Mata Kuliah Teknik Elektro**:
+   - *Akar Masalah*: Anchor akademik didominasi istilah regulasi dan silabus umum. Kueri "Kontrol Penggerak Elektrik (TES402)" hanya mencapai skor akademik **0.369** versus non-akademik **0.400**, sehingga `max_ood > max_ac + margin` memblokir kueri silabus sah (FRR 1/100 pada course sample).
+   - *Solusi Baku*: Tambahkan anchor akademik yang luas untuk topik teknik elektro (kontrol penggerak, motor listrik, elektronika daya, mesin listrik, otomasi/PLC/embedded), bukan anchor per kueri. Naikkan cache ke v5 dan pertahankan `LEGACY_CACHE_PATHS` v4/v3 agar `task_direction` tidak hilang.
+   - *Verifikasi*: course sample 100 QA (20 per prodi) harus **100/100 `COURSE_DISCOVERY`**, FRR **0%**, dan regression `tests/test_semantic_guardrails.py` harus tetap memblokir kueri coding/homework.
+
+17. **Failure Mode 17: Silabus PKL Dirutekan `REGULATION_SOP` (Residual, Bukan Regex Patch)**:
+   - *Akar Masalah*: Kueri silabus `KLT301 Praktik Kerja Lapangan / PKL` memuat istilah PKL, beban studi, prasyarat, dan capaian pembelajaran. Jev melihat prior SOP dan merutekan `REGULATION_SOP` (confidence 0.71, margin 0.53), padahal `source_type` GT adalah `Silabus Wajib`. Ini overlap semantik sah antara entitas mata kuliah dan proses layanan, bukan kerusakan gate.
+   - *Keputusan*: **Jangan** menambal dengan regex kata `PKL` atau aturan per-kueri; itu akan menggeser stratum regulasi/SOP yang sudah 80/80. Catat sebagai residual dan pertahankan target agregat.
+   - *Status*: Exp-045 full 449: strict **448/449 (99.78%)**, regulasi/SOP **80/80**, FRR **0%**, 0 regulasi→SKS. Gate lulus; residual 1 kueri diterima.
+   - *Verifikasi*: `uv run --env-file .env pytest tests/test_full_route_gate.py -q`; cek trace ID 224 dan pastikan 80/80 regulasi/SOP tidak berubah.
+
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
 | Entitas / Kebijakan | Nomenklatur Baku & Batasan Legal | Aturan & Dampak Penalaran Agen |

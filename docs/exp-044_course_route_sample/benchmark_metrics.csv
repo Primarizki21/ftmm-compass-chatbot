@@ -1,0 +1,51 @@
+scope,metric,value
+overall,queries,100
+overall,strict_correct,100
+overall,strict_accuracy_pct,100.0
+overall,tolerant_correct,100
+overall,tolerant_accuracy_pct,100.0
+overall,frr_pct,0.0
+overall,route_p50_ms,566.71
+overall,route_p95_ms,767.63
+overall,gate_p50_ms,0.05
+overall,gate_p95_ms,0.14
+overall,sks_calculation_count,0
+overall,regulation_sop_count,0
+overall,fallback_all_count,0
+overall,retried_queries,0
+prodi:S1 Rekayasa Nanoteknologi,n,20
+prodi:S1 Rekayasa Nanoteknologi,strict_correct,20
+prodi:S1 Rekayasa Nanoteknologi,tolerant_correct,20
+prodi:S1 Rekayasa Nanoteknologi,tolerant_accuracy_pct,100.0
+prodi:S1 Rekayasa Nanoteknologi,frr_pct,0.0
+prodi:Teknik Elektro,n,20
+prodi:Teknik Elektro,strict_correct,20
+prodi:Teknik Elektro,tolerant_correct,20
+prodi:Teknik Elektro,tolerant_accuracy_pct,100.0
+prodi:Teknik Elektro,frr_pct,0.0
+prodi:Teknik Industri,n,20
+prodi:Teknik Industri,strict_correct,20
+prodi:Teknik Industri,tolerant_correct,20
+prodi:Teknik Industri,tolerant_accuracy_pct,100.0
+prodi:Teknik Industri,frr_pct,0.0
+prodi:Teknik Robotika dan Kecerdasan Buatan,n,20
+prodi:Teknik Robotika dan Kecerdasan Buatan,strict_correct,20
+prodi:Teknik Robotika dan Kecerdasan Buatan,tolerant_correct,20
+prodi:Teknik Robotika dan Kecerdasan Buatan,tolerant_accuracy_pct,100.0
+prodi:Teknik Robotika dan Kecerdasan Buatan,frr_pct,0.0
+prodi:Teknologi Sains Data,n,20
+prodi:Teknologi Sains Data,strict_correct,20
+prodi:Teknologi Sains Data,tolerant_correct,20
+prodi:Teknologi Sains Data,tolerant_accuracy_pct,100.0
+prodi:Teknologi Sains Data,frr_pct,0.0
+source:Silabus Wajib,n,80
+source:Silabus Wajib,strict_correct,80
+source:Silabus Wajib,tolerant_correct,80
+source:Silabus Wajib,tolerant_accuracy_pct,100.0
+source:Silabus Wajib,frr_pct,0.0
+source:Silabus Pilihan,n,20
+source:Silabus Pilihan,strict_correct,20
+source:Silabus Pilihan,tolerant_correct,20
+source:Silabus Pilihan,tolerant_accuracy_pct,100.0
+source:Silabus Pilihan,frr_pct,0.0
+route,COURSE_DISCOVERY,100

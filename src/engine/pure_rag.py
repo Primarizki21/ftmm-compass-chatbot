@@ -20,10 +20,20 @@ Jika informasi tidak ada dalam konteks, katakan dengan sopan bahwa Anda tidak me
 
 
 class PureRAGEngine:
-    def __init__(self, model: str = DEFAULT_MODEL, top_k: int = 3, llm_client: LLMClientAdapter | None = None):
+    def __init__(
+        self,
+        model: str = DEFAULT_MODEL,
+        top_k: int = 3,
+        llm_client: LLMClientAdapter | None = None,
+        retriever: Any | None = None,
+        retriever_kind: str = "course",
+        system_prompt_template: str | None = None,
+    ):
         self.model = model
         self.top_k = top_k
-        self.retriever = get_course_retriever()
+        self.retriever = retriever or get_course_retriever()
+        self.retriever_kind = retriever_kind
+        self.system_prompt_template = system_prompt_template or PURE_RAG_SYSTEM_PROMPT
         self.llm_client = llm_client or get_llm_client()
 
     def generate_answer(
@@ -36,14 +46,19 @@ class PureRAGEngine:
         
         # 1. Retrieval Step
         t_ret_start = time.perf_counter()
-        retrieval_results = self.retriever.retrieve(query, top_k=self.top_k, prodi_filter=prodi_filter)
+        if self.retriever_kind == "regulation":
+            retrieval_results = self.retriever.retrieve(query, top_k=self.top_k)
+        else:
+            retrieval_results = self.retriever.retrieve(
+                query, top_k=self.top_k, prodi_filter=prodi_filter
+            )
         retrieval_latency_ms = (time.perf_counter() - t_ret_start) * 1000.0
         
         chunks = [r["chunk"] for r in retrieval_results]
         context_str = "\n\n---\n\n".join(chunks) if chunks else "Tidak ada dokumen relevan yang ditemukan."
 
         # 2. Prompt Construction
-        system_content = PURE_RAG_SYSTEM_PROMPT.format(context=context_str)
+        system_content = self.system_prompt_template.format(context=context_str)
         messages = [{"role": "system", "content": system_content}]
         if history:
             messages.extend(history[-4:])
@@ -62,6 +77,7 @@ class PureRAGEngine:
         raw_answer = resp.message.content.strip()
         answer = clean_thinking_content(raw_answer)
         tokens_eval = resp.get("eval_count", 0)
+        usage = resp.raw_response.get("usage", {}) if isinstance(resp.raw_response, dict) else {}
 
         return EngineResult(
             answer=answer,
@@ -72,5 +88,5 @@ class PureRAGEngine:
             total_latency_ms=total_latency_ms,
             tokens_generated=tokens_eval,
             routing_mode="RAG",
-            metadata={"top_k": self.top_k, "num_retrieved": len(chunks)}
+            metadata={"top_k": self.top_k, "num_retrieved": len(chunks), "usage": usage}
         )
