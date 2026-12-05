@@ -1,4 +1,4 @@
-\section{Results}
+\section{Result}
 \label{sec:result}
 
 Before the component results, the corpus itself shapes what the numbers can mean. Of the 449 items, 369 (82.2\%) are syllabus items and 80 (17.8\%) are regulation or procedure items. Within the syllabus stratum, compulsory courses (297) outnumber electives (72) by more than four to one, and the programme distribution is uneven, from 96 items in Electrical Engineering to 54 in Industrial Engineering. An aggregate score would therefore be dominated by syllabus items, and the regulation stratum, where caching is the better fit, would contribute less than a fifth of the total. Every metric in this section is reported per stratum for that reason.
@@ -124,6 +124,23 @@ Compulsory syllabus & 297 & 62.26\% & 0.6091 & 214.0 \\
 Elective syllabus & 72 & 65.94\% & 0.6174 & 213.1 \\
 Regulation & 62 & 40.61\% & 0.7350 & 5130.4 \\
 Procedure & 18 & 41.93\% & 0.7853 & 5247.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Correct cases follow the opposite pattern. Table~\ref{tab:correct} lists three items with high fact recall and the reason each answer counts as correct. On the syllabus route the tool resolves the search argument to the target course and returns its code, credit load, and prerequisite status, which are the fields the question asks for. On the regulation route the answer reproduces the article number and the numeric rule stated in the reference answer, so the rule text is used rather than reconstructed. The two regulation items score on the token component alone, because their reference answers contain neither a credit figure nor a course code; their distance from 1.0 is therefore token overlap, not a missing rule.
+
+\begin{table}[H]
+\centering
+\caption{Correct cases: what the answer states and why the item counts as correct.}
+\label{tab:correct}
+\begin{tabular}{lp{2.9cm}p{4.4cm}p{4.4cm}}
+\toprule
+Item & Stratum & Answer content & Why the case is correct \\
+\midrule
+AGK101 & Compulsory syllabus & Code, two credits, compulsory status, and absent prerequisite are all listed & Every field the question asks for is present and agrees with the catalogue; the shortfall sits in the token term \\
+Pasal 5.9 & Academic regulation & Fastest study limit 7 semesters, slowest 14, and the obligation to leave after 14 & The article number and both bounds match the reference answer \\
+Pasal 6.2 & Academic regulation & Late KRS entry without a valid reason bars attendance in that semester & The consequence matches the reference answer and is attributed to a specific article \\
 \bottomrule
 \end{tabular}
 \end{table}
