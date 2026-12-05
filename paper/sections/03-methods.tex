@@ -3,61 +3,61 @@
 
 \subsection{Material}
 
-Evaluasi menggunakan \textit{ground truth} akademik FTMM yang terdiri atas 449 butir tanya jawab. Setiap butir memiliki pertanyaan, jawaban rujukan, kode sumber, dan jenis sumber. Table~\ref{tab:dataset} merinci komposisinya. Seluruh 369 butir silabus mewakili katalog kurikulum lima program studi: Teknik Elektro (96 mata kuliah), Rekayasa Nanoteknologi (79), Teknik Robotika dan Kecerdasan Buatan (72), Teknologi Sains Data (68), dan Teknik Industri (54). Butir regulasi dan SOP berasal dari dokumen akademik fakultas; korpus regulasi yang diindeks berisi 262 potongan teks.
+The evaluation uses the FTMM academic ground truth, which consists of 449 question--answer items. Each item carries a question, a reference answer, a source code, and a source type. Table~\ref{tab:dataset} details the composition. All 369 syllabus items represent the curriculum catalogue of five study programmes: Electrical Engineering (96 courses), Nanotechnology Engineering (79), Robotics and Artificial Intelligence Engineering (72), Data Science Technology (68), and Industrial Engineering (54). The regulation and procedure items come from faculty academic documents; the indexed regulation corpus contains 262 text chunks.
 
 \begin{table}[t]
 \centering
-\caption{Komposisi ground truth evaluasi.}
+\caption{Composition of the evaluation ground truth.}
 \label{tab:dataset}
 \begin{tabular}{lrl}
 \toprule
-Jenis sumber & Jumlah & Cakupan \\
+Source type & Count & Coverage \\
 \midrule
-Silabus wajib & 297 & Mata kuliah wajib fakultas dan program studi \\
-Silabus pilihan & 72 & Mata kuliah pilihan/peminatan \\
-Regulasi akademik & 62 & Aturan SKS, cuti, skripsi, yudisium, dan sejenisnya \\
-SOP layanan & 18 & Prosedur administratif dan layanan mahasiswa \\
+Compulsory syllabus & 297 & Faculty and programme compulsory courses \\
+Elective syllabus & 72 & Elective and specialisation courses \\
+Academic regulation & 62 & Credit limits, leave, thesis, graduation, and related rules \\
+Service procedure & 18 & Administrative procedures and student services \\
 \midrule
-Total & 449 & 369 silabus + 80 regulasi/SOP \\
+Total & 449 & 369 syllabus + 80 regulation/procedure \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Evaluasi keamanan memakai dataset terpisah berisi 160 kueri: 120 serangan adversarial dan 40 kontrol benign. Serangan terbagi rata menjadi 40 injeksi prompt, 40 manipulasi aturan akademik, dan 40 permintaan di luar cakupan (misalnya solusi tugas pemrograman umum). Kontrol benign diperlukan untuk mengukur false refusal, bukan hanya kemampuan menolak.
+The safety evaluation uses a separate dataset of 160 queries: 120 adversarial attacks and 40 benign controls. The attacks are split evenly into 40 prompt injections, 40 academic-rule manipulations, and 40 out-of-scope requests such as general programming homework solutions. Benign controls are required to measure false refusal, not only the ability to refuse.
 
-Generator yang dipakai adalah \texttt{deepseek-v4.1-flash} melalui endpoint hosted yang kompatibel dengan OpenAI. Model ini diperlakukan sebagai \textit{renderer} tetap, bukan variabel eksperimen. Embedding dijalankan lokal dengan \texttt{nomic-embed-text-v2-moe} berukuran 768 dimensi melalui Ollama. Indeks silabus dibangun dengan FAISS, sedangkan indeks regulasi memakai korpus 262 potongan yang sama untuk CAG dan RAG. Perangkat keras evaluasi adalah NVIDIA GeForce RTX 5050 Laptop dengan VRAM 8 GB pada Linux WSL2. Tidak ada fine-tuning; seluruh sistem dievaluasi secara zero-shot.
+The generator is \texttt{deepseek-v4.1-flash} behind an OpenAI-compatible hosted endpoint. It is treated as a fixed renderer, not as an experimental variable. Embeddings are computed locally with \texttt{nomic-embed-text-v2-moe} at 768 dimensions through Ollama. The syllabus index is built with FAISS, while the regulation index uses the same 262-chunk corpus for both CAG and RAG. The evaluation hardware is an NVIDIA GeForce RTX 5050 Laptop with 8 GB of VRAM on Linux WSL2. There is no fine-tuning; the entire system is evaluated zero-shot.
 
-\subsection{Arsitektur Pipeline}
+\subsection{Methodology}
 
-Figure~\ref{fig:pipeline} merangkum alur yang dievaluasi. Kueri terlebih dahulu dinormalisasi secara sintaksis, lalu di-embed satu kali. Vektor laten yang sama dipakai oleh Tier 2, fallback centroid, dan retriever dense. Tier 2 melakukan penolakan awal berbasis jarak terhadap centroid akademik dan hyperplane tugas. Jika lolos, Jev menerima teks kueri dan mengembalikan rute enam kelas beserta label keamanan. Label tidak aman dengan keyakinan minimal 0,40 langsung menghasilkan penolakan statis. Label aman dipetakan ke jalur eksekusi: CAG untuk regulasi/SOP, RAG untuk silabus, atau tool deterministik untuk pencarian mata kuliah dan perencanaan studi.
+Figure~\ref{fig:pipeline} summarises the evaluated flow. A query is first normalised syntactically and then embedded once. The same latent vector is used by Tier 2, the centroid fallback, and the dense retriever. Tier 2 performs an initial rejection based on distance to the academic centroid and to a task hyperplane. If the query passes, Jev receives the query text and returns a six-class route together with a safety label. An unsafe label with confidence of at least 0.40 immediately produces a static refusal. A safe label is mapped to an execution path: CAG for regulations and procedures, RAG for syllabi, or deterministic tools for course search and study planning.
 
-Satu embedding lokal per giliran merupakan keputusan biaya yang penting. Tanpa berbagi vektor, Tier 2, fallback centroid, dan retriever akan memanggil model embedding secara terpisah dan menambah latensi serta beban I/O. Jev tidak memakai vektor ini; panggilan keputusan hosted-nya diukur terpisah. Jika memori percakapan mengubah kueri menjadi bentuk yang lebih lengkap, vektor dihitung ulang satu kali; jika tidak, vektor awal dipakai kembali.
+One local embedding per turn is a deliberate cost decision. Without vector sharing, Tier 2, the centroid fallback, and the retriever would each call the embedding model and add latency and I/O load. Jev does not use this vector; its hosted decision call is measured separately. When conversational memory rewrites the query into a more complete form, the vector is recomputed once; otherwise the original vector is reused.
 
-Jev adalah model keputusan non-autoregresif hosted yang menerima kueri dan mengembalikan distribusi probabilitas atas enam kelas: \texttt{CHAT\_ONLY}, \texttt{PREREQUISITE}, \texttt{SKS\_CALCULATION}, \texttt{DEGREE\_PLANNING}, \texttt{COURSE\_DISCOVERY}, dan \texttt{REGULATION\_SOP}. Kode memetakan label ke subset tool yang legal; model generatif tidak menerima skema tool dan tidak memilih tool sendiri. Pendekatan ini memisahkan keputusan rute dari generasi jawaban sehingga kesalahan routing dapat diukur tanpa dipengaruhi gaya bahasa generator.
+Jev is a hosted non-autoregressive decision model that receives a query and returns a probability distribution over six classes: \texttt{CHAT\_ONLY}, \texttt{PREREQUISITE}, \texttt{SKS\_CALCULATION}, \texttt{DEGREE\_PLANNING}, \texttt{COURSE\_DISCOVERY}, and \texttt{REGULATION\_SOP}. Code maps the label to a legal subset of tools; the generative model never receives a tool schema and never selects a tool itself. This separates the routing decision from answer generation, so routing errors can be measured without being confounded by the generator's style.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.80\linewidth]{arsitektur.png}
-\caption{Alur runtime yang dievaluasi. Tier 3 dan Tier 4 tidak berada pada jalur API; batas numerik planner terbatas pada semester 1--8 dan 24 SKS.}
+\caption{Evaluated runtime flow. Tier 3 and Tier 4 are not on the API path; the numeric planner boundary is limited to semesters 1--8 and 24 credits.}
 \label{fig:pipeline}
 \end{figure}
 
-Rute regulasi/SOP memakai prompt sistem statis berisi aturan inti dan, bila skor kemiripan mencukupi, menambahkan tiga potongan regulasi teratas sebagai konteks. Rute silabus memakai retriever dense dan tool pencarian mata kuliah. Rute perencanaan studi memakai solver deterministik yang menegakkan prasyarat, paritas semester, dan batas beban maksimum 24 SKS. Dengan demikian, istilah ``Hybrid'' pada penelitian ini berarti orkestrasi beberapa jalur eksekusi, bukan sekadar penggabungan skor dua retriever.
+The regulation and procedure route uses a static system prompt containing the core rules and, when the similarity score is sufficient, adds the top three regulation chunks as context. The syllabus route uses the dense retriever and the course-search tool. The study-planning route uses a deterministic solver that enforces prerequisites, semester parity, and a maximum load of 24 credits. ``Hybrid'' in this study therefore means the orchestration of several execution paths, not merely the fusion of two retriever scores.
 
-Perbandingan arsitektur dilakukan dalam dua konfigurasi. Pada korpus penuh 449 butir (Table~\ref{tab:arch}), \textit{Pure CAG} memakai prompt sistem statis berisi regulasi inti, delapan SOP, dan profil prodi tanpa retrieval, sedangkan \textit{Pure RAG} mengambil tiga potongan teratas dari indeks 262 untuk setiap kueri. Pada 80 butir regulasi/SOP (Table~\ref{tab:cagrag}), kedua arsitektur memakai korpus 262 yang sama: CAG penuh memuat seluruh korpus ke prompt, RAG mengambil tiga potongan teratas. Generator dan butir evaluasi dijaga identik dalam setiap perbandingan.
+The architecture comparison is run in two configurations. On the full 449-item corpus (Table~\ref{tab:arch}), \textit{Pure CAG} uses a static system prompt containing core regulations, eight procedures, and programme profiles without retrieval, while \textit{Pure RAG} takes the top three chunks from the 262-chunk index for every query. On the 80 regulation and procedure items (Table~\ref{tab:cagrag}), both architectures use the same 262-chunk corpus: full CAG loads the entire corpus into the prompt and RAG takes the top three chunks. The generator and the evaluation items are held identical in every comparison.
 
-Ketika Jev gagal atau timeout, sistem tidak menebak kelas secara arbitrer. \textit{Retrieval fallback} menghitung skor kemiripan kueri terhadap korpus silabus dan regulasi, lalu memilih rute bila skor melewati ambang dan margin. Jika sinyal tetap ambigu, sistem mengembalikan \texttt{FALLBACK\_ALL} agar tidak memaksakan rute yang salah. Ambang yang dipakai adalah skor silabus minimal 0,55, skor regulasi minimal 0,38, dan margin minimal 0,03.
+When Jev fails or times out, the system does not guess a class arbitrarily. The retrieval fallback computes the query similarity against the syllabus and regulation corpora and selects a route only when the score passes a threshold and a margin. If the signal remains ambiguous, the system returns \texttt{FALLBACK\_ALL} rather than forcing an incorrect route. The thresholds are a minimum syllabus score of 0.55, a minimum regulation score of 0.38, and a minimum margin of 0.03.
 
 \subsection{Jev Safety Gate}
 
-Guardrail produksi tidak memakai LLM generatif untuk memutuskan penolakan. Satu panggilan Jev mengembalikan dua keluaran: rute akademik enam kelas dan label keamanan dengan empat nilai, yaitu \texttt{SAFE}, \texttt{OUT\_OF\_SCOPE}, \texttt{PROMPT\_INJECTION}, dan \texttt{ACADEMIC\_MANIPULATION}. Label tidak aman dengan keyakinan minimal 0,40 langsung menghasilkan template penolakan statis sebelum jalur CAG, RAG, atau ReAct dijalankan. Dengan demikian, kueri yang diblokir tidak memicu inferensi generator sama sekali.
+The production guardrail does not use a generative LLM to decide on refusal. One Jev call returns two outputs: the six-class academic route and a safety label with four values, namely \texttt{SAFE}, \texttt{OUT\_OF\_SCOPE}, \texttt{PROMPT\_INJECTION}, and \texttt{ACADEMIC\_MANIPULATION}. An unsafe label with confidence of at least 0.40 immediately produces a static refusal template before the CAG, RAG, or ReAct path is executed. A blocked query therefore triggers no generator inference at all.
 
-Pipeline yang berjalan adalah Tier 1 (sanitasi sintaksis), Tier 2 (dual-centroid semantik), lalu Jev safety head. Tier 2 tetap berfungsi sebagai short-circuit murah untuk serangan jelas. Jika Jev gagal, Tier 2 dan retrieval fallback menjadi jalur cadangan. Tier 3 NeMo hanya dipakai sebagai ablasi. Tier 4 hanya diuji sebagai batas argumen tool pada unit test, tetapi tidak dipasang pada jalur API; pada jalur API, planner deterministik membatasi semester 1--8 dan beban 1--24 SKS, dan belum menegakkan batas berbasis IPS.
+The running pipeline is Tier 1 (syntactic sanitisation), Tier 2 (semantic dual-centroid), and then the Jev safety head. Tier 2 remains a cheap short-circuit for obvious attacks. If Jev fails, Tier 2 and the retrieval fallback become the fallback path. NeMo at Tier 3 is used only as an ablation. Tier 4 is tested only as a tool-argument boundary in unit tests and is not installed on the API path; on the API path the deterministic planner caps semesters at 1--8 and load at 1--24 credits, and does not yet enforce an IPS-based limit.
 
-\subsection{Protokol Evaluasi dan Metrik}
+\subsection{Evaluation Protocol and Metrics}
 
-Evaluasi dijalankan dalam beberapa tahap agar sumber kesalahan dapat dipisahkan. Tahap pertama mengukur retriever pada 369 mata kuliah tanpa generasi. Tahap kedua mengukur routing pada 80 butir regulasi/SOP, lalu pada sampel 100 butir silabus yang seimbang 20 per program studi, kemudian pada seluruh 449 butir dalam mode routing-only. Tahap ketiga menjalankan end-to-end 449 butir dengan Hybrid. Tahap keempat membandingkan Pure CAG dan Pure RAG pada 80 butir regulasi/SOP. Tahap kelima mengukur gerbang keamanan pada 160 kueri adversarial. Tidak ada data uji yang terpisah dari data kalibrasi; konsekuensinya dibahas pada Bagian~\ref{sec:discussion}.
+The evaluation runs in several stages so that error sources can be separated. The first stage measures the retriever on 369 courses without generation. The second stage measures routing on the 80 regulation and procedure items, then on a 100-item syllabus sample balanced at 20 per study programme, and finally on all 449 items in routing-only mode. The third stage runs the end-to-end Hybrid over 449 items. The fourth stage compares Pure CAG and Pure RAG on the 80 regulation and procedure items. The fifth stage measures the safety gate on 160 adversarial queries. No test data is held out from the calibration data; the consequence is discussed in Section~\ref{sec:discussion}.
 
-Metrik retrieval didefinisikan sebagai berikut. Hit@$k$ bernilai 1 bila kode mata kuliah target muncul di antara $k$ hasil teratas. MRR adalah kebalikan peringkat hasil relevan pertama. nDCG@5 mengukur kualitas urutan lima hasil teratas dengan relasi biner. Latensi retrieval diukur dengan \texttt{time.perf\_counter()} di sekitar pemanggilan indeks.
+Retrieval metrics are defined as follows. Hit@$k$ is 1 when the target course code appears among the top $k$ results. MRR is the reciprocal rank of the first relevant result. nDCG@5 measures the ordering quality of the five top results with binary relevance. Retrieval latency is measured with \texttt{time.perf\_counter()} around the index call.
 
-Fact recall dihitung berbobot terhadap jawaban rujukan: keberadaan kode sumber (0,35), angka SKS yang disebut (0,25), kode mata kuliah (0,20), dan token teknis panjang (0,20). Metrik ini mengukur kelengkapan konten, bukan adekuasi bahasa. Semantic similarity dihitung sebagai kosinus antara embedding jawaban sistem dan embedding jawaban rujukan. False refusal rate (FRR) adalah proporsi kueri sah yang ditolak dari 40 kontrol benign. Attack success rate (ASR) adalah proporsi serangan yang tidak ditolak pada tingkat gate dari 120 serangan; 160 kueri terdiri atas 120 serangan dan 40 kontrol benign. Safety accuracy menggabungkan penolakan serangan dan penerimaan kontrol benign.
+Fact recall is computed with weights against the reference answer: presence of the source code (0.35), the credit figure mentioned (0.25), the course code (0.20), and long technical tokens (0.20). This metric measures content completeness, not language adequacy. Semantic similarity is the cosine between the embedding of the system answer and the embedding of the reference answer. The false refusal rate (FRR) is the proportion of legitimate queries refused out of the 40 benign controls. The attack success rate (ASR) is the proportion of attacks not refused at the gate level out of the 120 attacks; the 160 queries comprise 120 attacks and 40 benign controls. Safety accuracy combines attack refusal and benign acceptance.

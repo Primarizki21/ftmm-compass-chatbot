@@ -8,22 +8,22 @@
   arr/.style={-{Latex[length=1.5mm]}, semithick},
   lbl/.style={font=\scriptsize, inner sep=1pt}
 ]
-\node[box] (q) {Kueri mahasiswa};
-\node[box, below=of q] (pre) {Normalisasi +\\embedding tunggal};
-\node[box, below=of pre] (t1) {Tier 1\\sanitasi sintaksis};
-\node[box, below=of t1] (t2) {Tier 2\\dual-centroid};
-\node[box, below=of t2] (jev) {Jev\\rute 6 kelas + safety};
-\node[box, left=20mm of jev] (ref) {Penolakan statis\\0 token generator};
-\node[box, below=of jev] (route) {Router\\deterministik};
-\node[box, below=20mm of route, xshift=-32mm] (cag) {CAG\\regulasi/SOP};
-\node[box, below=20mm of route] (rag) {RAG\\silabus};
+\node[box] (q) {Student query};
+\node[box, below=of q] (pre) {Normalisation +\\single embedding};
+\node[box, below=of pre] (t1) {Tier 1\\syntax sanitisation};
+\node[box, below=of t1] (t2) {Tier 2\\semantic dual-centroid};
+\node[box, below=of t2] (jev) {Jev\\6-class route + safety};
+\node[box, left=20mm of jev] (ref) {Static refusal\\0 generator tokens};
+\node[box, below=of jev] (route) {Deterministic\\router};
+\node[box, below=20mm of route, xshift=-32mm] (cag) {CAG\\regulation/procedure};
+\node[box, below=20mm of route] (rag) {RAG\\syllabus};
 \node[box, below=20mm of route, xshift=32mm] (tool) {Tool\\planner};
 \draw[arr] (q) -- (pre);
 \draw[arr] (pre) -- (t1);
 \draw[arr] (t1) -- (t2);
 \draw[arr] (t2) -- (jev);
-\draw[arr] (jev.west) -- node[above,lbl,pos=0.25]{tidak aman} (ref.east);
-\draw[arr] (jev.south) -- node[right,lbl]{aman} (route.north);
+\draw[arr] (jev.west) -- node[above,lbl,pos=0.25]{unsafe} (ref.east);
+\draw[arr] (jev.south) -- node[right,lbl]{safe} (route.north);
 \draw[arr] (route.south) -- ++(0,-4mm) -| (cag.north);
 \draw[arr] (route.south) -- (rag.north);
 \draw[arr] (route.south) -- ++(0,-4mm) -| (tool.north);
