@@ -7,6 +7,8 @@ This section describes the evaluation material, the pipeline under test, the saf
 
 The evaluation uses the FTMM academic ground truth, which consists of 449 question--answer items. Each item carries a question, a reference answer, a source code, and a source type. Table~\ref{tab:dataset} details the composition. All 369 syllabus items represent the curriculum catalogue of five study programmes: Electrical Engineering (96 courses), Nanotechnology Engineering (79), Robotics and Artificial Intelligence Engineering (72), Data Science Technology (68), and Industrial Engineering (54). The regulation and procedure items come from faculty academic documents; the indexed regulation corpus contains 262 text chunks.
 
+The corpus is frozen across every comparison: the 262-chunk regulation corpus is pinned at SHA-256 \texttt{4c35d666\ldots} and the 449-item ground truth at \texttt{57b93142\ldots}. Per-query traces, which record the route, latency, answer, and score of each item, are retained with the study records so that every reported number can be re-derived.
+
 \begin{table}[t]
 \centering
 \caption{Composition of the evaluation ground truth.}
@@ -47,6 +49,41 @@ Jev is a hosted non-autoregressive decision model that receives a query and retu
 \end{figure}
 
 The regulation and procedure route uses a static system prompt containing the core rules and, when the similarity score is sufficient, adds the top three regulation chunks as context. The syllabus route uses the dense retriever and the course-search tool. The study-planning route uses a deterministic solver that enforces prerequisites, semester parity, and a maximum load of 24 credits. ``Hybrid'' in this study therefore means the orchestration of several execution paths, not merely the fusion of two retriever scores.
+
+\Needspace*{26\baselineskip}
+\noindent\textbf{Algorithm 1.} Single-embedding decision and execution path.
+
+{\small
+\begin{verbatim}
+function Answer(q, profile, history)
+  q' <- Resolve(q, history, profile)
+  v  <- Embed(q')          # local, one call per turn
+  if Tier2Reject(v) then return Refuse(OUT_OF_SCOPE)
+  (r, s, c) <- Jev(q')     # route, safety label, confidence
+  if s != SAFE and c >= 0.40 then return Refuse(s)
+  if r is undefined then r <- Fallback(v)
+  return Execute(r, v, q', profile)
+
+function Fallback(v)
+  a <- max Sim(v, syllabus index)
+  b <- max Sim(v, regulation index)
+  if a >= 0.55 and a >= b + 0.03 then
+    return COURSE_DISCOVERY
+  if b >= 0.38 and b >= a + 0.03 then
+    return REGULATION_SOP
+  return FALLBACK_ALL
+
+function Execute(r, v, q', profile)
+  # planner caps semesters at 1-8 and load at 24 credits
+  if r == DEGREE_PLANNING then return Planner(profile)
+  if r == REGULATION_SOP then
+    ctx <- CachedRules() + TopK(v, regulation index, 3)
+    return Generate(q', ctx)
+  if r == CHAT_ONLY then return Generate(q', empty)
+  # course search, prerequisites, credit load
+  return Tool(r, q')
+\end{verbatim}
+}
 
 The architecture comparison is run in two configurations. On the full 449-item corpus (Table~\ref{tab:arch}), \textit{Pure CAG} uses a static system prompt containing core regulations, eight procedures, and programme profiles without retrieval, while \textit{Pure RAG} takes the top three chunks from the 262-chunk index for every query. On the 80 regulation and procedure items (Table~\ref{tab:cagrag}), both architectures use the same 262-chunk corpus: full CAG loads the entire corpus into the prompt and RAG takes the top three chunks. The generator and the evaluation items are held identical in every comparison.
 

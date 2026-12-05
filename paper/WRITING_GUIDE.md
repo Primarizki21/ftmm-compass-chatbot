@@ -41,7 +41,7 @@ Lima subbagian: retrieval/fusi/cache; chatbot akademik; routing dan OOD; guardra
 
 ## 5. Methods, Result, Discussion, Conclusion
 
-1. **Methods** dibuka satu kalimat pengantar, lalu `Material` (dataset, jumlah, komposisi) dan `Methodology` (alur, flowchart, pseudocode bila perlu).
+1. **Methods** dibuka satu kalimat pengantar, lalu `Material` (dataset, jumlah, komposisi) dan `Methodology` (alur, flowchart, pseudocode bila perlu). Pseudocode ditulis dengan lingkungan `verbatim` di dalam grup `\small`, bukan paket `algorithm`: pandoc membuang isi `algorithmic`, sehingga versi docx akan kehilangan pseudocode. Gambar EDA komposisi korpus dihasilkan oleh `uv run python scripts/generate_eda_figure.py`.
 2. **Result** memuat mekanisme eksperimen, EDA lebih dulu (komposisi korpus dan implikasinya bagi pembacaan metrik), lalu tabel perbandingan metode (wajib), tabel precision/recall/F1 per kelas bila tugasnya klasifikasi, confusion matrix sebagai gambar, dan tabel analisis benar/salah per contoh.
 3. **Discussion** memuat insight, kekurangan hasil, dan paper lain yang bisa menutup kekurangan itu.
 4. **Conclusion** memuat kesimpulan dan future work; tidak mengulang angka tabel satu per satu.
