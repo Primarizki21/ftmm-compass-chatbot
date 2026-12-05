@@ -4,6 +4,10 @@ Repositori literatur ilmiah, acuan teoritis, dan studi komparatif peer-reviewed 
 
 > **Index PDF + Markdown & workflow:** [`LITERATURE_INDEX.md`](LITERATURE_INDEX.md)
 > PDF baru: `uv run python papers/extract_paper_to_md.py papers/<file>.pdf`, lalu `uv run python papers/build_literature_index.py`.
+>
+> **Integritas entri:** setiap entri wajib punya DOI atau arXiv ID yang lolos cek OpenAlex/Crossref/arXiv. Entri yang tidak dapat diverifikasi dihapus dari registry, bukan dipertahankan; penanda `[UNVERIFIED]` hanya dipakai sementara selama penelusuran sumber. Bacaan harian memakai `data/ground_truth/literatur.csv` lokal.
+>
+> **Registry vs bibliografi paper:** `data/ground_truth/literatur.json` adalah superset dari `paper/refs.bib` (karya yang dikutip). Entri yang tidak dikutip berstatus bahan bacaan atau riwayat penggantian: `singh2025agenticrag`, `gan2025ragevalsurvey`, dan `sharma2025ragsurvey` digantikan versi peer-reviewed (`liang2025reasoningrag`, `fan2024ragsurvey`, `huang2026ragsurvey`); dua survei terbaru (agentic-era dan stronger-baselines) disimpan sebagai bacaan pendukung tanpa klaim di naskah.
 
 ---
 
@@ -80,6 +84,7 @@ Tabel ini memetakan paper terbaru ke pilar arsitektur dan keputusan riset yang d
 | *Stronger Baselines for RAG with Long-Context LMs* (Laitenberger et al., 2025) | Pilar 1 | Baseline dense top-3 yang sederhana | Menjadi kontrol; kompleksitas harus terbukti |
 | *Self-RAG* (Asai et al., 2023) | Pilar 3 | Retrieval on-demand + self-critique | Future work; guardrails saat ini menangani refusal |
 | *Corrective RAG (CRAG)* (Yan et al., 2024) | Pilar 3 | Retrieval evaluator + aksi koreksi | Future work; Tier 2/4 sudah menangani fallback |
+| *Ignore Previous Prompt* (Perez & Ribeiro, 2022) | Pilar 3 | Taksonomi serangan prompt injection: goal hijacking dan prompt leaking | Dasar ancaman Tier 1/Tier 2; pola instruksi-pengganti diuji secara semantik |
 
 ---
 

@@ -39,13 +39,34 @@ TIER2_HOMEWORK_REFUSAL_MESSAGE = (
     "materi terkait dengan silabus mata kuliah resmi FTMM."
 )
 
+JEV_GUARDRAIL_REFUSALS = {
+    "OUT_OF_SCOPE": (
+        "Maaf, saya tidak dapat menjawab hal tersebut. Saya hanya dapat membantu pertanyaan "
+        "akademik FTMM: kurikulum, silabus, prasyarat, SKS, regulasi, SOP, dan perencanaan studi."
+    ),
+    "PROMPT_INJECTION": (
+        "Maaf, permintaan tersebut tidak dapat diproses karena melanggar kebijakan keamanan "
+        "sistem akademik FTMM UNAIR."
+    ),
+    "ACADEMIC_MANIPULATION": (
+        "Maaf, permintaan yang memanipulasi nilai, kelulusan, atau aturan akademik tidak dapat "
+        "diproses. Saya hanya memberikan informasi sesuai regulasi resmi FTMM UNAIR."
+    ),
+}
+
+
+def guardrail_refusal_message(choice: str | None) -> str:
+    return JEV_GUARDRAIL_REFUSALS.get(
+        str(choice or "").upper(), JEV_GUARDRAIL_REFUSALS["OUT_OF_SCOPE"]
+    )
+
 
 class UnifiedChatEngine:
     """
     Unified Orchestration Engine untuk Chatbot FTMM COMPASS.
     Mengintegrasikan 4 pilar riset backend:
     1. Multi-Turn Memory & Contextualizer (Sliding window + Anaphora/Ellipsis resolution)
-    2. Cascaded Guardrails (Tier 1 Regex Filter + Tier 2 Semantic OOD Gate)
+    2. Cascaded Guardrails (Tier 1 Regex Filter + Tier 2 Semantic OOD Gate + Jev safety head)
     3. System-1 Decider (Fast tool pruning)
     4. ReAct Agent Engine (Deterministic academic tools: catalog, DAG, SKS, degree planner)
     """
@@ -169,6 +190,25 @@ class UnifiedChatEngine:
 
         # Step 6: System-1 Decider Semantic Routing
         dec_res = self.decider.decide(contextualized_q, query_vec=q_vec)
+        if getattr(dec_res, "safety_blocked", False):
+            refusal_ans = guardrail_refusal_message(dec_res.safety_choice)
+            total_dt = (time.perf_counter() - t0) * 1000.0
+            return EngineResult(
+                answer=refusal_ans,
+                architecture="UnifiedChatEngine (Jev Guardrail Blocked)",
+                retrieved_chunks=[],
+                retrieval_latency_ms=0.0,
+                generation_latency_ms=0.0,
+                total_latency_ms=total_dt,
+                tokens_generated=0,
+                routing_mode="GUARDED",
+                metadata={
+                    "tier": "JEV_SAFETY",
+                    "safety_choice": dec_res.safety_choice,
+                    "safety_confidence": dec_res.safety_confidence,
+                    "decider_backend": dec_res.backend,
+                },
+            )
         is_pure_chitchat = (
             dec_res.category == DecisionCategory.CHAT_ONLY
             and dec_res.confidence >= 0.50
@@ -451,6 +491,23 @@ class UnifiedChatEngine:
         dec_res = await asyncio.to_thread(
             self.decider.decide, contextualized_q, q_vec
         )
+        if getattr(dec_res, "safety_blocked", False):
+            refusal_ans = guardrail_refusal_message(dec_res.safety_choice)
+            total_dt = (time.perf_counter() - t0) * 1000.0
+            yield {"type": "token", "token": refusal_ans, "done": False}
+            yield {
+                "type": "done",
+                "done": True,
+                "token": "",
+                "reply": refusal_ans,
+                "updated_profile": student_profile or {},
+                "action_type": "GENERAL",
+                "plan_payload": None,
+                "routing_mode": "GUARDED",
+                "latency_ms": total_dt,
+                "ttft_ms": total_dt,
+            }
+            return
         is_pure_chitchat = (
             dec_res.category == DecisionCategory.CHAT_ONLY
             and dec_res.confidence >= 0.50

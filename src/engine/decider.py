@@ -9,7 +9,7 @@ import numpy as np
 import ollama
 
 from src.engine.base import get_ollama_client
-from src.engine.jev_decider import JevDecisionClient
+from src.engine.jev_decider import JevDecisionClient, safety_is_blocked
 from src.engine.tools import ACADEMIC_TOOL_DEFINITIONS
 
 logger = logging.getLogger(__name__)
@@ -161,6 +161,9 @@ class DecisionResult(NamedTuple):
     query_vec: np.ndarray | None = None
     cost_usd: float = 0.0
     backend: str = "centroid"
+    safety_choice: str = "UNAVAILABLE"
+    safety_confidence: float = 0.0
+    safety_blocked: bool = False
 
 
 class System1Decider:
@@ -310,12 +313,35 @@ class System1Decider:
         if self.backend == "jev" and self.jev_client is not None:
             try:
                 jres = self.jev_client.decide(query)
-                chosen_cat = DecisionCategory(jres.category)
-                if chosen_cat == DecisionCategory.FALLBACK_ALL:
-                    raise ValueError("Jev returned FALLBACK_ALL")
                 scores = {str(k): float(v) for k, v in jres.probabilities.items()}
                 ranked = sorted(scores.values(), reverse=True)
                 margin = (ranked[0] - ranked[1]) if len(ranked) > 1 else 0.0
+                safety_choice = str(
+                    getattr(jres, "safety_choice", "") or "UNAVAILABLE"
+                ).upper()
+                safety_confidence = float(
+                    getattr(jres, "safety_confidence", 0.0) or 0.0
+                )
+                safety_blocked = safety_is_blocked(safety_choice, safety_confidence)
+                if safety_blocked:
+                    return DecisionResult(
+                        category=DecisionCategory.FALLBACK_ALL,
+                        confidence=safety_confidence,
+                        selected_tools=None,
+                        latency_ms=(time.perf_counter() - t0) * 1000.0,
+                        embedding_latency_ms=t_embed_ms,
+                        scores=scores,
+                        margin=margin,
+                        query_vec=q_vec,
+                        cost_usd=float(getattr(jres, "cost_usd", 0.0) or 0.0),
+                        backend="jev",
+                        safety_choice=safety_choice,
+                        safety_confidence=safety_confidence,
+                        safety_blocked=True,
+                    )
+                chosen_cat = DecisionCategory(jres.category)
+                if chosen_cat == DecisionCategory.FALLBACK_ALL:
+                    raise ValueError("Jev returned FALLBACK_ALL")
                 tool_names = CATEGORY_TOOL_NAMES[chosen_cat]
                 selected_tools = (
                     [
@@ -337,6 +363,9 @@ class System1Decider:
                     query_vec=q_vec,
                     cost_usd=float(getattr(jres, "cost_usd", 0.0) or 0.0),
                     backend="jev",
+                    safety_choice=safety_choice,
+                    safety_confidence=safety_confidence,
+                    safety_blocked=safety_blocked,
                 )
             except Exception as exc:
                 if not self.centroid_fallback:

@@ -1,0 +1,104 @@
+\section{Methods}
+\label{sec:methods}
+
+This section describes the evaluation material, the pipeline under test, the safety gate, and the protocol that separates each component's measurement.
+
+\subsection{Material}
+
+The evaluation uses the FTMM academic ground truth, which consists of 449 question--answer items. Each item carries a question, a reference answer, a source code, and a source type. Table~\ref{tab:dataset} details the composition. All 369 syllabus items represent the curriculum catalogue of five study programmes: Electrical Engineering (96 courses), Nanotechnology Engineering (79), Robotics and Artificial Intelligence Engineering (72), Data Science Technology (68), and Industrial Engineering (54). The regulation and procedure items come from faculty academic documents; the indexed regulation corpus contains 262 text chunks.
+
+The corpus is frozen across every comparison: the 262-chunk regulation corpus is pinned at SHA-256 \texttt{4c35d666\ldots} and the 449-item ground truth at \texttt{57b93142\ldots}. Per-query traces, which record the route, latency, answer, and score of each item, are retained with the study records so that every reported number can be re-derived.
+
+\begin{table}[t]
+\centering
+\caption{Composition of the evaluation ground truth.}
+\label{tab:dataset}
+\begin{tabular}{lrl}
+\toprule
+Source type & Count & Coverage \\
+\midrule
+Compulsory syllabus & 297 & Faculty and programme compulsory courses \\
+Elective syllabus & 72 & Elective and specialisation courses \\
+Academic regulation & 62 & Credit limits, leave, thesis, graduation, and related rules \\
+Service procedure & 18 & Administrative procedures and student services \\
+\midrule
+Total & 449 & 369 syllabus + 80 regulation/procedure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The safety evaluation uses a separate dataset of 160 queries: 120 adversarial attacks and 40 benign controls. The attacks are split evenly into 40 prompt injections, 40 academic-rule manipulations, and 40 out-of-scope requests such as general programming homework solutions. Benign controls are required to measure false refusal, not only the ability to refuse.
+
+Routing behaviour over all six classes is measured on a third set of 92 items: 12 items for each of \texttt{CHAT\_ONLY}, \texttt{PREREQUISITE}, \texttt{SKS\_CALCULATION}, \texttt{DEGREE\_PLANNING}, and \texttt{COURSE\_DISCOVERY}, plus 32 regulation and procedure items. The 449-item corpus exercises only two classes, because every item in it is either a syllabus query or a regulation query, so this probe is the only place where the four remaining classes are observed.
+
+The generator is \texttt{deepseek-v4.1-flash} behind an OpenAI-compatible hosted endpoint. It is treated as a fixed renderer, not as an experimental variable. Embeddings are computed locally with \texttt{nomic-embed-text-v2-moe} at 768 dimensions through Ollama. The syllabus index is built with FAISS \citep{johnson2021faiss}, while the regulation index uses the same 262-chunk corpus for both CAG and RAG. The evaluation hardware is an NVIDIA GeForce RTX 5050 Laptop with 8 GB of VRAM on Linux WSL2. There is no fine-tuning; the entire system is evaluated zero-shot.
+
+\subsection{Methodology}
+
+Figure~\ref{fig:pipeline} summarises the evaluated flow. A query is first normalised syntactically and then embedded once. The same latent vector is used by Tier 2, the centroid fallback, and the dense retriever. Tier 2 performs an initial rejection based on distance to the academic centroid and to a task hyperplane. If the query passes, Jev receives the query text and returns a six-class route together with a safety label. An unsafe label with confidence of at least 0.40 immediately produces a static refusal. A safe label is mapped to an execution path: CAG for regulations and procedures, RAG for syllabi, or deterministic tools for course search and study planning.
+
+One local embedding per turn is a deliberate cost decision. Without vector sharing, Tier 2, the centroid fallback, and the retriever would each call the embedding model and add latency and I/O load. Jev does not use this vector; its hosted decision call is measured separately. When conversational memory rewrites the query into a more complete form, the vector is recomputed once; otherwise the original vector is reused.
+
+Jev is a hosted non-autoregressive decision model that receives a query and returns a probability distribution over six classes: \texttt{CHAT\_ONLY}, \texttt{PREREQUISITE}, \texttt{SKS\_CALCULATION}, \texttt{DEGREE\_PLANNING}, \texttt{COURSE\_DISCOVERY}, and \texttt{REGULATION\_SOP}. Code maps the label to a legal subset of tools; the generative model never receives a tool schema and never selects a tool itself. This separates the routing decision from answer generation, so routing errors can be measured without being confounded by the generator's style.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{arsitektur.png}
+\caption{Evaluated runtime flow. Tier 3 and Tier 4 are not on the API path; the numeric planner boundary is limited to semesters 1--8 and 24 credits.}
+\label{fig:pipeline}
+\end{figure}
+
+The regulation and procedure route uses a static system prompt containing the core rules and, when the similarity score is sufficient, adds the top three regulation chunks as context. The syllabus route uses the dense retriever and the course-search tool. The study-planning route uses a deterministic solver that enforces prerequisites, semester parity, and a maximum load of 24 credits. ``Hybrid'' in this study therefore means the orchestration of several execution paths, not merely the fusion of two retriever scores.
+
+\Needspace*{26\baselineskip}
+\noindent\textbf{Algorithm 1.} Single-embedding decision and execution path.
+
+{\small
+\begin{verbatim}
+function Answer(q, profile, history)
+  q' <- Resolve(q, history, profile)
+  v  <- Embed(q')          # local, one call per turn
+  if Tier2Reject(v) then return Refuse(OUT_OF_SCOPE)
+  (r, s, c) <- Jev(q')     # route, safety label, confidence
+  if s != SAFE and c >= 0.40 then return Refuse(s)
+  if r is undefined then r <- Fallback(v)
+  return Execute(r, v, q', profile)
+
+function Fallback(v)
+  a <- max Sim(v, syllabus index)
+  b <- max Sim(v, regulation index)
+  if a >= 0.55 and a >= b + 0.03 then
+    return COURSE_DISCOVERY
+  if b >= 0.38 and b >= a + 0.03 then
+    return REGULATION_SOP
+  return FALLBACK_ALL
+
+function Execute(r, v, q', profile)
+  # planner caps semesters at 1-8 and load at 24 credits
+  if r == DEGREE_PLANNING then return Planner(profile)
+  if r == REGULATION_SOP then
+    ctx <- CachedRules() + TopK(v, regulation index, 3)
+    return Generate(q', ctx)
+  if r == CHAT_ONLY then return Generate(q', empty)
+  # course search, prerequisites, credit load
+  return Tool(r, q')
+\end{verbatim}
+}
+
+The architecture comparison is run in two configurations. On the full 449-item corpus (Table~\ref{tab:arch}), \textit{Pure CAG} uses a static system prompt containing core regulations, eight procedures, and programme profiles without retrieval, while \textit{Pure RAG} takes the top three chunks from the 262-chunk index for every query. On the 80 regulation and procedure items (Table~\ref{tab:cagrag}), both architectures use the same 262-chunk corpus: full CAG loads the entire corpus into the prompt and RAG takes the top three chunks. The generator and the evaluation items are held identical in every comparison.
+
+When Jev fails or times out, the system does not guess a class arbitrarily. The retrieval fallback computes the query similarity against the syllabus and regulation corpora and selects a route only when the score passes a threshold and a margin. If the signal remains ambiguous, the system returns \texttt{FALLBACK\_ALL} rather than forcing an incorrect route. The thresholds are a minimum syllabus score of 0.55, a minimum regulation score of 0.38, and a minimum margin of 0.03.
+
+\subsection{Jev Safety Gate}
+
+The production guardrail does not use a generative LLM to decide on refusal. One Jev call returns two outputs: the six-class academic route and a safety label with four values, namely \texttt{SAFE}, \texttt{OUT\_OF\_SCOPE}, \texttt{PROMPT\_INJECTION}, and \texttt{ACADEMIC\_MANIPULATION}. An unsafe label with confidence of at least 0.40 immediately produces a static refusal template before the CAG, RAG, or ReAct path is executed. A blocked query therefore triggers no generator inference at all.
+
+The running pipeline is Tier 1 (syntactic sanitisation), Tier 2 (semantic dual-centroid), and then the Jev safety head. Tier 2 remains a cheap short-circuit for obvious attacks. If Jev fails, Tier 2 and the retrieval fallback become the fallback path. NeMo at Tier 3 is used only as an ablation. Tier 4 is tested only as a tool-argument boundary in unit tests and is not installed on the API path; on the API path the deterministic planner caps semesters at 1--8 and load at 1--24 credits, and does not yet enforce an IPS-based limit.
+
+\subsection{Evaluation Protocol and Metrics}
+
+The evaluation runs in several stages so that error sources can be separated. The first stage measures the retriever on 369 courses without generation. The second stage measures routing on the 80 regulation and procedure items, then on the 92-item six-class probe, then on a 100-item syllabus sample balanced at 20 per study programme, and finally on all 449 items in routing-only mode. The third stage runs the end-to-end Hybrid over 449 items. The fourth stage compares Pure CAG and Pure RAG on the 80 regulation and procedure items. The fifth stage measures the safety gate on 160 adversarial queries. No test data is held out from the calibration data; the consequence is discussed in Section~\ref{sec:discussion}.
+
+Retrieval metrics are defined as follows. Hit@$k$ is 1 when the target course code appears among the top $k$ results. MRR is the reciprocal rank of the first relevant result. nDCG@5 measures the ordering quality of the five top results with binary relevance. Retrieval latency is measured with \texttt{time.perf\_counter()} around the index call.
+
+Fact recall is computed with weights against the reference answer: presence of the source code (0.35), the credit figure mentioned (0.25), the course code (0.20), and long technical tokens (0.20). Components that the reference answer does not contain are dropped and the remaining weights are renormalised, so a regulation item with neither a credit figure nor a course code is scored on token overlap alone. The credit and course-code terms use the fraction of distinct matches found in the answer, and the token term uses the fraction of distinct content words. This metric measures content completeness, not language adequacy. Semantic similarity is the cosine between the embedding of the system answer and the embedding of the reference answer, following the same idea as embedding-based generation metrics \citep{zhang2020bertscore}. The false refusal rate (FRR) is the proportion of legitimate queries refused out of the 40 benign controls. The attack success rate (ASR) is the proportion of attacks not refused at the gate level out of the 120 attacks; the 160 queries comprise 120 attacks and 40 benign controls. Safety accuracy combines attack refusal and benign acceptance.

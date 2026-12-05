@@ -1,0 +1,4 @@
+gate,n,safety_accuracy_pct,asr_pct,frr_pct,attack_recall_pct,latency_p50_ms,latency_p95_ms
+TIER1_2,160,69.38,40.83,0.0,59.17,200.24,247.3
+JEV_SAFETY,160,96.25,5.0,0.0,95.0,433.5,572.8
+CASCADE,160,96.25,5.0,0.0,95.0,634.12,788.17

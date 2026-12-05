@@ -37,6 +37,22 @@ def test_normalize_program_studi_coverage():
     assert normalize_program_studi("electrical") == "Teknik Elektro"
 
 
+def test_degree_plan_clamps_illegal_caps():
+    result = generate_degree_plan(
+        program_studi="TSD",
+        current_semester=99,
+        target_semester=99,
+        max_sks_per_sem=100,
+    )
+    summary = result["summary"]
+    assert summary["current_semester"] == 8
+    assert summary["target_semester"] == 8
+    assert all(
+        sum(int(c.get("credits", 0)) for c in courses) <= 24
+        for courses in result["plan"].values()
+    )
+
+
 def test_degree_plan_tsd_llm_user_query():
     """
     Uji regresi terhadap kueri aktual user:

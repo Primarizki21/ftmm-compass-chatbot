@@ -308,9 +308,9 @@ def generate_degree_plan(
     """
     catalog = _get_catalog()
     canonical_prodi = normalize_program_studi(program_studi or "Teknologi Sains Data")
-    current_semester = int(current_semester or 1)
-    target_semester = int(target_semester or 8)
-    max_sks_per_sem = int(max_sks_per_sem or 24)
+    current_semester = min(max(int(current_semester or 1), 1), 8)
+    target_semester = min(max(int(target_semester or 8), 1), 8)
+    max_sks_per_sem = min(max(int(max_sks_per_sem or 24), 1), 24)
     target_total_credits = int(target_total_credits or 144)
 
     if passed_courses is None:

@@ -14,18 +14,11 @@
     "artinya untuk project ini": "Landasan literatur Bab 2 untuk justifikasi pemilihan RAG vs Dense Retrieval, metrik evaluasi RAGAS (Context Precision, Recall, Faithfulness), serta mitigasi halusinasi silabus."
   },
   {
-    "judul": "Let Us Not Squander This Opportunity: Using Retrieval-Augmented Generative AI Chatbots to Support and Evaluate Student Reasoning",
-    "penulis": "M. M. Cooper, M. W. Klymkowsky",
+    "judul": "Let Us Not Squander the Affordances of LLMs for the Sake of Expedience: Using Retrieval Augmented Generative AI Chatbots to Support and Evaluate Student Reasoning",
+    "penulis": "Melanie M. Cooper; Michael W. Klymkowsky",
     "tahun": "2024",
     "abstrak": "Mengevaluasi efektivitas RAG generatif dalam mendukung penalaran konseptual mahasiswa sains dan teknik. Menyoroti pentingnya grounding jawaban pada materi otoritatif kurikulum untuk mencegah disinformasi konsep akademik.",
     "artinya untuk project ini": "Menjustifikasi perlunya grounding jawaban chatbot pada silabus resmi FTMM dan Buku Panduan Pendidikan untuk menjamin validitas capaian pembelajaran (CPMK)."
-  },
-  {
-    "judul": "INFERSITY v1: A Retrieval-Augmented Generation-Based Chatbot for University Academic Resources",
-    "penulis": "A. Jahangir, T. Mushtaq, S. Hussain",
-    "tahun": "2025",
-    "abstrak": "Implementasi sistem RAG pada korpus multi-sumber akademik kampus (silabus, jadwal, panduan studi) menggunakan embedding open-source dan model bahasa terkuantisasi lokal. Berhasil mencapai latensi inferensi responsif dan akurasi tinggi pada dokumen terstruktur.",
-    "artinya untuk project ini": "Rujukan praktis penanganan dokumen heterogen kampus (tabel kurikulum vs teks SOP) dan integrasi model LLM lokal untuk efisiensi komputasi."
   },
   {
     "judul": "Implementing Retrieval-Augmented Generation and Vector Databases for Chatbots in Public Services Agencies Context",
@@ -63,8 +56,8 @@
     "artinya untuk project ini": "Mendukung prinsip System-1 Decider Cosine Centroid Gating FTMM COMPASS untuk membedakan rute konsultasi KRS vs silabus vs regulasi secara sub-35 ms."
   },
   {
-    "judul": "University Chatbot Using Artificial Intelligence Markup Language (AIML)",
-    "penulis": "N. Khin, K. Soe",
+    "judul": "Aplikasi Chatbot untuk Layanan Informasi dan Akademik Kampus Berbasis Artificial Intelligence Markup Language (AIML)",
+    "penulis": "Guntoro Guntoro; Loneli Costaner; Lisnawita Lisnawita",
     "tahun": "2020",
     "abstrak": "Penerapan sistem dialog aturan terstruktur berbasis pattern-matching untuk informasi universitas. Menunjukkan keterbatasan aturan brittle terhadap parafrasa bahasa mahasiswa.",
     "artinya untuk project ini": "Bukti literatur penting yang menjustifikasi kelemahan pendekatan regex/rule-based dan perlunya migrasi ke Single-Embed Shared Latent Pipeline di FTMM COMPASS."
@@ -98,13 +91,6 @@
     "artinya untuk project ini": "Rujukan desain modul bilingual (ID-EN) FTMM COMPASS serta evaluasi ReAct Agent pada kueri akademik dwibahasa."
   },
   {
-    "judul": "Development of an Academic Services Chatbot Based on Retrieval-Augmented Generation (RAG) Architecture",
-    "penulis": "M. L. Husain, Y. Wibisono, A. Anisyah",
-    "tahun": "2025",
-    "abstrak": "Menganalisis performa retrieval precision pada korpus aturan akademik fakultas ilmu komputer menggunakan model embedding multi-bahasa dan LLM open-weights.",
-    "artinya untuk project ini": "Mendukung pemilihan model embedding bilingual/multilingual berdimensi efisien (Nomic Embed Text / Qwen3-Embedding / BGE-M3) pada Exp-021."
-  },
-  {
     "judul": "RAG-Based AI Chatbot for Student and Institutional Assistance",
     "penulis": "P. Nisanth, A. R. Arohan, P. C. Adhithyan, et al.",
     "tahun": "2025",
@@ -133,9 +119,9 @@
     "artinya untuk project ini": "Menjadi studi kasus pembanding relevan di lingkungan universitas Jawa Timur untuk otomatisasi 8 SOP administrasi akademik FTMM UNAIR."
   },
   {
-    "judul": "Battling Botpoop Using GenAI for Higher Education: A Study of a Retrieval-Augmented Generation Chatbot's Impact on Learning",
-    "penulis": "M. Thway, J. Recatala-Gomez, F. S. Lim, K. Hippalgaonkar, L. W. T. Ng",
-    "tahun": "2024",
+    "judul": "Harnessing GenAI for Higher Education: A Study of a Retrieval Augmented Generation Chatbot's Impact on Learning",
+    "penulis": "Maung Thway; Jose Recatala-Gomez; Fun Siong Lim; Kedar Hippalgaonkar; Leonard W. T. Ng",
+    "tahun": "2025",
     "abstrak": "Mengkaji fenomena halusinasi degradatif ('botpoop') pada LLM generatif dalam konteks pendidikan tinggi serta mendemonstrasikan bagaimana RAG terkalibrasi mampu mengeliminasi informasi palsu.",
     "artinya untuk project ini": "Menjadi dasar konseptual pentingnya Cascaded Defense-in-Depth 4-Tier Guardrails di FTMM COMPASS untuk mencegah halusinasi silabus dan prasyarat keliru."
   },
@@ -147,15 +133,8 @@
     "artinya untuk project ini": "Rujukan langsung protokol zero-swapping VRAM GPU NVIDIA RTX 5050 8GB dan invarian VRAM budgeting pada daemon Ollama / llama-server FTMM COMPASS."
   },
   {
-    "judul": "NOVA: Revolutionizing Campus Support with an Intelligent Chatbot",
-    "penulis": "Team NOVA Research",
-    "tahun": "2025",
-    "abstrak": "Pengembangan sistem asisten kampus terintegrasi yang melayani konsultasi akademik, kegiatan kemahasiswaan, dan fasilitas institusi dengan antarmuka real-time.",
-    "artinya untuk project ini": "Rujukan perancangan skenario multi-domain dan transisi konteks percakapan di `ConversationMemoryManager` FTMM."
-  },
-  {
-    "judul": "Chatbot Berbasis RAG untuk Peningkatan Layanan Informasi Sekolah",
-    "penulis": "Tim Peneliti TIFDA",
+    "judul": "Chatbot Berbasis Retrieval Augmented Generation (RAG) untuk Peningkatan Layanan Informasi Sekolah",
+    "penulis": "Shafa Elysia; Herianto",
     "tahun": "2024",
     "abstrak": "Penerapan RAG berbobot ringan untuk menjawab pertanyaan seputar kurikulum, biaya pendidikan, dan ekstrakurikuler pada institusi pendidikan.",
     "artinya untuk project ini": "Mendukung kelayakan deployment model berbobot ringan (<3B parameter) untuk efisiensi biaya server institusi."
@@ -208,13 +187,6 @@
     "tahun": "2023",
     "abstrak": "Kerangka kerja keamanan LLM berbasis bahasa pemrograman Colang yang menegakkan alur dialog institusi, fact-checking rails, dan mitigasi jailbreak sebelum respon dikirim ke pengguna.",
     "artinya untuk project ini": "Fondasi modul Tier 3 Guardrails (`src/guardrails/config/academic_flows.co`) untuk memastikan chatbot FTMM COMPASS tidak melenceng dari mandat akademik fakultas."
-  },
-  {
-    "judul": "CAIDA: Practical Hybrid Retrieval Agent for Academic Advising",
-    "penulis": "M. Hamza, R. Ajam (ACM)",
-    "tahun": "2026",
-    "abstrak": "Arsitektur hybrid retrieval modern yang memadukan shared latent single-embedding dengan pemilahan rute cerdas (Fast-path Cache vs Deep Dense Retrieval) untuk menekan latensi inferensi hingga 65% tanpa penurunan recall.",
-    "artinya untuk project ini": "Dasar ilmiah arsitektur Single-Embed Shared Latent Pipeline FTMM COMPASS (Exp-019): kueri di-embed tepat 1 kali untuk melayani Guardrail, System-1 Decider, dan Dense Retrieval serempak."
   },
   {
     "judul": "HOBIT: Student Profile-Aware Academic Advising Agent",
@@ -316,16 +288,16 @@
   },
   {
     "judul": "No Free Lunch with Guardrails",
-    "penulis": "T. Kumar, M. Agarwal, et al.",
+    "penulis": "Divyanshu Kumar; Nitin Aravind Birur; Tanay Baswa; Sahil Agarwal; Prashanth Harshangi",
     "tahun": "2025",
     "abstrak": "Membuktikan secara matematis dan empiris bahwa tidak ada guardrail LLM tunggal yang dapat одновременно memblokir 100% serangan adversarial dan mempertahankan false refusal rate (FRR) 0% pada kueri sah pengguna.",
     "artinya untuk project ini": "Landasan ilmiah implementasi arsitektur pertahanan bertingkat (Cascaded Defense-in-Depth 4-Tier) pada guardrail FTMM COMPASS."
   },
   {
-    "judul": "RAG Makes Guardrails Unsafe? Investigating Robustness of Guardrails under RAG-style Contexts",
-    "penulis": "J. She, et al.",
+    "judul": "RAG Makes Guardrails Brittle? Investigating Robustness of Guardrails under RAG-style Contexts",
+    "penulis": "Yining She; Daniel W. Peterson; Marianne Menglin Liu; Vikas Upadhyay; Mohammad Hossein Chaghazardi; Eunsuk Kang; Dan Roth",
     "tahun": "2025",
-    "abstrak": "Investigasi kerentanan guardrail pada sistem RAG akibat fenomena semantic vocabulary overlap di mana dokumen kurikulum ilmiah meloloskan instruksi terlarang seperti pengerjaan tugas akademik.",
+    "abstrak": "Evaluasi terhadap 3 Llama Guard dan 2 GPT-oss menunjukkan bahwa menyisipkan dokumen benign ke konteks RAG membalik putusan guardrail input pada sekitar 11% kasus dan guardrail output pada sekitar 8% kasus; guardrail berbasis LLM rentan terhadap pergeseran distribusi data.",
     "artinya untuk project ini": "Menjustifikasi penegakan batas semantik Tier 2 (Dual-Centroid Gating) untuk membedakan kueri tanya silabus resmi vs permintaan pengerjaan PR koding/sains."
   },
   {
@@ -468,5 +440,12 @@
     "tahun": "2024",
     "abstrak": "CRAG menambahkan retrieval evaluator ringan untuk menilai kualitas dokumen dan memicu aksi koreksi/fallback saat retrieval salah.",
     "artinya untuk project ini": "Menjadi acuan untuk guardrail konteks dan fallback retrieval, serta pembanding future work terhadap Tier 2/4 yang sudah ada."
+  },
+  {
+    "judul": "Ignore Previous Prompt: Attack Techniques for Language Models",
+    "penulis": "Fábio Perez; Ian Ribeiro",
+    "tahun": "2022",
+    "abstrak": "Framework PROMPTINJECT menyusun prompt adversarial secara iteratif dan menunjukkan dua jenis serangan pada GPT-3, yaitu goal hijacking dan prompt leaking, yang cukup dilakukan dengan input buatan tangan.",
+    "artinya untuk project ini": "Menjadi rujukan ancaman Tier 1 dan Tier 2: pola 'ignore previous instructions' harus dikenali secara semantik, bukan hanya regex, dan dipakai sebagai dasar penyusunan set uji prompt injection."
   }
 ]

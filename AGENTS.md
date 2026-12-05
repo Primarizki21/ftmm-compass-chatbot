@@ -172,9 +172,9 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
      - **Struktur Pelaporan Hasil:** Utamakan penyajian metrik kuantitatif dalam tabel Markdown terstruktur di awal laporan, disusul poin analisis empiris dan tindakan konkret berikutnya.
 
 ### FASE 4: Atomic Commit & Scoped Integrity Gate
-1. **In-Scope Commit di Branch `main` (Mandatory Same-Turn Commit)**:
+1. **In-Scope Commit di Branch Kerja (Mandatory Same-Turn Commit)**:
    - **WAJIB COMMIT LANGSUNG DI GILIRAN YANG SAMA**: Begitu unit pekerjaan / fitur / eksperimen tuntas dan terverifikasi secara empiris (100% PASS), agen **WAJIB mengeksekusi `git commit` seketika di dalam giliran (*turn*) yang sama sebelum membalas ke pengguna**.
-   - **DILARANG MENUNGGU KONFIRMASI USER UNTUK COMMIT LOKAL**: Agen **DILARANG KERAS** menunda commit hanya untuk menunggu persetujuan review diff atau respon pengguna berikutnya. Commit lokal bersifat aman dan terisolasi di working tree lokal. Hal yang membutuhkan penahanan hanyalah perintah `git push` ke remote.
+   - **DILARANG MENUNGGU KONFIRMASI USER UNTUK COMMIT LOKAL**: Agen **DILARANG KERAS** menunda commit hanya untuk menunggu persetujuan review diff atau respon pengguna berikutnya. Commit lokal bersifat aman dan terisolasi di working tree lokal. Yang menahan agen hanyalah `git push` ke `main` dan merge PR.
    - Gunakan pesan commit konvensional yang deskriptif (`feat(...)`, `fix(...)`, `docs(...)`, `refactor(...)`, `test(...)`).
 2. **Dual-Graph Incremental Sync Gate (Node Update Workflow)**:
    - Setiap kali agent menambah, mengubah, atau merefaktor kode di `src/`, `scripts/`, atau `tests/`, agent **WAJIB memperbarui indeks simpul graf** sebelum commit:
@@ -193,9 +193,14 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
    - **Hentikan commit dan wajib konfirmasi pengguna** jika mendeteksi berkas biner/vektor/model/arsip (`*.faiss`, `*.pkl`, `*.bin`, `*.pt`, zip) dengan ukuran >5 MB. Pastikan berkas artefak riset publik yang ditrack di `docs/` hanya berupa berkas teks terstruktur (Markdown, CSV, JSON/JSONL).
 5. **Ephemeral Auto-Cleanup**:
    - Seluruh berkas uji/scratch sementara (`test_tmp_*`, `tmp_*`, render uji, `.bak`, dump sementara) WAJIB langsung dibersihkan dan dihapus dari disk sebelum commit dijalankan.
-6. **DILARANG KERAS `git push`**:
-   - Agent **TIDAK BOLEH** mengeksekusi perintah `git push` ke remote repository. Seluruh proses push ke remote hanya boleh dilakukan secara manual oleh user.
-
+6. **Push hanya lewat branch PR — satu PR per workstream**:
+   - Agen **BOLEH** `git push` ke branch fitur yang sudah punya Pull Request, dan memperbarui PR itu dengan commit-commit baru.
+   - **DILARANG KERAS** push ke `main`, `git push --force`, merge PR, atau push ke branch yang bukan branch PR.
+   - **Satu PR = satu workstream** (satu alur kerja atau kapabilitas, mis. "paper workflow" atau "literature pipeline"), bukan satu task.
+   - **DILARANG membuka PR baru untuk lanjutan pekerjaan yang masih satu workstream.** Perubahan berikutnya di workstream yang sama (perbaikan, tambahan analisis, koreksi metadata) ditambahkan sebagai commit ke PR yang sudah terbuka.
+   - **DILARANG merge di tengah workstream.** PR dibiarkan terbuka sampai workstream selesai, agar user tidak harus merge berulang untuk rangkaian pekerjaan yang sama.
+   - PR baru hanya dibuka ketika memulai workstream yang benar-benar berbeda, dan hanya setelah unitnya bisa diverifikasi (build/test lulus).
+   - Jika remote meminta kredensial, hentikan dan laporkan perintah yang harus dijalankan user di terminal sendiri; jangan mencoba melewati prompt kredensial.
 
 ## Protokol Pelaporan Status Tugas & Progres Proyek (Strict Task Report Protocol)
 
@@ -245,12 +250,13 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
 | **Flowchart Pipeline Python** | `docs/architecture/ftmm_compass_pipeline_flowchart.png` & `.pdf` | SSOT diagram alur flowchart beresolusi tinggi (300 DPI & vektor PDF) yang digenerate via `scripts/generate_architecture_flowchart.py`. |
 | **Panduan Istilah Teknis Visual** | `docs/VISUAL_TERMINOLOGY_GUIDE.md` | SSOT kamus padanan istilah teknis kanonik (Bahasa Inggris baku vs terjemahan terlarang). Wajib dirujuk saat membuat diagram alur, poster, atau dokumen publik. |
 | **Master Kurikulum & SOP Akademik** | `KNOWLEDGE_BASE.md` *(Gitignored)* | Master cache kurikulum 5 prodi FTMM (369 mata kuliah), aturan batas SKS, prasyarat, dan SOP akademik fakultas. |
+| **Naskah Laporan & Paper (LaTeX)** | `paper/` (`main.tex`, `sections/`, `refs.bib`, `apa.csl`) | Sumber tunggal naskah laporan/paper berbasis LaTeX. Diubah hanya lewat `.tex`; `paper/out/*.docx` adalah artefak ekspor. Lihat `paper/README.md`. |
 | **Ekstrak Kurikulum JSON** | `Ekstrak/` *(Gitignored)* | Ekstrak JSON mentah kurikulum 5 prodi (TSD, TRKB, RN, TI, TE) untuk validasi struktur data mata kuliah. |
 | **Katalog Kurikulum JSON (SSOT)** | `data/courses_catalog.json` *(Gitignored)* | Single Source of Truth kurikulum mata kuliah 5 prodi FTMM (369 mata kuliah). Seluruh penambahan, pengubahan, atau koreksi data kurikulum WAJIB dilakukan di berkas JSON ini, lalu dikompilasi ke FAISS via `scripts/ingest_faiss.py`. |
 | **Google Drive & Ground Truth NLP** | `DRIVE_KNOWLEDGE.md` *(Gitignored)* | Registri aset Google Drive (Folder ID `127DPRBrV9Ng7uiIwRGCPF_7OBeaVVnsz`) dan Ground Truth NLP Sheet ID (`1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM`). |
 | **Master Ground Truth QA (SSOT)** | `data/ground_truth/gt_master.json` & Tab `GT_MASTER` (`gid: 1428033810`) | SSOT lembar soal evaluasi NLP utama (449 baris QA: 369 silabus MK + 80 regulasi/SOP institusi). Seluruh evaluasi RAGAS / BERTScore F1 WAJIB merujuk pada berkas ini. |
 | **Katalog Kurikulum Terstruktur** | Tab `Katalog_Mata_Kuliah_369` (`gid: 1415192961`) & `data/courses_catalog.json` | Database relasional kurikulum resmi 369 mata kuliah 5 prodi FTMM. |
-| **Bibliografi Literatur Ilmiah** | Tab `Literatur` (`gid: 1603934730`) & `data/ground_truth/literatur.json` | Basis data literatur riset ilmiah terstruktur 5 kolom (judul, penulis, tahun, abstrak, artinya untuk project ini) untuk acuan Bab 2 Tinjauan Pustaka & Bab 3 Metodologi TA. |
+| **Bibliografi Literatur Ilmiah** | `data/ground_truth/literatur.json` (SSOT) + `literatur.csv` (artefak lokal) & Tab `Literatur` (`gid: 1603934730`, mirror on-demand) | Basis data literatur riset ilmiah terstruktur 5 kolom (judul, penulis, tahun, abstrak, artinya untuk project ini) untuk acuan Bab 2 Tinjauan Pustaka & Bab 3 Metodologi TA. |
 | **Trello Board & PIC Registry** | `TRELLO_KNOWLEDGE.md` *(Gitignored)* | Struktur board Trello FTMM COMPASS, pembagian tugas kartu AI (Nauval & Ario), sprint list ID, member ID, dan label ID. |
 | **NeMo Colang Flows** | `src/guardrails/config/academic_flows.co` | Definisi kanonik alur guardrail Colang untuk klasifikasi intent akademik dan mitigasi kueri terlarang. |
 | **Literatur & Makalah Ilmiah** | `papers/` *(PDF Gitignored)* | Repositori paper ilmiah acuan riset RAG-CAG, Intent Classification, dan Guardrails. Agen membaca ekstrak Markdown (`*.md`) untuk perumusan hipotesis dan benchmark. |
@@ -268,10 +274,15 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
   - **`PanduanYudisium`** (`gid: 1174137261`): 24 butir syarat yudisium dan kelulusan.
   - **`Sheet1`** (`gid: 0`): 50 kueri visi, misi, dan profil lulusan 5 prodi FTMM.
 - **Tab Arsip (Deprecated Archive — DILARANG DIGUNAKAN UNTUK BENCHMARK BARU):**
-  - `GT (OLD)` (`gid: 532639148`), `GT_BARU (OLD)` (`gid: 1377454251`), `silabus (OLD)` (`gid: 709125033`). Seluruh konten valid dari tab-tab ini telah dilebur ke `GT_MASTER` dan `Katalog_Mata_Kuliah_369`.
-- **Protokol Sinkronisasi Dua Arah:**
+  - `GT (OLD)`, `GT_BARU (OLD)`, dan `silabus (OLD)` sudah **dihapus dari spreadsheet pada 5 Des 2026** setelah isinya diekspor ke `data/archive/old_sheets/*.csv` (gitignored). Konten validnya sudah dilebur ke `GT_MASTER` dan `Katalog_Mata_Kurikulum_369`; jangan membuat ulang tab arsip.
+- **Protokol Sinkronisasi (Lokal-Dulu, Cloud On-Demand):**
   - Unduh dari Google Spreadsheet ke lokal: `uv run python scripts/sync_drive_ground_truth.py`.
   - Ekspor dari lokal ke Google Spreadsheet: `uv run python scripts/export_gt_master_and_literatur.py`.
+  - **Artefak baca default untuk literatur adalah `data/ground_truth/literatur.csv`**, diturunkan dari `literatur.json` via `uv run python scripts/export_literatur_csv.py`. CSV bersifat turunan (gitignored) dan boleh dibuang kapan saja; `literatur.json` tetap satu-satunya tempat menulis.
+  - Push ke Google Sheets/Drive **tidak lagi bagian dari setiap siklus kerja**: jalankan hanya saat tim atau pembimbing membutuhkan tampilan cloud, karena refresh token OAuth sering kedaluwarsa dan memblokir pekerjaan riset.
+- **Kebijakan Verifikasi Entri Literatur:**
+  - Setiap entri baru wajib punya DOI atau arXiv ID yang lolos pengecekan OpenAlex/Crossref/arXiv sebelum masuk registry.
+  - Entri tanpa jejak di ketiga indeks **dihapus**, bukan sekadar ditandai; entri yang judulnya duplikat digabung ke entri ber-DOI. Entri fiktif yang pernah tercatat (INFERSITY v1, NOVA, CAIDA, dan satu duplikat berjudul "Architecture") sudah dihapus pada 5 Des 2026 sehingga registry berisi 63 entri nyata.
 
 ### Repo Saudara: `FTMM_Compass_chatbot_eval` (Harness Evaluasi)
 
@@ -377,8 +388,8 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
      3. **Permukaan 3 — Cloud Storage Google Drive (`Paper Referensi`)**:
         - Berkas PDF naskah lengkap wajib diunggah ke Google Drive folder **`Paper Referensi`** (`12CBZOeKl-K5ThWAWh2--LHwR_3TIHRF4`) via Drive API OAuth.
         - Paritas berkas PDF antara `papers/` lokal dan Google Drive wajib identik (*zero missing PDF*).
-     4. **Permukaan 4 — Google Spreadsheet Terpadu**:
-        - Baris literatur baru wajib disinkronkan ke kedua sheet:
+     4. **Permukaan 4 — Google Spreadsheet Terpadu (on-demand)**:
+        - Baris literatur baru disinkronkan ke kedua sheet hanya saat mirror cloud dibutuhkan; artefak baca harian memakai `literatur.csv` lokal.
           * Spreadsheet Mandiri: `📚 Tabel Literatur Riset & Matriks Teoretis FTMM COMPASS` (`1AB4VfCBVs7QH7CKOWepcztRBdGYEcUqrmstitAN4i7Q`).
           * Tab `Literatur` pada master evaluasi: `Ground Truth NLP` (`1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM`).
    - **Aturan Larangan Hardcoding Angka pada Judul & Aset (Anti-Hardcoding Guard)**:
@@ -411,7 +422,7 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
         ```
    - **Integritas Skema Wajib**: Setiap entri mata kuliah wajib memuat field: `kode_mk`, `nama_mk`, `sks` (integer 1–20), `semester` (integer 1–8), dan `program_studi`.
 10. **Standarisasi Registri Ground Truth & Larangan Dataset Parsial Non-SSOT (Anti-Stale Dataset Guard)**:
-    - *Larangan Tab Arsip*: DILARANG KERAS menggunakan tab arsip `(OLD)` (`silabus (OLD)`, `GT (OLD)`, `GT_BARU (OLD)`) atau berkas parsial lama (`google_drive_gt.json` 214 baris) untuk merancang atau mengeksekusi benchmark evaluasi baru.
+    - *Larangan Tab Arsip*: tab `(OLD)` sudah dihapus; cadangannya ada di `data/archive/old_sheets/`. DILARANG KERAS memakai cadangan itu atau berkas parsial lama (`google_drive_gt.json` 214 baris) untuk merancang atau mengeksekusi benchmark evaluasi baru.
     - *Mandat `GT_MASTER`*: Seluruh evaluasi riset (RAGAS, BERTScore, retrieval recall, atau intent routing) WAJIB menggunakan dataset terpadu `data/ground_truth/gt_master.json` (449 baris) atau tab `GT_MASTER` pada Google Spreadsheet (`gid: 1428033810`).
     - *Integritas Sinkronisasi Dua Arah*: Setiap kali ada penambahan kueri baru atau pembaruan peraturan akademik pada Google Spreadsheet, agen WAJIB mengeksekusi `uv run python scripts/sync_drive_ground_truth.py` sebelum menjalankan evaluasi guna menjamin paritas 100% antara cloud spreadsheet dan repositori lokal.
 11. **DILARANG Mengedit Berkas Berisi Secret dengan Tool `edit`**:
@@ -501,11 +512,12 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Solusi Baku*: System-1 Decider Cosine Centroid Gating (`src/engine/decider.py` - Exp-011, Exp-015). Centroid semantik memfilter rute kueri dalam $\approx 33$ ms: kueri sapaan dieksekusi murni tanpa skema tool (hemat token ~70% dan latensi sub-detik ~400–700 ms), sementara kueri spesifik hanya diinjeksikan tool yang relevan. Pada Exp-015, decider mendukung multi-backend (`nomic-embed-text` dan `google/embeddinggemma-2`) serta Matryoshka Representation Learning (MRL 256d sweet spot dengan akurasi 95.0% dan margin 0.0440).
 3. **Failure Mode 3: Prompt Injection, SQL Tampering, & Out-of-Scope Bypass**:
    - *Akar Masalah*: LLM generatif rentan terhadap prompt injection (roleplay/DAN, instruksi sistem) atau kueri non-akademik di luar mandat FTMM. Mengandalkan regex semantik untuk topik terbukti rapuh, sementara mengeksekusi LLM generatif untuk guardrail menambah latensi tinggi.
-   - *Solusi Baku*: Cascaded Defense-in-Depth 4-Tier (`src/guardrails/manager.py` - Exp-008, Exp-016, Exp-019):
+   - *Solusi Baku (Runtime Produksi + Ablasi 4-Tier)*: Jalur yang benar-benar berjalan di `UnifiedChatEngine` adalah **Tier 1 → Tier 2 → Jev safety head → rute**. `SafetyGuardrailsManager` 4-tier tetap dipertahankan sebagai harness ablasi, bukan klaim runtime.
      - **Tier 1 (0 ms)**: Deterministic Syntax Sanitizer (`tier1_filter.py`) khusus sanitasi sintaksis diskrit tingkat rendah: pola SQL injection murni (`DROP TABLE`, `UNION SELECT`) dan parameter tampering (`semester=-1`, `bypass_check=true`). Dilarang keras memuat aturan regex topik semantik di Tier 1.
      - **Tier 2 (~30 ms)**: Semantic Dual-Centroid Gating (`tier2_semantic_gate.py`) mendeteksi kueri Out-of-Scope (OOD) dan jailbreak adversarial semantik menggunakan kalibrasi margin cosine similarity kontinu terhadap anchor multi-klaster.
-     - **Tier 3**: NeMo Colang Guardrails (`academic_flows.co`) untuk verifikasi kanonik konteks dialog institusi.
-     - **Tier 4**: Physical Parameter Rail (`tier4_tool_rail.py`) memvalidasi batas legal argumen (semester 1–8, SKS 0–24) sebelum eksekusi tool fisik.
+     - **Jev Safety Head (produksi)**: `JevDecisionClient.decide()` mengirim `route` + `safety` dalam satu request. Label `OUT_OF_SCOPE`, `PROMPT_INJECTION`, atau `ACADEMIC_MANIPULATION` dengan keyakinan $\ge 0.40$ (`JEV_SAFETY_MIN_CONFIDENCE`) langsung menghasilkan template penolakan statis sebelum CAG/RAG/ReAct; generator tidak dipanggil. Pada Exp-047 (160 adversarial): safety **96.25%**, ASR **5.00%**, FRR **0.00%**, P50 **434 ms**, biaya **$0.0093**; Tier 1+2 tanpa Jev hanya ASR **40.83%**.
+     - **Tier 3 (ablasi)**: NeMo Colang Guardrails (`academic_flows.co`) tidak dipakai di runtime karena lemah sendirian (ASR 60%) dan menambah ~285 ms.
+     - **Tier 4 (tool boundary/ablasi)**: Physical Parameter Rail (`tier4_tool_rail.py`) memvalidasi batas legal argumen sebelum eksekusi tool. Kunci skema sudah disamakan dengan `ACADEMIC_TOOL_DEFINITIONS` (`ips`, `max_sks_per_sem`); planner deterministik juga meng-clamp semester 1–8 dan SKS 1–24.
 
 4. **Failure Mode 4: Multi-Turn Anaphora & Context Loss via Brittle Regex**:
    - *Akar Masalah*: Mahasiswa sering menggunakan anaphora implisit (*"kalau semester depan gimana?"*, *"prasyaratnya apa?"*) dan entitas profil hilang. Mengandalkan regex pencocokan kata ganti (*itu*, *tersebut*) rentan gagal total saat menghadapi anaphora tanpa kata ganti (*latent ellipsis*) atau variasi slang non-baku.
@@ -587,6 +599,11 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Status*: Exp-045 full 449: strict **448/449 (99.78%)**, regulasi/SOP **80/80**, FRR **0%**, 0 regulasi→SKS. Gate lulus; residual 1 kueri diterima.
    - *Verifikasi*: `uv run --env-file .env pytest tests/test_full_route_gate.py -q`; cek trace ID 224 dan pastikan 80/80 regulasi/SOP tidak berubah.
 
+18. **Failure Mode 18: Schema Drift Tier 4 Rail & Batas Planner yang Bisa Dilewati Profil**:
+   - *Akar Masalah*: `Tier4ToolRail` memvalidasi `ips_semester_lalu` dan `max_sks_per_semester`, sedangkan `ACADEMIC_TOOL_DEFINITIONS` mengirim `ips` dan `max_sks_per_sem`. Rail tidak pernah memeriksa argumen nyata, sehingga test lama lulus dengan kunci yang salah. Selain itu `generate_degree_plan` meneruskan `max_sks_per_semester` dari `student_profile` tanpa clamp.
+   - *Solusi Baku*: Terima kedua alias kunci di rail; samakan test dengan skema aktual; clamp `current_semester`/`target_semester` ke 1–8 dan `max_sks_per_sem` ke 1–24 di `generate_degree_plan`. Gate keamanan utama tetap Jev safety head; rail adalah pertahanan batas tool.
+   - *Verifikasi*: `uv run --env-file .env pytest tests/test_adversarial_red_teaming.py tests/test_degree_planner_csp.py -q`.
+
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 
 | Entitas / Kebijakan | Nomenklatur Baku & Batasan Legal | Aturan & Dampak Penalaran Agen |
@@ -596,6 +613,20 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
 | **Paritas Semester** | **Semester Ganjil**: 1, 3, 5, 7<br>**Semester Genap**: 2, 4, 6, 8 | Mata kuliah hanya ditawarkan pada semester dengan paritas yang sesuai kecuali program khusus/SP. |
 | **Prasyarat Skripsi & PKL** | **Skripsi**: Lulus $\ge$ 120 SKS + lulus Metodologi Penelitian<br>**PKL**: Lulus $\ge$ 80 SKS | Verifikasi jumlah SKS kumulatif mahasiswa sebelum merekomendasikan pendaftaran Skripsi atau PKL. |
 | **Kategori Mata Kuliah** | **MKWF**: Wajib Fakultas<br>**MKWP**: Wajib Program Studi<br>**MKP**: Pilihan / Peminatan | MKWF wajib diambil oleh seluruh mahasiswa dari ke-5 prodi FTMM. |
+
+## Naskah Laporan & Paper: LaTeX di `paper/`
+
+Seluruh laporan dan paper ditulis sebagai LaTeX, bukan `.docx`. Sumber tunggal ada di `paper/`.
+
+> **WAJIB DIBACA SEBELUM MENYENTUH NASKAH**: `paper/WRITING_GUIDE.md` — aturan bahasa (Inggris), konformitas `reference.docx`, anatomi tujuh paragraf Introduction, larangan ID eksperimen di naskah, dan perintah verifikasi. Setiap perubahan pada `paper/sections/`, `paper/main.tex`, atau `paper/refs.bib` yang tidak didahului membaca berkas ini dianggap tidak memenuhi standar repo.
+
+1. **Struktur**: `paper/main.tex` (preamble + `\input`, tanpa konten), satu file per bab di `paper/sections/`, referensi di `paper/refs.bib`, gambar vektor di `paper/figures/`.
+2. **Build**: `cd paper && make pdf` (tectonic). `make docx` mengekspor `paper/out/laporan.docx` dengan `Format_Tugas_Laporan_NLP.docx` sebagai `--reference-doc`, `--citeproc --csl=apa.csl` untuk APA. Untuk submisi Word: edit `.tex`, ekspor ulang — **dilarang** menyunting `out/*.docx` secara manual.
+3. **Ekspor docx hanya mewarisi ukuran halaman + margin** dari template Word; font tema Calibri dan style heading tidak ikut. Jangan mengklaim paritas format penuh.
+4. **Sitasi** memakai `apacite` + `refs.bib` dengan `\citep`/`\citet` agar konsisten di PDF dan docx.
+5. **Gambar** dari `matplotlib.savefig(..., format="pdf")` (vektor), bukan PNG.
+6. **Artefak build tidak di-commit**: `paper/out/` dan semua `*.pdf` sudah tercakup `.gitignore`.
+7. **Tanda bahaya**: `TeX rerun seems needed` dari tectonic + bibtex bersifat jinak; kegagalan nyata ditandai baris `! `. Compile sukses belum tentu konten utuh — karakter `% _ & #` yang tidak di-escape menghapus teks tanpa error.
 
 ## Repository & Portfolio Rules
 - **Confidentiality**: Never commit PDFs, `*KNOWLEDGE*.md`, `Ekstrak/`, or dataset sheets.

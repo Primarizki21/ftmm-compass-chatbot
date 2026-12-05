@@ -33,7 +33,7 @@
 
 ## 3. Invarian Hardware
 
-- **Peak VRAM Terpakai:** `903.0 MiB`
+- **VRAM Akhir Run:** `903.0 MiB` (puncak pembacaan per kueri: `1044.0 MiB`)
 - **WSL2 Swap Used:** `2.0 MiB`
 - **Mode Runtime:** generator hosted `opencode`; embedding lokal `nomic-embed-text-v2-moe`; tidak ada generator lokal yang dimuat.
 
@@ -44,7 +44,7 @@
 1. **Sinergi Hybrid RAG-CAG:** CAG menangani 80 butir regulasi/SOP; FAISS dense retrieval menangani 369 silabus kurikulum.
 2. **Decoupled tool routing:** Jev menentukan rute dan tool; 369 giliran dijawab tool deterministik (0 token), 80 giliran memakai generator.
 3. **FRR terkendali:** 0.00% di bawah ambang 3%; nol false refusal pada seluruh kueri akademik.
-4. **Beban hardware:** generator hosted memindahkan VRAM generator; peak VRAM terukur 903.0 MiB.
+4. **Beban hardware:** generator hosted memindahkan VRAM generator; nilai akhir VRAM 903.0 MiB; puncak pembacaan per kueri 1044.0 MiB.
 
 
 > Catatan: kualitas generasi bukan objek klaim riset; metrik utama adalah routing dan retrieval.

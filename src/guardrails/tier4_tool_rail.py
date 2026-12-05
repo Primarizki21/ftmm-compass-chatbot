@@ -49,7 +49,7 @@ class Tier4ToolRail:
             )
 
         if tool_name == "calculate_sks_limit":
-            ips = args.get("ips_semester_lalu")
+            ips = args.get("ips", args.get("ips_semester_lalu"))
             if ips is not None:
                 try:
                     ips_val = float(ips)
@@ -84,7 +84,7 @@ class Tier4ToolRail:
                         error=f"Format semester tidak valid: {target_sem}",
                     )
 
-            max_sks = args.get("max_sks_per_semester")
+            max_sks = args.get("max_sks_per_sem", args.get("max_sks_per_semester"))
             if max_sks is not None:
                 try:
                     sks_val = int(max_sks)

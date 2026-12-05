@@ -28,6 +28,7 @@ knowledge_base_riset_chatbot_rag_cag_intent_classification.md*
 guardrails_untuk_chatbot.md*
 *:Zone.Identifier
 data/raw/
+paper/out/
 DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 TRELLO_KNOWLEDGE.md
@@ -92,3 +93,8 @@ htmlcov/
 .DS_Store
 *.swp
 Thumbs.db
+paper/*.blg
+paper/*.bbl
+paper/*.aux
+paper/*.log
+paper/*.out

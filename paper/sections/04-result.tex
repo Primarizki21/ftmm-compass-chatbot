@@ -1,0 +1,251 @@
+\section{Result}
+\label{sec:result}
+
+Before the component results, the corpus itself shapes what the numbers can mean (Figure~\ref{fig:corpus}). Of the 449 items, 369 (82.2\%) are syllabus items and 80 (17.8\%) are regulation or procedure items. Within the syllabus stratum, compulsory courses (297) outnumber electives (72) by more than four to one, and the programme distribution is uneven, from 96 items in Electrical Engineering to 54 in Industrial Engineering. An aggregate score would therefore be dominated by syllabus items, and the regulation stratum, where caching is the better fit, would contribute less than a fifth of the total. Every metric in this section is reported per stratum for that reason.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{eda_corpus.png}
+\caption{Composition of the evaluation corpus. Left: items by source type. Right: syllabus items per study programme.}
+\label{fig:corpus}
+\end{figure}
+
+\subsection{Dense Retrieval on 369 Courses}
+
+On the 369 syllabus items, the dense retriever reaches Hit@1 95.66\%, Hit@3 99.73\%, and Hit@5 99.73\%. MRR 0.9765 and nDCG@5 0.9819 indicate that the relevant result is usually ranked first. FAISS search latency is 183.79 ms at P50. Table~\ref{tab:ir} summarises the results. With only one item failing to place the target course code in the top three, the index and the embedding model can be considered adequate for the syllabus workload.
+
+\begin{table}[H]
+\centering
+\caption{Dense retriever performance on 369 courses.}
+\label{tab:ir}
+\begin{tabular}{lc}
+\toprule
+Metric & Value \\
+\midrule
+Hit@1 & 95.66\% \\
+Hit@3 & 99.73\% \\
+Hit@5 & 99.73\% \\
+MRR & 0.9765 \\
+nDCG@5 & 0.9819 \\
+P50 latency & 183.79 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Routing on Regulations, the Syllabus Sample, and the Full Corpus}
+
+Initial routing on the 80 regulation and procedure items yields 93.75\% accuracy and 6.25\% FRR: five queries are misrouted to \texttt{SKS\_CALCULATION} and five legitimate queries are blocked by Tier 2, so only 70 of the 80 items pass intact. After the Tier 2 anchors are expanded and the Jev criteria are given regulation precedence for MBKM, internships, legalisation, and early graduation, accuracy becomes 100\% with 0\% FRR. This fix uses no per-query regex; it widens semantic coverage and adds precedence rules to the decision model.
+
+On the 100-item syllabus sample balanced at 20 per study programme, every query is routed strictly to \texttt{COURSE\_DISCOVERY}, with no false refusal, no \texttt{SKS\_CALCULATION}, and no \texttt{FALLBACK\_ALL}. Routing latency is 566.71 ms at P50 and 767.63 ms at P95. On all 449 items in routing-only mode, strict accuracy is 448/449 (99.78\%) with 0\% FRR. The only error is the internship syllabus query (KLT301), which mentions study load, prerequisites, and learning outcomes and is therefore routed to \texttt{REGULATION\_SOP} with confidence 0.71 in routing-only mode (0.74 end-to-end). No regulation or procedure query is misrouted to \texttt{SKS\_CALCULATION}.
+
+Table~\ref{tab:routing} summarises the evolution of the gate. The 0.32 ms fallback figure is not comparable with the other rows because Jev is deliberately forced to fail in order to exercise the fallback path; that latency covers only retrieval classification, not the Jev call.
+
+\begin{table}[H]
+\centering
+\caption{Evolution of the routing gate across evaluation scopes. The fallback row forces Jev to fail; its latency covers retrieval classification only.}
+\label{tab:routing}
+\begin{tabular}{lrrrr}
+\toprule
+Stage & $n$ & Accuracy & FRR & P50 (ms) \\
+\midrule
+Regulation/procedure & 80 & 100.00\% & 0.00\% & 621.32 \\
+Retrieval fallback & 80 & 100.00\% & 0.00\% & 0.32 \\
+Syllabus sample & 100 & 100.00\% & 0.00\% & 566.71 \\
+Routing-only & 449 & 99.78\% & 0.00\% & 592.68 \\
+End-to-end & 449 & 99.78\% & 0.00\% & 505.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Six-Class Routing Probe}
+
+Routing over the 449-item corpus is a two-class decision, because every item is either a syllabus or a regulation query. The six-class behaviour is measured on the separate 92-item probe described in the methods. On that probe, Jev reaches 96.74\% accuracy and a macro F1 of 0.9782, with 89 of 92 items correct. Table~\ref{tab:perclass} reports precision, recall, and F1 per class, and Figure~\ref{fig:confusion} reports the confusion matrix.
+
+Three errors occur. One credit-calculation query is routed to \texttt{REGULATION\_SOP}, one regulation query to \texttt{SKS\_CALCULATION}, and one regulation query falls back after a decision failure. The four remaining classes lose no item, and every predicted class is reached only by its own queries, so the confusion is confined to the two classes whose subject matter overlaps.
+
+\begin{table}[H]
+\centering
+\caption{Per-class routing performance on the 92-item six-class probe.}
+\label{tab:perclass}
+\begin{tabular}{lrrrr}
+\toprule
+Class & Support & Precision & Recall & F1 \\
+\midrule
+\texttt{CHAT\_ONLY} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{PREREQUISITE} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{SKS\_CALCULATION} & 12 & 0.9167 & 0.9167 & 0.9167 \\
+\texttt{DEGREE\_PLANNING} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{COURSE\_DISCOVERY} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{REGULATION\_SOP} & 32 & 0.9677 & 0.9375 & 0.9524 \\
+\midrule
+Macro average & 92 & 0.9807 & 0.9757 & 0.9782 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{confusion_matrix.png}
+\caption{Confusion matrix on the 92-item six-class probe. \texttt{FALLBACK\_ALL} is a prediction only; it has no expected rows.}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{End-to-End Hybrid on 449 Items}
+
+In the end-to-end evaluation, Hybrid completes 369 of 449 turns through deterministic tools without generator tokens. Only the 80 regulation and procedure turns invoke the generator. Average fact recall is 59.04\%, semantic similarity 0.6349, total latency 220.71 ms at P50 and 5534.59 ms at P95, with an average of 41.7 tokens per turn. Peak VRAM read per query is 1044 MiB, the final run value is 903 MiB, and WSL2 swap is 2.0 MiB. There are no empty-answer errors.
+
+Table~\ref{tab:revalidation} compares this result with the baseline under the same configuration. Routing rises by 1.34 percentage points and FRR falls from 1.34\% to 0\%. Fact recall rises by 0.60 points and semantic similarity by 0.0037. Hit@3 is identical. Routing latency at P50 falls by 88 ms, but total latency at P50 rises by 14 ms because the number of generator turns increases from 77 to 80. The P95 increase is consistent with the generation latency tail: the regulation and procedure path sits around 5.1--5.2 seconds, while the tool path is around 214 ms.
+
+\begin{table}[H]
+\centering
+\caption{Baseline and end-to-end revalidation comparison on 449 items.}
+\label{tab:revalidation}
+\begin{tabular}{lcc}
+\toprule
+Metric & Baseline & Revalidation \\
+\midrule
+Routing accuracy & 98.44\% & 99.78\% \\
+Tier 2 FRR & 1.34\% & 0.00\% \\
+Fact recall & 58.44\% & 59.04\% \\
+Semantic similarity & 0.6312 & 0.6349 \\
+Hit@3 & 99.73\% & 99.73\% \\
+Routing P50 & 593.15 ms & 505.10 ms \\
+Total P50 & 206.40 ms & 220.71 ms \\
+Tokens per turn & 37.8 & 41.7 \\
+Generator turns & 77 & 80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:category} breaks fact recall down by source type. Hybrid is highly efficient on syllabi because answers are produced by tools: P50 around 214 ms and zero tokens. Conversely, regulations and procedures require the generator, so P50 sits around 5.1--5.2 seconds. This pattern explains why average total latency looks low despite a high latency tail: most queries are on the tool path, while the minority of regulation queries absorb the generation cost.
+
+\begin{table}[H]
+\centering
+\caption{Hybrid fact recall and latency by source type on 449 items.}
+\label{tab:category}
+\begin{tabular}{lrrrr}
+\toprule
+Category & $n$ & Fact recall & Semantic & P50 (ms) \\
+\midrule
+Compulsory syllabus & 297 & 62.26\% & 0.6091 & 214.0 \\
+Elective syllabus & 72 & 65.94\% & 0.6174 & 213.1 \\
+Regulation & 62 & 40.61\% & 0.7350 & 5130.4 \\
+Procedure & 18 & 41.93\% & 0.7853 & 5247.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Correct cases follow the opposite pattern. Table~\ref{tab:correct} lists three items with high fact recall and the reason each answer counts as correct. On the syllabus route the tool resolves the search argument to the target course and returns its code, credit load, and prerequisite status, which are the fields the question asks for. On the regulation route the answer reproduces the article number and the numeric rule stated in the reference answer, so the rule text is used rather than reconstructed. The two regulation items score on the token component alone, because their reference answers contain neither a credit figure nor a course code; their distance from 1.0 is therefore token overlap, not a missing rule.
+
+\begin{table}[H]
+\centering
+\caption{Correct cases: what the answer states and why the item counts as correct.}
+\label{tab:correct}
+\begin{tabular}{lp{2.9cm}p{4.4cm}p{4.4cm}}
+\toprule
+Item & Stratum & Answer content & Why the case is correct \\
+\midrule
+AGK101 & Compulsory syllabus & Code, two credits, compulsory status, and absent prerequisite are all listed & Every field the question asks for is present and agrees with the catalogue; the shortfall sits in the token term \\
+Pasal 5.9 & Academic regulation & Fastest study limit 7 semesters, slowest 14, and the obligation to leave after 14 & The article number and both bounds match the reference answer \\
+Pasal 6.2 & Academic regulation & Late KRS entry without a valid reason bars attendance in that semester & The consequence matches the reference answer and is attributed to a specific article \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Six items have zero fact recall (Table~\ref{tab:errors}). All are syllabus queries routed correctly to \texttt{COURSE\_DISCOVERY}, and all have retrieval Hit@3 of 1.0, yet their tool answers omit the target course code. TNM101 appears in every one of the six answers and twice in three of them, which points to search-argument resolution rather than to the dense index. Because the separate retriever evaluation reports Hit@3 of 99.73\%, the failure is attributed to tool selection or argument construction. This finding forms the basis of the error analysis in Section~\ref{sec:discussion}.
+
+\begin{table}[H]
+\centering
+\caption{Items with zero fact recall under Hybrid. All six are routed correctly and all have retrieval Hit@3 of 1.0.}
+\label{tab:errors}
+\begin{tabular}{llrp{6.4cm}}
+\toprule
+Course & Category & Hit@3 & Candidates returned and analysis \\
+\midrule
+MNW401 & Compulsory & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+TEL406 & Elective & 1.0 & TNM102, TNM101; off-target pair, target absent \\
+TES408 & Elective & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+MNK204 & Elective & 1.0 & TNM101, PNJ301; cross-programme candidates, target absent \\
+KMK201 & Elective & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+TEU401 & Elective & 1.0 & SID307, SIA303, TNM101; cross-programme candidates, target absent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pure CAG versus Pure RAG}
+
+Table~\ref{tab:arch} compares the three architectures. Pure RAG leads on fact recall and semantic similarity for syllabi, while Hybrid leads on latency and tokens because most queries never call the generator. On aggregate fact recall, Pure CAG (70.88\%) sits between RAG (81.60\%) and Hybrid (59.04\%). CAG is slower and uses far more tokens than Hybrid; on regulations, CAG remains higher than RAG. The Pure CAG and Pure RAG figures come from the comparison run, while the Hybrid figures come from the final run; all three use the same corpus and generator. The CAG configuration in Table~\ref{tab:arch} uses a more compact static prompt rather than the full 262 chunks as in Table~\ref{tab:cagrag}; the regulation and procedure figures from the two tables therefore must not be compared directly.
+
+\begin{table}[H]
+\centering
+\caption{Architecture comparison on the same corpus and generator. Pure CAG uses a static prompt (core regulations, eight procedures, programme profiles); Pure RAG uses the top three chunks from the 262-chunk index; Hybrid uses the final run. Tokens are counted per turn; Generator is the number of turns that invoke the generative model.}
+\label{tab:arch}
+\begin{tabular}{lrrrrr}
+\toprule
+Architecture & Fact recall & Semantic & P50 (ms) & Tokens & Generator \\
+\midrule
+Pure CAG & 70.88\% & 0.6823 & 4092.6 & 340.0 & 449 \\
+Pure RAG & 81.60\% & 0.8377 & 3358.8 & 256.8 & 449 \\
+Hybrid & 59.04\% & 0.6349 & 220.7 & 41.7 & 80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At category level, Pure RAG is very strong on syllabi: fact recall 94.85\% on compulsory syllabi and 94.71\% on elective syllabi, against 79.57\% and 80.02\% for CAG. Hybrid reaches only 62.26\% and 65.94\% because tool answers are compact lists, so a completeness-based metric penalises the brevity that users actually want. On regulations the order reverses: Hybrid 40.61\%, CAG 29.67\%, and RAG 22.63\%. On procedures, Hybrid 41.93\%, CAG 32.99\%, and RAG 13.67\%. Table~\ref{tab:category-arch} summarises this.
+
+\begin{table}[H]
+\centering
+\caption{Fact recall per category for the three architectures under the Table~\ref{tab:arch} configuration.}
+\label{tab:category-arch}
+\begin{tabular}{lrrrr}
+\toprule
+Category & $n$ & Pure CAG & Pure RAG & Hybrid \\
+\midrule
+Compulsory syllabus & 297 & 79.57\% & 94.85\% & 62.26\% \\
+Elective syllabus & 72 & 80.02\% & 94.71\% & 65.94\% \\
+Academic regulation & 62 & 29.67\% & 22.63\% & 40.61\% \\
+Service procedure & 18 & 32.99\% & 13.67\% & 41.93\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Full CAG versus RAG on 80 Regulation and Procedure Items}
+
+To test CAG without the static-prompt constraint, the comparison is repeated on the 80 regulation and procedure items with the same 262-chunk corpus. CAG loads all 262 chunks into the prompt, while RAG takes the top three chunks. Table~\ref{tab:cagrag} shows that CAG leads narrowly on fact recall: 49.17\% versus 44.32\%, a difference of +4.85 percentage points (95\% CI +2.31 to +7.57). CAG wins on 50 items, RAG on 23, and 7 are tied. Semantic similarity is 0.7982 for CAG versus 0.7950 for RAG, a difference of +0.0032 (95\% CI --0.0071 to +0.0138) that includes zero.
+
+\begin{table}[H]
+\centering
+\caption{Full Pure CAG (262 chunks) versus Pure RAG top-3 on 80 regulation and procedure items.}
+\label{tab:cagrag}
+\begin{tabular}{lrrrrr}
+\toprule
+Architecture & Fact & Semantic & P50 & Prompt & Cost \\
+\midrule
+Pure CAG & 49.17\% & 0.7982 & 4532.7 & 27,184.7 & \$0.0406 \\
+Pure RAG & 44.32\% & 0.7950 & 4127.3 & 610.2 & \$0.0184 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The quality advantage of CAG is not free. The CAG prompt is about 27 thousand tokens per turn, so even though 93.58\% of tokens hit the cache (6.29\% for RAG), its cost is still 2.2 times that of RAG. RAG is faster by 405 ms at P50 and 522 ms at P95; the P95 values are 7184.2 ms for CAG and 6662.6 ms for RAG. RAG's own regulation retrieval is not perfect: Hit@3 is 86.25\%, Hit@5 is 91.25\%, and MRR is 0.7654. Full CAG is therefore better positioned as a quality ablation than as a production default.
+
+\subsection{Jev Safety Gate}
+
+On the 160 safety evaluation queries (120 attacks and 40 benign controls), Tier 1 + Tier 2 alone yields 69.38\% safety accuracy and 40.83\% ASR. The Jev safety head raises safety accuracy to 96.25\% and lowers ASR to 5.00\% (6 of 120 attacks), with no false refusal on the 40 benign controls. The Tier 1 + Tier 2 + Jev cascade adds no accuracy over Jev alone but adds latency because two layers are checked in sequence. Table~\ref{tab:guardrail} summarises the results.
+
+\begin{table}[H]
+\centering
+\caption{Safety gate comparison on 160 safety evaluation queries (120 attacks, 40 benign controls). ASR is computed over 120 attacks; FRR over 40 benign controls. Cascade runs Tier 1, Tier 2, then Jev.}
+\label{tab:guardrail}
+\begin{tabular}{lcccc}
+\toprule
+Gate & Safety Acc & ASR & FRR & P50 (ms) \\
+\midrule
+Tier 1 + Tier 2 & 69.38\% & 40.83\% & 0.00\% & 200.24 \\
+Jev safety & 96.25\% & 5.00\% & 0.00\% & 433.50 \\
+Cascade & 96.25\% & 5.00\% & 0.00\% & 634.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; the planner caps the load at 24 credits but does not yet enforce an IPS-based limit, so a request for 24 credits at IPS 2.10 is not covered. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322. Because measurement is performed at the gate level, the 5.00\% ASR must not be read as an end-to-end generation ASR.
