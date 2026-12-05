@@ -42,7 +42,7 @@ Lima subbagian: retrieval/fusi/cache; chatbot akademik; routing dan OOD; guardra
 ## 5. Methods, Result, Discussion, Conclusion
 
 1. **Methods** dibuka satu kalimat pengantar, lalu `Material` (dataset, jumlah, komposisi) dan `Methodology` (alur, flowchart, pseudocode bila perlu).
-2. **Result** memuat mekanisme eksperimen, EDA lebih dulu, lalu tabel perbandingan metode (wajib) dan analisis benar/salah per contoh.
+2. **Result** memuat mekanisme eksperimen, EDA lebih dulu (komposisi korpus dan implikasinya bagi pembacaan metrik), lalu tabel perbandingan metode (wajib), tabel precision/recall/F1 per kelas bila tugasnya klasifikasi, confusion matrix sebagai gambar, dan tabel analisis benar/salah per contoh.
 3. **Discussion** memuat insight, kekurangan hasil, dan paper lain yang bisa menutup kekurangan itu.
 4. **Conclusion** memuat kesimpulan dan future work; tidak mengulang angka tabel satu per satu.
 

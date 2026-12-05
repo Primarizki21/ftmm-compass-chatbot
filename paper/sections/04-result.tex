@@ -1,6 +1,8 @@
 \section{Results}
 \label{sec:result}
 
+Before the component results, the corpus itself shapes what the numbers can mean. Of the 449 items, 369 (82.2\%) are syllabus items and 80 (17.8\%) are regulation or procedure items. Within the syllabus stratum, compulsory courses (297) outnumber electives (72) by more than four to one, and the programme distribution is uneven, from 96 items in Electrical Engineering to 54 in Industrial Engineering. An aggregate score would therefore be dominated by syllabus items, and the regulation stratum, where caching is the better fit, would contribute less than a fifth of the total. Every metric in this section is reported per stratum for that reason.
+
 \subsection{Dense Retrieval on 369 Courses}
 
 On the 369 syllabus items, the dense retriever reaches Hit@1 95.66\%, Hit@3 99.73\%, and Hit@5 99.73\%. MRR 0.9765 and nDCG@5 0.9819 indicate that the relevant result is usually ranked first. FAISS search latency is 183.79 ms at P50. Table~\ref{tab:ir} summarises the results. With only one item failing to place the target course code in the top three, the index and the embedding model can be considered adequate for the syllabus workload.
@@ -48,6 +50,39 @@ End-to-end & 449 & 99.78\% & 0.00\% & 505.10 \\
 \end{tabular}
 \end{table}
 
+\subsection{Six-Class Routing Probe}
+
+Routing over the 449-item corpus is a two-class decision, because every item is either a syllabus or a regulation query. The six-class behaviour is measured on the separate 92-item probe described in the methods. On that probe, Jev reaches 96.74\% accuracy and a macro F1 of 0.9782, with 89 of 92 items correct. Table~\ref{tab:perclass} reports precision, recall, and F1 per class, and Figure~\ref{fig:confusion} reports the confusion matrix.
+
+Three errors occur. One credit-calculation query is routed to \texttt{REGULATION\_SOP}, one regulation query to \texttt{SKS\_CALCULATION}, and one regulation query falls back after a decision failure. The four remaining classes lose no item, and every predicted class is reached only by its own queries, so the confusion is confined to the two classes whose subject matter overlaps.
+
+\begin{table}[H]
+\centering
+\caption{Per-class routing performance on the 92-item six-class probe.}
+\label{tab:perclass}
+\begin{tabular}{lrrrr}
+\toprule
+Class & Support & Precision & Recall & F1 \\
+\midrule
+\texttt{CHAT\_ONLY} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{PREREQUISITE} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{SKS\_CALCULATION} & 12 & 0.9167 & 0.9167 & 0.9167 \\
+\texttt{DEGREE\_PLANNING} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{COURSE\_DISCOVERY} & 12 & 1.0000 & 1.0000 & 1.0000 \\
+\texttt{REGULATION\_SOP} & 32 & 0.9677 & 0.9375 & 0.9524 \\
+\midrule
+Macro average & 92 & 0.9807 & 0.9757 & 0.9782 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{confusion_matrix.png}
+\caption{Confusion matrix on the 92-item six-class probe. \texttt{FALLBACK\_ALL} is a prediction only; it has no expected rows.}
+\label{fig:confusion}
+\end{figure}
+
 \subsection{End-to-End Hybrid on 449 Items}
 
 In the end-to-end evaluation, Hybrid completes 369 of 449 turns through deterministic tools without generator tokens. Only the 80 regulation and procedure turns invoke the generator. Average fact recall is 59.04\%, semantic similarity 0.6349, total latency 220.71 ms at P50 and 5534.59 ms at P95, with an average of 41.7 tokens per turn. Peak VRAM read per query is 1044 MiB, the final run value is 903 MiB, and WSL2 swap is 2.0 MiB. There are no empty-answer errors.
@@ -93,7 +128,25 @@ Procedure & 18 & 41.93\% & 0.7853 & 5247.4 \\
 \end{tabular}
 \end{table}
 
-Six items have zero fact recall. All of them are syllabus queries that are routed correctly to \texttt{COURSE\_DISCOVERY} but whose tool answer does not contain the target course code. For example, queries for MNW401, TEL406, and TES408 return candidates such as TNM101 or TNM102. Because the separate retriever evaluation reports Hit@3 of 99.73\%, this error is more likely to originate from tool selection or search arguments than from the FAISS index. This finding forms the basis of the error analysis in Section~\ref{sec:discussion}.
+Six items have zero fact recall (Table~\ref{tab:errors}). All are syllabus queries routed correctly to \texttt{COURSE\_DISCOVERY}, and all have retrieval Hit@3 of 1.0, yet their tool answers omit the target course code. TNM101 appears in every one of the six answers and twice in three of them, which points to search-argument resolution rather than to the dense index. Because the separate retriever evaluation reports Hit@3 of 99.73\%, the failure is attributed to tool selection or argument construction. This finding forms the basis of the error analysis in Section~\ref{sec:discussion}.
+
+\begin{table}[H]
+\centering
+\caption{Items with zero fact recall under Hybrid. All six are routed correctly and all have retrieval Hit@3 of 1.0.}
+\label{tab:errors}
+\begin{tabular}{llrp{6.4cm}}
+\toprule
+Course & Category & Hit@3 & Candidates returned and analysis \\
+\midrule
+MNW401 & Compulsory & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+TEL406 & Elective & 1.0 & TNM102, TNM101; off-target pair, target absent \\
+TES408 & Elective & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+MNK204 & Elective & 1.0 & TNM101, PNJ301; cross-programme candidates, target absent \\
+KMK201 & Elective & 1.0 & TNM101 twice; target absent, duplicate candidate \\
+TEU401 & Elective & 1.0 & SID307, SIA303, TNM101; cross-programme candidates, target absent \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Pure CAG versus Pure RAG}
 
