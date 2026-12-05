@@ -174,7 +174,7 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
 ### FASE 4: Atomic Commit & Scoped Integrity Gate
 1. **In-Scope Commit di Branch `main` (Mandatory Same-Turn Commit)**:
    - **WAJIB COMMIT LANGSUNG DI GILIRAN YANG SAMA**: Begitu unit pekerjaan / fitur / eksperimen tuntas dan terverifikasi secara empiris (100% PASS), agen **WAJIB mengeksekusi `git commit` seketika di dalam giliran (*turn*) yang sama sebelum membalas ke pengguna**.
-   - **DILARANG MENUNGGU KONFIRMASI USER UNTUK COMMIT LOKAL**: Agen **DILARANG KERAS** menunda commit hanya untuk menunggu persetujuan review diff atau respon pengguna berikutnya. Commit lokal bersifat aman dan terisolasi di working tree lokal. Hal yang membutuhkan penahanan hanyalah perintah `git push` ke remote.
+   - **DILARANG MENUNGGU KONFIRMASI USER UNTUK COMMIT LOKAL**: Agen **DILARANG KERAS** menunda commit hanya untuk menunggu persetujuan review diff atau respon pengguna berikutnya. Commit lokal bersifat aman dan terisolasi di working tree lokal. Yang menahan agen hanyalah `git push` ke `main` dan merge PR.
    - Gunakan pesan commit konvensional yang deskriptif (`feat(...)`, `fix(...)`, `docs(...)`, `refactor(...)`, `test(...)`).
 2. **Dual-Graph Incremental Sync Gate (Node Update Workflow)**:
    - Setiap kali agent menambah, mengubah, atau merefaktor kode di `src/`, `scripts/`, atau `tests/`, agent **WAJIB memperbarui indeks simpul graf** sebelum commit:
@@ -193,8 +193,12 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
    - **Hentikan commit dan wajib konfirmasi pengguna** jika mendeteksi berkas biner/vektor/model/arsip (`*.faiss`, `*.pkl`, `*.bin`, `*.pt`, zip) dengan ukuran >5 MB. Pastikan berkas artefak riset publik yang ditrack di `docs/` hanya berupa berkas teks terstruktur (Markdown, CSV, JSON/JSONL).
 5. **Ephemeral Auto-Cleanup**:
    - Seluruh berkas uji/scratch sementara (`test_tmp_*`, `tmp_*`, render uji, `.bak`, dump sementara) WAJIB langsung dibersihkan dan dihapus dari disk sebelum commit dijalankan.
-6. **DILARANG KERAS `git push`**:
-   - Agent **TIDAK BOLEH** mengeksekusi perintah `git push` ke remote repository. Seluruh proses push ke remote hanya boleh dilakukan secara manual oleh user.
+6. **Push hanya lewat branch fitur & PR (bukan per commit)**:
+   - Agen **BOLEH** push ke branch fitur non-`main` dan memperbarui Pull Request yang sudah ada, termasuk menambah commit baru ke PR tersebut.
+   - **DILARANG KERAS** push ke `main`, `git push --force`, atau membuat PR baru untuk setiap commit/satu perbaikan kecil.
+   - **Satu PR = satu unit pekerjaan yang koheren** (satu alur kerja, satu kapabilitas, atau satu rangkaian perbaikan yang saling terkait). Commit-commit terkait diakumulasi ke PR yang sama sampai unit itu selesai; PR baru dibuka hanya ketika mulai unit pekerjaan yang berbeda.
+   - PR baru dibuka setelah unit pekerjaan mencapai keadaan yang bisa diverifikasi (build/test lulus), bukan pada commit pertama, agar jumlah PR tetap sedikit dan review tidak terpecah.
+   - **Merge PR tetap di tangan user.** Agen hanya boleh merge bila diminta eksplisit; utamakan squash-merge supaya satu PR menghasilkan satu commit di `main`.
 
 
 ## Protokol Pelaporan Status Tugas & Progres Proyek (Strict Task Report Protocol)
