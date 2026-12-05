@@ -21,7 +21,7 @@ NeMo Guardrails provides a configuration language for constraining dialogue and 
 
 \subsection{Evaluating Retrieval and Generation}
 
-Surveys of RAG evaluation note that the field lacks a shared protocol: retrieval quality, answer faithfulness, and end-to-end utility are often collapsed into one score even though they fail for different reasons \citep{gan2025ragevalsurvey,sharma2025ragsurvey}. Component-level practice exists in both directions, from semantic similarity metrics such as BERTScore \citep{zhang2020bertscore} to reference-free frameworks such as RAGAs \citep{es2024ragas}. This work follows the component-level direction and reports retrieval, routing, cost, and safety as separate axes, because a single end-to-end score would hide the routing errors that the stratified corpus is designed to expose.
+Surveys of the field organise RAG around retrieval, generation, and augmentation, and note that evaluation practice remains heterogeneous: retrieval quality, answer faithfulness, and end-to-end utility are often collapsed into one score even though they fail for different reasons \citep{fan2024ragsurvey,huang2026ragsurvey}. Component-level practice exists in both directions, from semantic similarity metrics such as BERTScore \citep{zhang2020bertscore} to reference-free frameworks such as RAGAs \citep{es2024ragas}. This work follows the component-level direction and reports retrieval, routing, cost, and safety as separate axes, because a single end-to-end score would hide the routing errors that the stratified corpus is designed to expose.
 
 \subsection{Research Gaps}
 

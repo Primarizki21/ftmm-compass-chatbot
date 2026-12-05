@@ -9,7 +9,7 @@ piramida terbalik, lima move, tanpa paragraf daftar-isi.
 
 1. **Bahasa.** Seluruh naskah Inggris. Tidak boleh campur bahasa di dalam satu berkas.
 2. **Nama bagian** persis mengikuti template, dalam urutan ini: `Introduction`, `Related Works`, `Methods` (subbab `Material`, `Methodology`), `Result`, `Discussion`, `Conclusion`, `References`.
-3. **Referensi.** Minimal 30 entri, dominan Inggris, APA (`apacite` + `apa.csl`). Maksimal lima entri berusia lebih dari lima tahun, dan hanya untuk metode utama atau metrik.
+3. **Referensi.** Minimal 30 entri, dominan Inggris, APA (`apacite` + `apa.csl`). Maksimal lima entri berusia lebih dari lima tahun, dan hanya untuk metode utama atau metrik. Sitasi versi terbit (jurnal/prosiding) bila ada; preprint `arXiv` hanya untuk klaim yang belum punya versi peer-review, dan jumlahnya dijaga di bawah sepertiga total.
 4. **Tabel dan gambar** bernomor (`Table N.`, `Figure N.`) dan dirujuk di badan teks. Nama caption diatur `\captionsetup` di `main.tex`; jangan menulis "Tabel"/"Gambar" di naskah.
 5. **Sitasi** memakai `\citep{}` (parentetis) dan `\citet{}` (naratif). Satu klaim, satu sitasi pendukung.
 
