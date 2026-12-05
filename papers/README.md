@@ -5,7 +5,7 @@ Repositori literatur ilmiah, acuan teoritis, dan studi komparatif peer-reviewed 
 > **Index PDF + Markdown & workflow:** [`LITERATURE_INDEX.md`](LITERATURE_INDEX.md)
 > PDF baru: `uv run python papers/extract_paper_to_md.py papers/<file>.pdf`, lalu `uv run python papers/build_literature_index.py`.
 >
-> **Penanda integritas:** entri yang tidak dapat diverifikasi terhadap OpenAlex/Crossref diberi awalan `[UNVERIFIED]` pada kolom *artinya untuk project ini*, disertai alasannya. Entri tersebut tidak boleh dikutip di naskah sampai sumber aslinya ditemukan.
+> **Integritas entri:** setiap entri wajib punya DOI atau arXiv ID yang lolos cek OpenAlex/Crossref/arXiv. Entri yang tidak dapat diverifikasi dihapus dari registry, bukan dipertahankan; penanda `[UNVERIFIED]` hanya dipakai sementara selama penelusuran sumber. Bacaan harian memakai `data/ground_truth/literatur.csv` lokal.
 >
 > **Registry vs bibliografi paper:** `data/ground_truth/literatur.json` adalah superset dari `paper/refs.bib` (karya yang dikutip). Entri yang tidak dikutip berstatus bahan bacaan atau riwayat penggantian: `singh2025agenticrag`, `gan2025ragevalsurvey`, dan `sharma2025ragsurvey` digantikan versi peer-reviewed (`liang2025reasoningrag`, `fan2024ragsurvey`, `huang2026ragsurvey`); dua survei terbaru (agentic-era dan stronger-baselines) disimpan sebagai bacaan pendukung tanpa klaim di naskah.
 

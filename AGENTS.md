@@ -251,7 +251,7 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
 | **Google Drive & Ground Truth NLP** | `DRIVE_KNOWLEDGE.md` *(Gitignored)* | Registri aset Google Drive (Folder ID `127DPRBrV9Ng7uiIwRGCPF_7OBeaVVnsz`) dan Ground Truth NLP Sheet ID (`1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM`). |
 | **Master Ground Truth QA (SSOT)** | `data/ground_truth/gt_master.json` & Tab `GT_MASTER` (`gid: 1428033810`) | SSOT lembar soal evaluasi NLP utama (449 baris QA: 369 silabus MK + 80 regulasi/SOP institusi). Seluruh evaluasi RAGAS / BERTScore F1 WAJIB merujuk pada berkas ini. |
 | **Katalog Kurikulum Terstruktur** | Tab `Katalog_Mata_Kuliah_369` (`gid: 1415192961`) & `data/courses_catalog.json` | Database relasional kurikulum resmi 369 mata kuliah 5 prodi FTMM. |
-| **Bibliografi Literatur Ilmiah** | Tab `Literatur` (`gid: 1603934730`) & `data/ground_truth/literatur.json` | Basis data literatur riset ilmiah terstruktur 5 kolom (judul, penulis, tahun, abstrak, artinya untuk project ini) untuk acuan Bab 2 Tinjauan Pustaka & Bab 3 Metodologi TA. |
+| **Bibliografi Literatur Ilmiah** | `data/ground_truth/literatur.json` (SSOT) + `literatur.csv` (artefak lokal) & Tab `Literatur` (`gid: 1603934730`, mirror on-demand) | Basis data literatur riset ilmiah terstruktur 5 kolom (judul, penulis, tahun, abstrak, artinya untuk project ini) untuk acuan Bab 2 Tinjauan Pustaka & Bab 3 Metodologi TA. |
 | **Trello Board & PIC Registry** | `TRELLO_KNOWLEDGE.md` *(Gitignored)* | Struktur board Trello FTMM COMPASS, pembagian tugas kartu AI (Nauval & Ario), sprint list ID, member ID, dan label ID. |
 | **NeMo Colang Flows** | `src/guardrails/config/academic_flows.co` | Definisi kanonik alur guardrail Colang untuk klasifikasi intent akademik dan mitigasi kueri terlarang. |
 | **Literatur & Makalah Ilmiah** | `papers/` *(PDF Gitignored)* | Repositori paper ilmiah acuan riset RAG-CAG, Intent Classification, dan Guardrails. Agen membaca ekstrak Markdown (`*.md`) untuk perumusan hipotesis dan benchmark. |
@@ -270,9 +270,14 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
   - **`Sheet1`** (`gid: 0`): 50 kueri visi, misi, dan profil lulusan 5 prodi FTMM.
 - **Tab Arsip (Deprecated Archive — DILARANG DIGUNAKAN UNTUK BENCHMARK BARU):**
   - `GT (OLD)` (`gid: 532639148`), `GT_BARU (OLD)` (`gid: 1377454251`), `silabus (OLD)` (`gid: 709125033`). Seluruh konten valid dari tab-tab ini telah dilebur ke `GT_MASTER` dan `Katalog_Mata_Kuliah_369`.
-- **Protokol Sinkronisasi Dua Arah:**
+- **Protokol Sinkronisasi (Lokal-Dulu, Cloud On-Demand):**
   - Unduh dari Google Spreadsheet ke lokal: `uv run python scripts/sync_drive_ground_truth.py`.
   - Ekspor dari lokal ke Google Spreadsheet: `uv run python scripts/export_gt_master_and_literatur.py`.
+  - **Artefak baca default untuk literatur adalah `data/ground_truth/literatur.csv`**, diturunkan dari `literatur.json` via `uv run python scripts/export_literatur_csv.py`. CSV bersifat turunan (gitignored) dan boleh dibuang kapan saja; `literatur.json` tetap satu-satunya tempat menulis.
+  - Push ke Google Sheets/Drive **tidak lagi bagian dari setiap siklus kerja**: jalankan hanya saat tim atau pembimbing membutuhkan tampilan cloud, karena refresh token OAuth sering kedaluwarsa dan memblokir pekerjaan riset.
+- **Kebijakan Verifikasi Entri Literatur:**
+  - Setiap entri baru wajib punya DOI atau arXiv ID yang lolos pengecekan OpenAlex/Crossref/arXiv sebelum masuk registry.
+  - Entri tanpa jejak di ketiga indeks **dihapus**, bukan sekadar ditandai; entri yang judulnya duplikat digabung ke entri ber-DOI. Entri fiktif yang pernah tercatat (INFERSITY v1, NOVA, CAIDA, dan satu duplikat berjudul "Architecture") sudah dihapus pada 5 Des 2026 sehingga registry berisi 63 entri nyata.
 
 ### Repo Saudara: `FTMM_Compass_chatbot_eval` (Harness Evaluasi)
 
@@ -378,8 +383,8 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
      3. **Permukaan 3 — Cloud Storage Google Drive (`Paper Referensi`)**:
         - Berkas PDF naskah lengkap wajib diunggah ke Google Drive folder **`Paper Referensi`** (`12CBZOeKl-K5ThWAWh2--LHwR_3TIHRF4`) via Drive API OAuth.
         - Paritas berkas PDF antara `papers/` lokal dan Google Drive wajib identik (*zero missing PDF*).
-     4. **Permukaan 4 — Google Spreadsheet Terpadu**:
-        - Baris literatur baru wajib disinkronkan ke kedua sheet:
+     4. **Permukaan 4 — Google Spreadsheet Terpadu (on-demand)**:
+        - Baris literatur baru disinkronkan ke kedua sheet hanya saat mirror cloud dibutuhkan; artefak baca harian memakai `literatur.csv` lokal.
           * Spreadsheet Mandiri: `📚 Tabel Literatur Riset & Matriks Teoretis FTMM COMPASS` (`1AB4VfCBVs7QH7CKOWepcztRBdGYEcUqrmstitAN4i7Q`).
           * Tab `Literatur` pada master evaluasi: `Ground Truth NLP` (`1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM`).
    - **Aturan Larangan Hardcoding Angka pada Judul & Aset (Anti-Hardcoding Guard)**:
