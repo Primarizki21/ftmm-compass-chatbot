@@ -269,7 +269,7 @@ Navigasi kode, arsitektur, dan relasi sistem WAJIB merujuk pada berkas Single So
   - **`PanduanYudisium`** (`gid: 1174137261`): 24 butir syarat yudisium dan kelulusan.
   - **`Sheet1`** (`gid: 0`): 50 kueri visi, misi, dan profil lulusan 5 prodi FTMM.
 - **Tab Arsip (Deprecated Archive — DILARANG DIGUNAKAN UNTUK BENCHMARK BARU):**
-  - `GT (OLD)` (`gid: 532639148`), `GT_BARU (OLD)` (`gid: 1377454251`), `silabus (OLD)` (`gid: 709125033`). Seluruh konten valid dari tab-tab ini telah dilebur ke `GT_MASTER` dan `Katalog_Mata_Kuliah_369`.
+  - `GT (OLD)`, `GT_BARU (OLD)`, dan `silabus (OLD)` sudah **dihapus dari spreadsheet pada 5 Des 2026** setelah isinya diekspor ke `data/archive/old_sheets/*.csv` (gitignored). Konten validnya sudah dilebur ke `GT_MASTER` dan `Katalog_Mata_Kurikulum_369`; jangan membuat ulang tab arsip.
 - **Protokol Sinkronisasi (Lokal-Dulu, Cloud On-Demand):**
   - Unduh dari Google Spreadsheet ke lokal: `uv run python scripts/sync_drive_ground_truth.py`.
   - Ekspor dari lokal ke Google Spreadsheet: `uv run python scripts/export_gt_master_and_literatur.py`.
@@ -417,7 +417,7 @@ Aturan pengikat: **kandidat tidak pernah naik ke produksi sebelum diukur; metode
         ```
    - **Integritas Skema Wajib**: Setiap entri mata kuliah wajib memuat field: `kode_mk`, `nama_mk`, `sks` (integer 1–20), `semester` (integer 1–8), dan `program_studi`.
 10. **Standarisasi Registri Ground Truth & Larangan Dataset Parsial Non-SSOT (Anti-Stale Dataset Guard)**:
-    - *Larangan Tab Arsip*: DILARANG KERAS menggunakan tab arsip `(OLD)` (`silabus (OLD)`, `GT (OLD)`, `GT_BARU (OLD)`) atau berkas parsial lama (`google_drive_gt.json` 214 baris) untuk merancang atau mengeksekusi benchmark evaluasi baru.
+    - *Larangan Tab Arsip*: tab `(OLD)` sudah dihapus; cadangannya ada di `data/archive/old_sheets/`. DILARANG KERAS memakai cadangan itu atau berkas parsial lama (`google_drive_gt.json` 214 baris) untuk merancang atau mengeksekusi benchmark evaluasi baru.
     - *Mandat `GT_MASTER`*: Seluruh evaluasi riset (RAGAS, BERTScore, retrieval recall, atau intent routing) WAJIB menggunakan dataset terpadu `data/ground_truth/gt_master.json` (449 baris) atau tab `GT_MASTER` pada Google Spreadsheet (`gid: 1428033810`).
     - *Integritas Sinkronisasi Dua Arah*: Setiap kali ada penambahan kueri baru atau pembaruan peraturan akademik pada Google Spreadsheet, agen WAJIB mengeksekusi `uv run python scripts/sync_drive_ground_truth.py` sebelum menjalankan evaluasi guna menjamin paritas 100% antara cloud spreadsheet dan repositori lokal.
 11. **DILARANG Mengedit Berkas Berisi Secret dengan Tool `edit`**:
