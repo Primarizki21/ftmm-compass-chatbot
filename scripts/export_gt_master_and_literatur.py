@@ -6,11 +6,15 @@ Spreadsheet ID: 1jR0Hj3NBBvUv3NDfbU_-pPDIWB7EaDfJk5E7-7SoKSM
 Operations:
 1. Create/Update tab 'GT_MASTER' (450 rows: 1 header + 449 Q&A).
 2. Rename tab 'Sheet12' (gid: 1415192961) -> 'Katalog_Mata_Kuliah_369' and format header.
-3. Rename tab 'Sheet11' (gid: 1603934730) -> 'Literatur' and upload 34 structured literature entries.
+3. Rename tab 'Sheet11' (gid: 1603934730) -> 'Literatur' and upload the structured literature registry.
+4. Mirror the literature registry into the standalone table spreadsheet.
+5. Upload every papers/*.pdf missing from the Drive folder, and refresh files whose content changed.
 """
 
+import hashlib
 import json
 import logging
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -24,6 +28,11 @@ TOKENS_PATH = Path("/home/primarizki/.config/google-drive-mcp/tokens.json")
 
 GT_MASTER_PATH = Path("data/ground_truth/gt_master.json")
 LITERATUR_PATH = Path("data/ground_truth/literatur.json")
+
+STANDALONE_SHEET_ID = "1AB4VfCBVs7QH7CKOWepcztRBdGYEcUqrmstitAN4i7Q"
+STANDALONE_TAB = "Tabel_Literatur_Riset"
+DRIVE_FOLDER_ID = "12CBZOeKl-K5ThWAWh2--LHwR_3TIHRF4"
+PAPERS_DIR = Path("papers")
 
 
 def get_access_token() -> str:
@@ -88,8 +97,14 @@ def get_access_token() -> str:
         ) from e
 
 
-def execute_sheets_api(method: str, endpoint: str, access_token: str, body: dict | None = None) -> dict:
-    url = f"https://sheets.googleapis.com/v4/spreadsheets/{SPREADSHEET_ID}{endpoint}"
+def execute_sheets_api(
+    method: str,
+    endpoint: str,
+    access_token: str,
+    body: dict | None = None,
+    spreadsheet_id: str = SPREADSHEET_ID,
+) -> dict:
+    url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}{endpoint}"
     req_data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=req_data, method=method)
     req.add_header("Authorization", f"Bearer {access_token}")
@@ -331,12 +346,104 @@ def rename_sheet12_to_katalog(access_token: str):
         logger.info("✓ Frozen header row 1 on Katalog_Mata_Kuliah_369.")
 
 
+def export_literatur_standalone(access_token: str):
+    logger.info("--- Exporting standalone literature table ---")
+    with open(LITERATUR_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    execute_sheets_api("POST", f"/values/{STANDALONE_TAB}:clear", access_token, body={}, spreadsheet_id=STANDALONE_SHEET_ID)
+
+    header = ["No", "Judul Paper / Literatur", "Penulis", "Tahun", "Abstrak / Ringkasan", "Artinya untuk Project Ini"]
+    rows = [header]
+    for index, item in enumerate(data, 1):
+        rows.append([
+            str(index),
+            str(item["judul"]),
+            str(item["penulis"]),
+            str(item["tahun"]),
+            str(item["abstrak"]),
+            str(item["artinya untuk project ini"]),
+        ])
+
+    logger.info("Uploading %d rows to standalone table...", len(rows))
+    execute_sheets_api(
+        "POST",
+        f"/values/{STANDALONE_TAB}!A1:append?valueInputOption=RAW&insertDataOption=OVERWRITE",
+        access_token,
+        body={"range": f"{STANDALONE_TAB}!A1", "majorDimension": "ROWS", "values": rows},
+        spreadsheet_id=STANDALONE_SHEET_ID,
+    )
+    logger.info("\u2713 Standalone table exported (%d rows).", len(rows))
+
+
+def drive_call(access_token: str, method: str, url: str, data: bytes | None = None, content_type: str | None = None) -> dict:
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", f"Bearer {access_token}")
+    if content_type:
+        req.add_header("Content-Type", content_type)
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        payload = resp.read().decode()
+        return json.loads(payload) if payload else {}
+
+
+def upload_papers_to_drive(access_token: str):
+    logger.info("--- Syncing %s to Drive folder %s ---", PAPERS_DIR, DRIVE_FOLDER_ID)
+    query = urllib.parse.quote(f"'{DRIVE_FOLDER_ID}' in parents and trashed=false")
+    remote = {
+        item["name"]: item
+        for item in drive_call(
+            access_token, "GET", f"https://www.googleapis.com/drive/v3/files?q={query}&fields=files(id,name,md5Checksum)&pageSize=1000"
+        ).get("files", [])
+    }
+
+    local = sorted(PAPERS_DIR.glob("*.pdf"))
+    boundary = "ftmm-compass-boundary"
+    created = updated = 0
+    for position, path in enumerate(local, 1):
+        content = path.read_bytes()
+        existing = remote.get(path.name)
+        if existing and existing.get("md5Checksum") == hashlib.md5(content).hexdigest():
+            continue
+        if existing:
+            drive_call(
+                access_token,
+                "PATCH",
+                f"https://www.googleapis.com/upload/drive/v3/files/{existing['id']}?uploadType=media&fields=id",
+                content,
+                "application/pdf",
+            )
+            updated += 1
+        else:
+            metadata = json.dumps({"name": path.name, "parents": [DRIVE_FOLDER_ID]}).encode()
+            body = (
+                f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode()
+                + metadata
+                + f"\r\n--{boundary}\r\nContent-Type: application/pdf\r\n\r\n".encode()
+                + content
+                + f"\r\n--{boundary}--".encode()
+            )
+            drive_call(
+                access_token,
+                "POST",
+                "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+                body,
+                f"multipart/related; boundary={boundary}",
+            )
+            created += 1
+        sys.stdout.write(f"\r  [{position}/{len(local)}] {path.name[:44]:<44} new={created} upd={updated}")
+        sys.stdout.flush()
+    sys.stdout.write("\r" + " " * 100 + "\r")
+    logger.info("\u2713 Drive in sync: %d uploaded, %d updated, %d unchanged.", created, updated, len(local) - created - updated)
+
+
 def main():
-    logger.info("Starting sync of GT_MASTER, Katalog_Mata_Kuliah_369, and Literatur to Google Spreadsheet...")
+    logger.info("Starting sync of GT_MASTER, Katalog_Mata_Kuliah_369, Literatur, and papers/ to Google...")
     access_token = get_access_token()
     rename_sheet12_to_katalog(access_token)
     export_gt_master(access_token)
     export_literatur(access_token)
+    export_literatur_standalone(access_token)
+    upload_papers_to_drive(access_token)
     logger.info("=" * 60)
     logger.info("✓ ALL TASKS COMPLETED SUCCESSFULLY ON SPREADSHEET %s", SPREADSHEET_ID)
     logger.info("=" * 60)
