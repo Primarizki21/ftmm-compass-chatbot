@@ -80,6 +80,7 @@ Tabel ini memetakan paper terbaru ke pilar arsitektur dan keputusan riset yang d
 | *Stronger Baselines for RAG with Long-Context LMs* (Laitenberger et al., 2025) | Pilar 1 | Baseline dense top-3 yang sederhana | Menjadi kontrol; kompleksitas harus terbukti |
 | *Self-RAG* (Asai et al., 2023) | Pilar 3 | Retrieval on-demand + self-critique | Future work; guardrails saat ini menangani refusal |
 | *Corrective RAG (CRAG)* (Yan et al., 2024) | Pilar 3 | Retrieval evaluator + aksi koreksi | Future work; Tier 2/4 sudah menangani fallback |
+| *Ignore Previous Prompt* (Perez & Ribeiro, 2022) | Pilar 3 | Taksonomi serangan prompt injection: goal hijacking dan prompt leaking | Dasar ancaman Tier 1/Tier 2; pola instruksi-pengganti diuji secara semantik |
 
 ---
 

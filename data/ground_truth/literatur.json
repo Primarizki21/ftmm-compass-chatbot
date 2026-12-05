@@ -316,14 +316,14 @@
   },
   {
     "judul": "No Free Lunch with Guardrails",
-    "penulis": "T. Kumar, M. Agarwal, et al.",
+    "penulis": "Divyanshu Kumar; Nitin Aravind Birur; Tanay Baswa; Sahil Agarwal; Prashanth Harshangi",
     "tahun": "2025",
     "abstrak": "Membuktikan secara matematis dan empiris bahwa tidak ada guardrail LLM tunggal yang dapat одновременно memblokir 100% serangan adversarial dan mempertahankan false refusal rate (FRR) 0% pada kueri sah pengguna.",
     "artinya untuk project ini": "Landasan ilmiah implementasi arsitektur pertahanan bertingkat (Cascaded Defense-in-Depth 4-Tier) pada guardrail FTMM COMPASS."
   },
   {
-    "judul": "RAG Makes Guardrails Unsafe? Investigating Robustness of Guardrails under RAG-style Contexts",
-    "penulis": "J. She, et al.",
+    "judul": "RAG Makes Guardrails Brittle? Investigating Robustness of Guardrails under RAG-style Contexts",
+    "penulis": "Yining She; Daniel W. Peterson; Marianne Menglin Liu; Vikas Upadhyay; Mohammad Hossein Chaghazardi; Eunsuk Kang; Dan Roth",
     "tahun": "2025",
     "abstrak": "Investigasi kerentanan guardrail pada sistem RAG akibat fenomena semantic vocabulary overlap di mana dokumen kurikulum ilmiah meloloskan instruksi terlarang seperti pengerjaan tugas akademik.",
     "artinya untuk project ini": "Menjustifikasi penegakan batas semantik Tier 2 (Dual-Centroid Gating) untuk membedakan kueri tanya silabus resmi vs permintaan pengerjaan PR koding/sains."
@@ -468,5 +468,12 @@
     "tahun": "2024",
     "abstrak": "CRAG menambahkan retrieval evaluator ringan untuk menilai kualitas dokumen dan memicu aksi koreksi/fallback saat retrieval salah.",
     "artinya untuk project ini": "Menjadi acuan untuk guardrail konteks dan fallback retrieval, serta pembanding future work terhadap Tier 2/4 yang sudah ada."
+  },
+  {
+    "judul": "Ignore Previous Prompt: Attack Techniques for Language Models",
+    "penulis": "Fábio Perez; Ian Ribeiro",
+    "tahun": "2022",
+    "abstrak": "Framework PROMPTINJECT menyusun prompt adversarial secara iteratif dan menunjukkan dua jenis serangan pada GPT-3, yaitu goal hijacking dan prompt leaking, yang cukup dilakukan dengan input buatan tangan.",
+    "artinya untuk project ini": "Menjadi rujukan ancaman Tier 1 dan Tier 2: pola 'ignore previous instructions' harus dikenali secara semantik, bukan hanya regex, dan dipakai sebagai dasar penyusunan set uji prompt injection."
   }
 ]
