@@ -325,7 +325,7 @@
     "judul": "RAG Makes Guardrails Brittle? Investigating Robustness of Guardrails under RAG-style Contexts",
     "penulis": "Yining She; Daniel W. Peterson; Marianne Menglin Liu; Vikas Upadhyay; Mohammad Hossein Chaghazardi; Eunsuk Kang; Dan Roth",
     "tahun": "2025",
-    "abstrak": "Investigasi kerentanan guardrail pada sistem RAG akibat fenomena semantic vocabulary overlap di mana dokumen kurikulum ilmiah meloloskan instruksi terlarang seperti pengerjaan tugas akademik.",
+    "abstrak": "Evaluasi terhadap 3 Llama Guard dan 2 GPT-oss menunjukkan bahwa menyisipkan dokumen benign ke konteks RAG membalik putusan guardrail input pada sekitar 11% kasus dan guardrail output pada sekitar 8% kasus; guardrail berbasis LLM rentan terhadap pergeseran distribusi data.",
     "artinya untuk project ini": "Menjustifikasi penegakan batas semantik Tier 2 (Dual-Centroid Gating) untuk membedakan kueri tanya silabus resmi vs permintaan pengerjaan PR koding/sains."
   },
   {
