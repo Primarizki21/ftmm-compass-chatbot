@@ -16,7 +16,7 @@ The contributions are threefold.
 \begin{enumerate}
   \item \textbf{Decision-layer design.} One local embedding is shared by the semantic gate, the fallback router, and the dense retriever, and a single hosted decision call returns the academic route together with a safety label; unsafe labels above threshold stop at a static template before the generator is invoked.
   \item \textbf{Stratified evaluation protocol.} A ground-truth corpus of 449 items separates 369 syllabus entries, 62 academic regulations, and 18 service procedures, and each component is measured on its own axis rather than through a single composite score.
-  \item \textbf{Empirical finding.} Under the same corpus and generator, hybrid routing trades a measurable recall deficit against an order-of-magnitude reduction in latency and tokens, and the shared safety head lowers the attack success rate of the semantic gate alone without introducing false refusals on benign controls.
+  \item \textbf{Empirical finding.} Under the same corpus and generator, hybrid routing trades a measurable recall deficit against a large reduction in latency and token cost, and the shared safety head lowers the attack success rate of the semantic gate alone without introducing false refusals on benign controls.
 \end{enumerate}
 
 These contributions lead to four research questions.
