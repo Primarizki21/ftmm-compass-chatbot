@@ -89,13 +89,13 @@ The architecture comparison is run in two configurations. On the full 449-item c
 
 When Jev fails or times out, the system does not guess a class arbitrarily. The retrieval fallback computes the query similarity against the syllabus and regulation corpora and selects a route only when the score passes a threshold and a margin. If the signal remains ambiguous, the system returns \texttt{FALLBACK\_ALL} rather than forcing an incorrect route. The thresholds are a minimum syllabus score of 0.55, a minimum regulation score of 0.38, and a minimum margin of 0.03.
 
-\subsection{Jev Safety Gate}
+\subsubsection{Jev Safety Gate}
 
 The production guardrail does not use a generative LLM to decide on refusal. One Jev call returns two outputs: the six-class academic route and a safety label with four values, namely \texttt{SAFE}, \texttt{OUT\_OF\_SCOPE}, \texttt{PROMPT\_INJECTION}, and \texttt{ACADEMIC\_MANIPULATION}. An unsafe label with confidence of at least 0.40 immediately produces a static refusal template before the CAG, RAG, or ReAct path is executed. A blocked query therefore triggers no generator inference at all.
 
 The running pipeline is Tier 1 (syntactic sanitisation), Tier 2 (semantic dual-centroid), and then the Jev safety head. Tier 2 remains a cheap short-circuit for obvious attacks. If Jev fails, Tier 2 and the retrieval fallback become the fallback path. NeMo at Tier 3 is used only as an ablation. Tier 4 is tested only as a tool-argument boundary in unit tests and is not installed on the API path; on the API path the deterministic planner caps semesters at 1--8 and load at 1--24 credits, and does not yet enforce a limit based on the semester grade-point average (IPS).
 
-\subsection{Evaluation Protocol and Metrics}
+\subsubsection{Evaluation Protocol and Metrics}
 
 The evaluation runs in several stages so that error sources can be separated. The first stage measures the retriever on 369 courses without generation. The second stage measures routing on the 80 regulation and procedure items, then on the 92-item six-class probe, then on a 100-item syllabus sample balanced at 20 per study programme, and finally on all 449 items in routing-only mode. The third stage runs the end-to-end Hybrid over 449 items. The fourth stage compares Pure CAG and Pure RAG on the 80 regulation and procedure items. The fifth stage measures the safety gate on 160 adversarial queries. No test data is held out from the calibration data; the consequence is discussed in Section~\ref{sec:discussion}.
 
