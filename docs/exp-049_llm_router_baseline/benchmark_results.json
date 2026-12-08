@@ -1,0 +1,80 @@
+{
+  "probe_6class": {
+    "n": 92,
+    "accuracy_pct": 91.3,
+    "macro_f1": 0.9069,
+    "label_support": {
+      "CHAT_ONLY": 12,
+      "PREREQUISITE": 12,
+      "SKS_CALCULATION": 12,
+      "DEGREE_PLANNING": 12,
+      "COURSE_DISCOVERY": 12,
+      "REGULATION_SOP": 32
+    },
+    "by_stratum": {
+      "CHAT_ONLY": {
+        "n": 12,
+        "accuracy_pct": 100.0
+      },
+      "PREREQUISITE": {
+        "n": 12,
+        "accuracy_pct": 100.0
+      },
+      "SKS_CALCULATION": {
+        "n": 12,
+        "accuracy_pct": 41.67
+      },
+      "DEGREE_PLANNING": {
+        "n": 12,
+        "accuracy_pct": 100.0
+      },
+      "COURSE_DISCOVERY": {
+        "n": 12,
+        "accuracy_pct": 100.0
+      },
+      "REGULATION_SOP": {
+        "n": 32,
+        "accuracy_pct": 96.88
+      }
+    },
+    "latency_p50_ms": 1565.46,
+    "latency_p95_ms": 2173.35,
+    "invalid_responses": 0,
+    "prompt_tokens": 10342,
+    "completion_tokens": 1752,
+    "model": "deepseek-v4.1-flash",
+    "reference_jev": {
+      "probe_accuracy_pct": 96.74,
+      "full_accuracy_pct": 99.78
+    }
+  },
+  "full_449": {
+    "n": 449,
+    "accuracy_pct": 96.66,
+    "macro_f1": 0.9604,
+    "label_support": {
+      "COURSE_DISCOVERY": 369,
+      "REGULATION_SOP": 80
+    },
+    "by_stratum": {
+      "COURSE_DISCOVERY": {
+        "n": 369,
+        "accuracy_pct": 98.92
+      },
+      "REGULATION_SOP": {
+        "n": 80,
+        "accuracy_pct": 86.25
+      }
+    },
+    "latency_p50_ms": 1536.79,
+    "latency_p95_ms": 2168.15,
+    "invalid_responses": 0,
+    "prompt_tokens": 62416,
+    "completion_tokens": 9562,
+    "model": "deepseek-v4.1-flash",
+    "reference_jev": {
+      "probe_accuracy_pct": 96.74,
+      "full_accuracy_pct": 99.78
+    }
+  }
+}
