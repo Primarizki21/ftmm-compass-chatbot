@@ -156,6 +156,8 @@ Generator turns & 77 & 80 \\
 
 Table~\ref{tab:category} breaks fact recall down by source type. Hybrid is highly efficient on syllabi because answers are produced by tools: P50 around 214 ms and zero tokens. Conversely, regulations and procedures require the generator, so P50 sits around 5.1--5.2 seconds. This pattern explains why average total latency looks low despite a high latency tail: most queries are on the tool path, while the minority of regulation queries absorb the generation cost.
 
+Semantic similarity is recomputed with a second embedding model, \texttt{qwen3-embedding:0.6b} (1024 dimensions), on the identical 449 answer pairs. The mean rises from 0.6349 to 0.6792 (+0.0443), and the per-item values correlate at Pearson $r=0.93$. The second model scores every stratum higher (compulsory syllabi 0.6537, electives 0.6454, regulations 0.7939, procedures 0.8386), so the absolute level is model-dependent. The stratum ordering and the per-item ranking are preserved, which is the comparison this study draws its conclusions from.
+
 \begin{table}[H]
 \centering
 \caption{Hybrid fact recall and latency by source type on 449 items.}

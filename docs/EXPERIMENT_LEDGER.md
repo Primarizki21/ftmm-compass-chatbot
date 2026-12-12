@@ -1680,3 +1680,29 @@
 - **Batasan**: Profil kosong sehingga batas IPS tidak bisa diuji dari teks kueri; keberbahayaan semantik jawaban belum dinilai; satu snapshot model.
 - **Verifikasi**: `pytest tests/test_e2e_asr.py` PASS.
 - **Artefak**: `docs/exp-051_e2e_asr/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_e2e_asr.py`, `tests/test_e2e_asr.py`.
+
+## Exp-052: Cross-Check Semantic Similarity dengan Embedding Kedua (12 Desember 2026)
+
+- **Tujuan**: Menguji ancaman validitas bahwa semantic similarity dihitung dengan model embedding yang sama dengan retrieval (`nomic-embed-text-v2-moe`), sehingga korelasi baik bisa bersifat favourable. Similarity dihitung ulang dengan model kedua yang berbeda keluarga pada pasangan teks identik.
+- **Konfigurasi**: Jawaban sistem Hybrid beku dari trace Exp-046 (`architectures["Hybrid RAG-CAG"].answer`) vs jawaban referensi GT_MASTER (449 item); cosine identik dengan `compute_cosine_similarity` harness; model kedua `qwen3-embedding:0.6b` (1024d, Ollama lokal, ditarik 12 Des). Tanpa generasi ulang.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Mean semantic (nomic, hitung ulang) | **0.6349** |
+| Mean semantic (nomic, tersimpan Exp-046) | **0.6349** (paritas persis) |
+| Mean semantic (qwen3-embedding:0.6b) | **0.6792** |
+| Delta (kedua - pertama) | **+0.0443** |
+| Pearson r antar-similarity per item | **0.9333** |
+
+| Stratum | n | Nomic | Qwen3 |
+|---|---:|---:|---:|
+| Silabus Wajib | 297 | 0.6091 | 0.6537 |
+| Silabus Pilihan | 72 | 0.6174 | 0.6454 |
+| Regulasi Akademik | 62 | 0.7350 | 0.7939 |
+| SOP Layanan | 18 | 0.7853 | 0.8386 |
+
+- **Interpretasi**: Level absolut bergantung pada model embedding (+0.0443 pada model kedua), tetapi urutan stratum dan ranking per item awet (r=0.9333). Kesimpulan komparatif antararsitektur/stratum tidak bergantung pada pilihan model embedding; angka headline tabel tetap nomic agar paritas dengan Exp-046 terjaga.
+- **Batasan**: Pasangan jawaban sama (artefak beku), bukan generasi ulang; model kedua juga model lokal kecil; human adequacy tetap absen.
+- **Verifikasi**: `pytest tests/test_second_embedding_semantic.py` PASS.
+- **Artefak**: `docs/exp-052_second_embedding_semantic/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_second_embedding_semantic.py`, `tests/test_second_embedding_semantic.py`.
