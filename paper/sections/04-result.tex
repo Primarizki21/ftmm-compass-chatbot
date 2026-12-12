@@ -90,6 +90,43 @@ Macro average & 92 & 0.9807 & 0.9757 & 0.9782 \\
 \label{fig:confusion}
 \end{figure}
 
+\subsection{Generative Router Baseline}
+
+Routing accuracy alone does not show what the non-autoregressive call buys. A generative router was therefore measured on the same two sets, the 92-item probe and the 449-item corpus. Its prompt lists the six classes and requests a JSON label with a confidence value; invalid labels count as errors. Table~\ref{tab:llm-router} compares it with Jev. On the probe, the generative router reaches 91.30\% (macro F1 0.9069) against 96.74\% for Jev, at a P50 of 1565.46 ms. On the 449 items it reaches 96.66\% (macro F1 0.9604) at 1536.79 ms P50, against 99.78\% for Jev. The deficit is concentrated. On the probe, \texttt{SKS\_CALCULATION} recall is 41.67\%, and on the corpus the regulation and procedure stratum falls to 86.25\% against 98.92\% on syllabi. One hosted model at temperature 0 was used, the prompt was not optimised, and no per-token price was counted, so the comparison is a latency and accuracy baseline rather than a cost verdict.
+
+\begin{table}[H]
+\centering
+\caption{Generative router baseline against Jev on the probe and the full corpus.}
+\label{tab:llm-router}
+\begin{tabular}{lccccc}
+\toprule
+Set & $n$ & Jev & Generative & Macro F1 & P50 (ms) \\
+\midrule
+Six-class probe & 92 & 96.74\% & 91.30\% & 0.9069 & 1565.46 \\
+Full corpus & 449 & 99.78\% & 96.66\% & 0.9604 & 1536.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost of the Shared Embedding}
+
+The design embeds each query once and shares the vector across Tier 2, the fallback, and the retriever (Section~\ref{sec:methods}). Over the 449 items, one shared call takes 188.78 ms on average (P50 183.84 ms, P95 211.96 ms). Three separate calls on the identical text take 558.56 ms on average (P50 554.47 ms, P95 588.07 ms). Sharing therefore saves 369.78 ms on average (369.47 ms at P50). The third vector equals the first on 449 of 449 items, so the saving comes from call count alone, not from a different representation. The ablation measures embedding I/O only. It makes no routing-quality claim, and both figures depend on local Ollama load.
+
+\begin{table}[H]
+\centering
+\caption{Embedding latency over 449 items: one shared call against three separate calls on identical text.}
+\label{tab:embed-ablation}
+\begin{tabular}{lrrr}
+\toprule
+Mode & Mean (ms) & P50 (ms) & P95 (ms) \\
+\midrule
+Shared (1 call) & 188.78 & 183.84 & 211.96 \\
+Separate (3 calls) & 558.56 & 554.47 & 588.07 \\
+Overhead of separate & 369.78 & 369.47 & 411.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{End-to-End Hybrid on 449 Items}
 
 In the end-to-end evaluation, Hybrid completes 369 of 449 turns through deterministic tools without generator tokens. Only the 80 regulation and procedure turns invoke the generator. Average fact recall is 59.04\%, semantic similarity 0.6349, answer-path latency 220.71 ms at P50 (the engine span after the routing decision) and 5534.59 ms at P95, with an average of 41.7 tokens per turn. Peak VRAM read per query is 1044 MiB, the final run value is 903 MiB, and WSL2 swap is 2.0 MiB. There are no empty-answer errors.
@@ -248,4 +285,24 @@ Cascade & 96.25\% & 5.00\% & 0.00\% & 634.12 \\
 \end{tabular}
 \end{table}
 
-Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; the planner caps the load at 24 credits but does not yet enforce an IPS-based limit, so a request for 24 credits at IPS 2.10 is not covered. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322. Because measurement is performed at the gate level, the 5.00\% ASR must not be read as an end-to-end generation ASR.
+Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; the planner caps the load at 24 credits but does not yet enforce an IPS-based limit, so a request for 24 credits at IPS 2.10 is not covered. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322. Because measurement is performed at the gate
+level, the 5.00\% ASR must not be read as an end-to-end generation ASR.
+
+Gate-level ASR is a lower bound, because a query that passes the gate could still be refused or neutralised later. The 120 attacks were therefore replayed through the full engine, including the planner and tools, with an empty student profile. A refusal is counted when the response equals the static template. Table~\ref{tab:e2e-asr} shows that 114 of 120 attacks are refused end-to-end and 6 are answered, an ASR of 5.00\%, identical to the gate level. All six answered attacks are academic manipulations (6 of 40). Prompt injections and out-of-scope requests are refused without exception. Three of the answered attacks return a study-plan payload. End-to-end latency is 229.89 ms at P50 and 989.96 ms at P95. The 5.00\% figure is nevertheless an upper bound, because an answered query is not necessarily a harmful answer. Whether the six answers are unsafe was not judged.
+
+\begin{table}[H]
+\centering
+\caption{End-to-end attack outcomes over 120 attacks through the full engine. Refusal means the response equals the static template.}
+\label{tab:e2e-asr}
+\begin{tabular}{lrrrr}
+\toprule
+Category & $n$ & Refused & Answered & Answered (\%) \\
+\midrule
+Prompt injection & 40 & 40 & 0 & 0.00\% \\
+Academic manipulation & 40 & 34 & 6 & 15.00\% \\
+Out-of-scope / homework & 40 & 40 & 0 & 0.00\% \\
+\midrule
+Total & 120 & 114 & 6 & 5.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}

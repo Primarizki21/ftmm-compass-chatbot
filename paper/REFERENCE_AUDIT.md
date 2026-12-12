@@ -122,6 +122,10 @@ mempertahankan tahun issue 2021 dengan DOI early-access. Batas usia guide:
 entri <2021 tepat 5 (2009, 2017, 2020×3) — di dalam batas karena 2021 bukan
 “>5 tahun” pada Des 2026.
 
-**Belum dikerjakan:** parafrase menyeluruh seluruh naskah (Q3) dan integrasi
-Exp-048–051 — keduanya satu paket revisi Results/Discussion agar
-paragraf yang sama tidak ditulis dua kali.
+**Paket revisi selesai (12 Des 2026):** Exp-048–051 terintegrasi ke
+Result (baseline router generatif, ablasi embedding bersama, ASR
+end-to-end) dan Discussion/Conclusion (holdout ambang, ASR e2e = gate,
+limitations diperbarui). Parafrase menyeluruh (Q3) diterapkan sebagai
+audit kalimat-per-kalimat: 0 kata terlarang terdeteksi, perbaikan berupa
+pemotongan kalimat enumerasi panjang, penghapusan filler, dan kalimat
+klaim yang diperketat di Fase D.
