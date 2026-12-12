@@ -28,7 +28,7 @@ Markdown yang mudah dibaca agen dan PDF aslinya.
 Catatan: PDF binary di-gitignore; Markdown, index, dan script di
 `papers/` di-track agar agen punya lapisan yang bisa dibaca.
 
-**Status:** 60 paper — 34 PDF+MD, 10 MD-only, 16 PDF-only.
+**Status:** 71 paper — 45 PDF+MD, 10 MD-only, 16 PDF-only.
 
 | # | Paper (MD) | PDF | Judul | Penulis | Tahun | Status |
 |---:|---|---|---|---|---:|---|
@@ -90,5 +90,16 @@ Catatan: PDF binary di-gitignore; Markdown, index, dan script di
 | 56 | - | [PDF](ETASR_16326.pdf) | - | - | - | PDF only |
 | 57 | [Enhancing Intent Classifier Training with Large Language Model-generated Data](Enhancing Intent Classifier Training with Large Language Model-generated Data.md) | [PDF](Enhancing Intent Classifier Training with Large Language Model-generated Data.pdf) | Enhancing Intent Classifier Training with Large Language Model-generated Data | - | - | PDF + MD |
 | 58 | - | [PDF](Fast Intent Classification for LLM Routing via Statistical Analysis of Representations.pdf) | - | - | - | PDF only |
-| 59 | - | [PDF](bilingual_academic_advising_chatbot_ijacsa_2022.pdf) | - | - | 2022 | PDF only |
-| 60 | - | [PDF](evitafitri,+14_5916_Production+(pp+352+-360).pdf) | - | - | - | PDF only |
+| 59 | [antico2024unimib](antico2024unimib.md) | [PDF](antico2024unimib.pdf) | Unimib Assistant: designing a student-friendly RAG-based | Can Koyu | 2024 | PDF + MD |
+| 60 | [ayman2025advising](ayman2025advising.md) | [PDF](ayman2025advising.pdf) | Building a Smart Academic Advising Chatbot with | - | 2025 | PDF + MD |
+| 61 | - | [PDF](bilingual_academic_advising_chatbot_ijacsa_2022.pdf) | - | - | 2022 | PDF only |
+| 62 | [cormack2009rrf](cormack2009rrf.md) | [PDF](cormack2009rrf.pdf) | sigir_main.dvi | - | - | PDF + MD |
+| 63 | - | [PDF](evitafitri,+14_5916_Production+(pp+352+-360).pdf) | - | - | - | PDF only |
+| 64 | [fan2024ragsurvey](fan2024ragsurvey.md) | [PDF](fan2024ragsurvey.pdf) | A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models | Wenqi Fan, Yujuan Ding, Liangbo Ning, Shijie Wang, Hengyun Li, Dawei Yin, Tat-Seng Chua, and Qing Li | 2024 | PDF + MD |
+| 65 | [guntoro2020aiml](guntoro2020aiml.md) | [PDF](guntoro2020aiml.pdf) | Template Jurnal IJCCS | Paholo Iman Prakoso | 2020 | PDF + MD |
+| 66 | [huang2026ragsurvey](huang2026ragsurvey.md) | [PDF](huang2026ragsurvey.pdf) | The Survey of Retrieval-Augmented Text Generation in Large Language Models | - | 2026 | PDF + MD |
+| 67 | [johnson2021faiss](johnson2021faiss.md) | [PDF](johnson2021faiss.pdf) | Billion-scale similarity search with GPUs | - | 2021 | PDF + MD |
+| 68 | [liang2025reasoningrag](liang2025reasoningrag.md) | [PDF](liang2025reasoningrag.pdf) | Proceedings of the 14th International Joint Conference on Natural Language Processing and the 4th Conference of the Asia-Pacific Chapter of the Association for | - | 2025 | PDF + MD |
+| 69 | [liu2023geval](liu2023geval.md) | [PDF](liu2023geval.pdf) | Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, pages 2511–2522 | - | 2023 | PDF + MD |
+| 70 | [nguyen2025urag](nguyen2025urag.md) | [PDF](nguyen2025urag.pdf) | URAG: Implementing a Unified Hybrid RAG for | - | 2025 | PDF + MD |
+| 71 | [thakur2021beir](thakur2021beir.md) | [PDF](thakur2021beir.pdf) | BEIR: A Heterogeneous Benchmark for Zero-shot | - | 2021 | PDF + MD |

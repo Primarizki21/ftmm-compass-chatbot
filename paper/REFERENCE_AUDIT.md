@@ -102,3 +102,26 @@ punya arXiv 2024; bila klaim CRAG dicek dari versi terbit, unduh juga.
    nasib `guntoro2020aiml` (ganti vs pertahankan) terhadap batas 5 entri lama.
 4. Baru parafrase menyeluruh (Q3) — kalimat yang klaimnya unsupported
    dilemahkan/dihapus saat parafrase, bukan sesudahnya.
+
+## Hasil cek klaim & perbaikan Fase D (12 Des 2026)
+
+Unduhan selesai (11 PDF ke `papers/`, semua diekstrak ke MD). Cek full-text:
+
+| Sitasi | Verdict | Bukti | Perbaikan di naskah |
+|---|---|---|---|
+| `ayman2025advising` | supported | Abstrak: KG Neo4j di Nile University, akurasi 94.6% | Klaim Related Works “most questions…” diganti angka 94.6% |
+| `nguyen2025urag` | partly — mekanisme keliru | URAG = tier FAQ rule-based + document retrieval; akurasi tertinggi di antara sistem dievaluasi (HCMUT 314/500 vs GPT-4o 0.544) | “dense retrieval with a warm cache … regulation queries” → “rule-based FAQ tier with document retrieval … highest accuracy among evaluated systems” |
+| `guntoro2020aiml` | unsupported untuk klaim spesifik | Isi: chatbot AIML menjawab sesuai pattern/pengetahuan terprogram; tidak ada bahasan parafrasa/slang/code-switching/elipsis | Kedua kalimat dibatasi ke klaim pattern-matching yang didukung sumber; entri dipertahankan (klaim kini sempit) |
+| `li2025longcontext` | partly | Abstrak: LC umumnya mengungguli RAG setelah filter pertanyaan tanpa konteks | “neither side wins outright” → dilaporkan sebagai temuan Li et al. |
+| `kim2026hobit`, `xu2026ood`, `kumar2025nofreelunch`, `li2026localrag`, `ferrazzi2026agenticrag` | supported (abstract-level, konsisten isi) | Ferrazzi kesimpulan: agentic 3.3× token input, 1.5× waktu, tidak universal superior | tidak diubah |
+| `she2025ragunsafe`, `talur2026mahalanobis` | partly (abstract-level) | arah klaim konsisten abstrak | tidak diubah; cek baris-per-baris saat parafrase |
+
+Perbaikan bib: 35/35 entri kini ber-DOI; kunci `yan2024crag`→`yan2026crag`,
+`lang2023ood`→`lang2024ood` (termasuk semua sitasi). `johnson2021faiss`
+mempertahankan tahun issue 2021 dengan DOI early-access. Batas usia guide:
+entri <2021 tepat 5 (2009, 2017, 2020×3) — di dalam batas karena 2021 bukan
+“>5 tahun” pada Des 2026.
+
+**Belum dikerjakan:** parafrase menyeluruh seluruh naskah (Q3) dan integrasi
+Exp-048–051 — keduanya satu paket revisi Results/Discussion agar
+paragraf yang sama tidak ditulis dua kali.
