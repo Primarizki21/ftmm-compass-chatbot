@@ -76,14 +76,16 @@ Kalimat hasil mengikuti pola Hwang: rujukan tabel dulu → angka → interpretas
   evaluators"*; SocioMathLLM: tabel *interrater reliability scores*), jauh di
   atas rencana 2 rater internal. Karena klaim FTMM adalah retrieval/routing/
   safety (generator = renderer tetap), limitation "no human evaluation" tetap
-  ditulis jujur dan semantic similarity diperkuat dengan embedding kedua.
+  ditulis jujur dan semantic similarity diperkuat dengan embedding kedua
+  (model: `qwen3-embedding:0.6b`, 1024d — keputusan Q6, 12 Des 2026).
   Jangan mengklaim adequacy jawaban manusia dari rating author.
 - **Paraphrase (Q3): seluruh naskah diaudit.** Audit Inggris menyeluruh per
   paragraf dengan panduan ini: satu pesan per paragraf, kalimat pertama =
   pesan, istilah stabil, angka/sitasi/istilah baku verbatim (skill
   `academic-paraphrasing`); lalu reverse-outline per section (skill
   `research-paper-writing`).
-- **Target (Q1): jurnal/conference, format mengikuti `paper/reference.docx`.**
+- **Target (Q1/Q4): jurnal/conference, format mengikuti `paper/reference.docx`.**
+  Venue **tidak dikunci dulu**; fokus penyesuaian adalah template tersebut.
   Venue spesifik + batas kata/halaman menyusul dari konsultasi dospem.
 
 ## 6. Checklist sebelum menyatakan revisi selesai
