@@ -129,3 +129,15 @@ limitations diperbarui). Parafrase menyeluruh (Q3) diterapkan sebagai
 audit kalimat-per-kalimat: 0 kata terlarang terdeteksi, perbaikan berupa
 pemotongan kalimat enumerasi panjang, penghapusan filler, dan kalimat
 klaim yang diperketat di Fase D.
+
+### Koreksi lanjutan 12 Des 2026 (setelah paket revisi)
+
+- Entri `guntoro2020aiml` **dihapus**: kedua kalimat yang menyitirnya
+  ditulis ulang dengan dukungan `xu2026ood`. Bibliografi kini 34 entri,
+  semuanya bahasa Inggris; entri <2021 turun menjadi 4. Baris verdict
+  Guntoro di tabel Fase D di atas adalah catatan historis prosesnya.
+- DOI ganda yang sempat tercipta saat penambahan DOI (21 entri) dibersihkan;
+  DOI `lang2024ood` memakai versi anthology ACL (10.18653/v1/2024.lrec-main.1097),
+  DOI `lewis2020rag` memakai DOI prosiding NeurIPS (10.5555/3495724.3496517).
+  BEIR dan paper ICLR memang tidak memiliki DOI prosiding (konfirmasi
+  OpenAlex/DBLP) sehingga DOI arXiv tetap dipakai sebagai identifier.
