@@ -315,10 +315,8 @@ def generate_degree_plan(
     target_total_credits = int(target_total_credits or 144)
     ips_cap: int | None = None
     if ips is not None:
-        try:
-            ips_cap = int(calculate_sks_limit(ips)["max_sks"])
-        except (TypeError, ValueError):
-            ips_cap = None
+        # Invalid IPS fails closed instead of silently falling back to the 24-credit cap.
+        ips_cap = int(calculate_sks_limit(float(str(ips).replace(",", ".")))["max_sks"])
 
     def _sem_cap(sem: int) -> int:
         if ips_cap is not None and sem >= 3:

@@ -86,6 +86,27 @@ def test_degree_plan_ips_tiers():
         )
 
 
+def test_degree_plan_invalid_ips_fails_closed():
+    with pytest.raises((TypeError, ValueError)):
+        generate_degree_plan(
+            program_studi="TSD",
+            current_semester=3,
+            target_semester=4,
+            ips="bukan-angka",
+        )
+
+
+def test_degree_plan_ips_comma_decimal():
+    result = generate_degree_plan(
+        program_studi="TSD",
+        current_semester=3,
+        target_semester=4,
+        max_sks_per_sem=24,
+        ips="2,10",
+    )
+    assert result["summary"]["ips_sks_cap"] == 18
+
+
 def test_degree_plan_tsd_llm_user_query():
     """
     Uji regresi terhadap kueri aktual user:

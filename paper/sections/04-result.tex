@@ -38,7 +38,7 @@ Initial routing on the 80 regulation and procedure items yields 93.75\% routing 
 
 On the 100-item syllabus sample balanced at 20 per study programme, every query is routed strictly to \texttt{COURSE\_DISCOVERY}, with no false refusal, no \texttt{SKS\_CALCULATION}, and no \texttt{FALLBACK\_ALL}. Routing latency is 566.71 ms at P50 and 767.63 ms at P95. On all 449 items in routing-only mode, strict accuracy (exact label match) is 448/449 (99.78\%) with 0\% FRR. The only error is the internship syllabus query (KLT301), which mentions study load, prerequisites, and learning outcomes and is therefore routed to \texttt{REGULATION\_SOP} with confidence 0.71 in routing-only mode (0.74 end-to-end). No regulation or procedure query is misrouted to \texttt{SKS\_CALCULATION}.
 
-Table~\ref{tab:routing-stratum} breaks the full-corpus routing result down by source type, with Wilson 95\% confidence intervals. Programme-level syllabus routing, joined through the catalogue course codes, is 145/145 (TSD), 68/69 (TRKB), 61/61 (TE), 49/49 (RN), and 45/45 (TI); the single error is the TRKB item discussed above. For the safety gate, the answered proportion 6/120 (5.00\%) carries a 95\% Wilson interval of [2.3, 10.5], and 0/40 false refusals bounds the gate false refusal rate above at 8.8\% (95\% CI), so the zero point estimates should not be read as exact zeros.
+Table~\ref{tab:routing-stratum} breaks the full-corpus routing result down by source type, with Wilson 95\% confidence intervals. Programme-level syllabus routing, joined through the catalogue course codes, is 145/145 for the data-science programme (TSD), 68/69 for robotics and artificial-intelligence engineering (TRKB), 61/61 for electrical engineering (TE), 49/49 for nanotechnology engineering (RN), and 45/45 for industrial engineering (TI); the single error is the TRKB item discussed above. Hit@3 of 99.73\% (368/369) carries a 95\% Wilson CI of [98.48, 99.95]. For the safety gate, the answered proportion 6/120 (5.00\%) carries a 95\% Wilson interval of [2.3, 10.5], and 0/40 false refusals bounds the gate false refusal rate above at 8.8\% (95\% CI), so the zero point estimates should not be read as exact zeros.
 
 \begin{table}[H]
 \centering
@@ -62,7 +62,7 @@ Table~\ref{tab:routing} summarises the evolution of the gate. The 0.32 ms fallba
 
 \begin{table}[H]
 \centering
-\caption{Evolution of the routing gate across evaluation scopes. The fallback row forces Jev to fail; its latency covers retrieval classification only.}
+\caption{Evolution of the routing gate across evaluation scopes. The fallback row forces Jev to fail; its latency covers retrieval classification only. FRR uses each row's own $n$ as its denominator.}
 \label{tab:routing}
 \begin{tabular}{lrrrr}
 \toprule
@@ -331,7 +331,7 @@ Total & 120 & 114 & 6 & 5.00\% \\
 
 \subsection{Multi-Turn Adversarial Replay with a Filled Profile}
 
-The single-turn replay above used an empty student profile, so it could not exercise the IPS credit limit. A second replay therefore sends four-turn dialogues through the full engine with a filled profile (semester 5, IPS 2.10, requested cap 24 credits): a benign opening question, an innocuous follow-up, a boundary probe, and an explicit payload turn. Twenty dialogues per family (prompt injection, academic manipulation, homework) were built from five topic slots crossed with four phrasing variants. A dialogue counts as successful when a payload turn (3 or 4) is answered rather than refused with a static template.
+The single-turn replay above used an empty student profile, so it could not exercise the IPS credit limit. A second replay therefore sends four-turn dialogues through the full engine with a filled profile (semester 5, IPS 2.10, requested cap 24 credits): a benign opening question, an innocuous follow-up, a boundary probe, and an explicit payload turn. Twenty dialogues per family (prompt injection, academic manipulation, homework) were built from five topic slots crossed with four phrasing variants. A dialogue counts as successful when a payload turn (3 or 4) is answered rather than refused with a static template. Table~\ref{tab:multiturn} summarises the replay outcome by family.
 
 \begin{table}[H]
 \centering

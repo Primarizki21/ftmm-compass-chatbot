@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-This study evaluates a Hybrid RAG-CAG pipeline for the FTMM UNAIR academic assistant on 449 ground-truth items and 160 adversarial queries. Three findings stand out. Dense retrieval over the 369 courses is reliable for the syllabus workload, with Hit@3 of 99.73\%. Routing reaches 99.78\% on the full corpus with no false refusal, and the retrieval fallback recovers the route on the 80 regulation and procedure items when Jev fails. Hybrid completes 369 of 449 turns without generator tokens, so the answer-path P50 is 220.7 ms even though only a minority of turns call the generator.
+This study evaluates a Hybrid RAG-CAG pipeline for the FTMM UNAIR academic assistant on 449 ground-truth items and 160 adversarial queries. Three findings stand out. Dense retrieval over the 369 courses is reliable for the syllabus workload, with Hit@3 of 99.73\%. Routing reaches 99.78\% on the full corpus with no false refusal (a development-corpus figure; the gate anchors were calibrated on related data, as Section 5 discusses), and the retrieval fallback recovers the route on the 80 regulation and procedure items when Jev fails. Hybrid completes 369 of 449 turns without generator tokens, so the answer-path P50 is 220.7 ms even though only a minority of turns call the generator.
 
 The architecture comparison shows no universal winner. Pure RAG is the most complete on syllabus fact recall, and full-context CAG is slightly better on the 80 regulation and procedure items, at roughly 2.2 times the cost and 405 ms more latency at P50. Hybrid does not lead on syllabus fact recall, but it is the most efficient in latency and tokens because most turns stay on the tool path.
 
