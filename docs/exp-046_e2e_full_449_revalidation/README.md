@@ -8,7 +8,7 @@ Evaluasi end-to-end 449 QA kueri `data/ground_truth/gt_master.json` dengan route
 
 ---
 ## Konfigurasi Model & Runtime
-- **Generator**: `deepseek-v4.1-flash` via backend `opencode`; reasoning dimatikan.
+- **Generator**: `deepseek-v4.1-flash` (snapshot 1017) via backend `opencode`; reasoning dimatikan.
 - **Embedding**: `nomic-embed-text-v2-moe` (768d) via Ollama.
 - **Router**: Jev 1.14; centroid hanya fallback.
 - **Tool execution**: deterministik berdasarkan label rute.

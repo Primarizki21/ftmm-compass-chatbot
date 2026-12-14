@@ -1,4 +1,6 @@
 {
+  "model_generator": "deepseek-v4.1-flash",
+  "model_snapshot": "1017",
   "probe_6class": {
     "n": 92,
     "accuracy_pct": 91.3,

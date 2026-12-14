@@ -1,6 +1,7 @@
 {
   "eval_count": 449,
   "model_generator": "deepseek-v4.1-flash",
+  "model_snapshot": "1017",
   "model_embedding": "nomic-embed-text-v2-moe",
   "tier2_frr_pct": 1.3363028953229399,
   "routing_accuracy_pct": 98.44097995545657,

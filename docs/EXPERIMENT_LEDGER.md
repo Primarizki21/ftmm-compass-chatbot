@@ -10,6 +10,7 @@
 
 | Exp ID | Tanggal | Topik & Kartu Trello | Model Generatif & Embedding | Answer Correctness | Semantic Similarity | Fact Recall | Avg Retrieval (ms) | Avg Latensi Total (ms) | Konsistensi (Std Dev) | Keputusan & Temuan Utama | Path Artefak |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| **`exp-054`** | 2026-12-15 | Sensitivitas snapshot generator 1214 vs 1017 pada 449 QA GT_MASTER | `deepseek-v4.1-flash` snapshot 1214 + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6333** (1017: 0.6349) | **58.81%** (1017: 59.04%) | **367.01 ms** (embedding lokal P50) | Mean **1160.38 ms**<br>P50 **417.45 ms**<br>P95 **4752.21 ms** | Routing **99.33%** (446/449)<br>FRR Tier2 **0.00%**<br>370 tool-only + 79 generator<br>42.0 token/turn | **Snapshot 1214 menggeser tipis metrik generator; retrieval identik**: Hit@3 99.73%, MRR 0.9765, NDCG@5 0.9819; 0/80 jawaban identik. Dua mismatch tambahan (ID 416, 433) berasal dari Jev safety head yang aktif setelah Exp-046, bukan pergantian snapshot; ID 433 ditolak end-to-end. 4 fallback Jev jaringan semua benar. | `docs/exp-054_snapshot_1214_sensitivity/` |
 | **`exp-001`** | 2026-09-30 | Baseline Komparasi 3 Paradigma (Card 31, 32, 36) | `qwen2.5:3b` + `nomic-embed-text` | Pure RAG: 0.5903<br>Pure CAG: **0.7043**<br>Hybrid: 0.6836 | Pure RAG: 0.7831<br>Pure CAG: **0.8350**<br>Hybrid: 0.8078 | Pure RAG: 30.11%<br>Pure CAG: **50.83%**<br>Hybrid: 49.72% | Pure RAG: 34.3 ms<br>Pure CAG: **0.0 ms**<br>Hybrid: **3.5 ms** | Pure RAG: 2329.8 ms<br>Pure CAG: **1665.4 ms**<br>Hybrid: 2507.6 ms | Pure RAG: ±0.1825<br>Pure CAG: ±0.1718<br>Hybrid: **±0.1561** | **Hybrid RAG-CAG terbukti paling stabil** (varians terendah ±0.1561) dan paling tahan kueri slang/informal (delta hanya +0.0435). CAG tercepat (0 ms retrieval). | `docs/exp-001_baseline_cag_rag_hybrid/` |
 | **`exp-002`** | 2026-10-03 | Retrieval Ablation & Evaluation (Card 24, 25, 27, 28, 29) | `nomic-embed-text` + `qwen2.5:3b` (reform) | BM25: Hit@3 77.5%<br>Dense: Hit@3 76.0%<br>Hybrid RRF: **81.4%**<br>Reform: **83.7%** | BM25: MRR 0.7018<br>Dense: MRR 0.6306<br>Hybrid RRF: 0.6313<br>Reform: **0.6698** | BM25: Recall@3 65.5%<br>Dense: 58.1%<br>Hybrid RRF: 63.0%<br>Reform: 64.3% | BM25: **0.8 ms**<br>Dense: 99.1 ms<br>Hybrid RRF: **28.3 ms**<br>Reform: 315.6 ms | BM25: 0.8 ms<br>Dense: 99.1 ms<br>Hybrid RRF: 28.3 ms<br>Reform: 315.6 ms | BM25: P95 1.8 ms<br>Dense: P95 52.6 ms<br>Hybrid RRF: **P95 31.0 ms**<br>Reform: P95 465.3 ms | **Hybrid RRF ($k=60$) terpilih sebagai backbone terbaik**: mengungguli BM25 & Dense murni (Hit@3 81.4%, Hit@5 85.3%) pada latensi sangat rendah (28.3 ms). BM25 drop -30.0% pada kueri slang. Menutup Card 29. | `docs/exp-002_retrieval_ablation/` |
 | **`exp-003`** | 2026-10-03 | ReAct Agent Tool-Calling vs Static Router (Card 44) | `qwen2.5:3b` + native tools + `nomic-embed-text` | Static Router: 40.0%<br>ReAct Agent: **60.0%** (Task Success) | Static Router: 0.0%<br>ReAct: **96.7%** (Tool Acc) | Static: 46.1%<br>ReAct: **61.1%** | Static: 28.3 ms<br>ReAct: **42.2 ms** (Tool Exec) | Static: 2933.0 ms<br>ReAct: **2219.1 ms** | Static: Halluc 26.7%<br>ReAct: **Halluc 13.3%** | **ReAct Agent melipatgandakan Task Success (+50% rel)** dan menekan halusinasi SKS hingga 0%. Berhasil mengeksekusi `generate_degree_plan` (JSON) untuk integrasi UI `DegreePlanner.tsx`. Menjawab Card 44. | `docs/exp-003_react_tool_calling/` |
@@ -1717,3 +1718,28 @@
 - **Batasan**: Dialog ditulis penulis sebagai templat slot, bukan adversary adaptif independen; `answered` adalah batas atas harm; profil tunggal (IPS 2.10).
 - **Verifikasi**: `pytest tests/test_multiturn_adversarial_asr.py` PASS; run lengkap 240 giliran dengan checkpoint per-dialog dapat di-resume.
 - **Artefak**: `docs/exp-053_multiturn_adversarial_asr/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_multiturn_adversarial_asr.py`, `tests/test_multiturn_adversarial_asr.py`.
+
+## Exp-054: Sensitivitas Snapshot Generator 1214 vs 1017 pada 449 QA GT_MASTER (15 Desember 2026)
+
+- **Tujuan**: Mengukur seberapa besar angka generator berubah ketika alias `deepseek-v4.1-flash` diperbarui dari snapshot 1017 (rilis 17 Oktober 2026) ke snapshot 1214 (rilis 14 Desember 2026), tanpa mengubah retrieval, routing, atau safety.
+- **Konfigurasi**: `deepseek-v4.1-flash` snapshot 1214 via OpenCode Go (`OPENCODE_MODEL_SNAPSHOT=1214`), embedding `nomic-embed-text-v2-moe` (768d) lokal, Jev `jev-1.14`, Hybrid 449 item `gt_master.json`, `--fresh-hybrid`.
+- **Metrik utama**:
+
+| Metrik | Snapshot 1017 (Exp-046) | Snapshot 1214 (Exp-054) |
+|---|---:|---:|
+| Fact recall (449) | 59.04% | 58.81% |
+| Semantic similarity (449) | 0.6349 | 0.6333 |
+| Fact recall (79 common generator turns) | 41.11% | 40.08% |
+| Semantic similarity (79 common) | 0.7460 | 0.7438 |
+| Mean generation latency (79 common) | 4305 ms | 3468 ms |
+| Mean token/turn | 41.7 | 42.0 |
+| P50 / P95 total latency | 220.71 / 5534.59 ms | 417.45 / 4752.21 ms |
+| Hit@3 / MRR / NDCG@5 | 99.73% / 0.9765 / 0.9819 | identik |
+| Tier 2 FRR | 0.00% | 0.00% |
+| Routing accuracy | 99.78% (448/449) | 99.33% (446/449) |
+| Tool-only / generator turns | 369 / 80 | 370 / 79 |
+
+- **Temuan**: 0/80 jawaban identik; perubahan metrik generator kecil. Retrieval identik. Dua mismatch routing tambahan (ID 416, 433) adalah kueri regulasi benign yang ditandai Jev safety head (`OUT_OF_SCOPE` 0.85, `ACADEMIC_MANIPULATION` 0.59) pada decider mentah; safety head baru aktif di jalur keputusan setelah Exp-046, bukan efek pergantian snapshot. ID 433 juga ditolak end-to-end (0 token); ID 416 lolos ke engine karena normalizer mengganti "pembuatan" menjadi "peminatan" sehingga Jev menilai `SAFE` (isu normalizer terpisah). Empat kegagalan jaringan/timeout Jev transient memakai retrieval fallback dan semuanya dirutekan benar. P50 retrieval lokal naik dari 183.8 ke 367.0 ms karena kondisi Ollama host, bukan generator.
+- **Batasan**: kode run mengandung safety head dan perubahan pasca Exp-046; perbandingan 79 common generator turns memisahkan efek snapshot dari drift routing. Swap WSL2 688 MiB dan latensi lokal tidak mencerminkan kondisi baseline.
+- **Verifikasi**: `uv run pytest tests/test_snapshot_sensitivity.py tests/test_holistic_gt_master.py -q` PASS; paper `make pdf` PASS.
+- **Artefak**: `docs/exp-054_snapshot_1214_sensitivity/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_snapshot_sensitivity.py` (wrapper `scripts/evaluate_holistic_gt_master.py`), `tests/test_snapshot_sensitivity.py`.
