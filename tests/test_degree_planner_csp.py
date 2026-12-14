@@ -53,6 +53,39 @@ def test_degree_plan_clamps_illegal_caps():
     )
 
 
+def test_degree_plan_enforces_ips_cap_from_semester_3():
+    result = generate_degree_plan(
+        program_studi="TSD",
+        current_semester=3,
+        target_semester=8,
+        max_sks_per_sem=24,
+        ips=2.10,
+    )
+    assert result["summary"]["ips_sks_cap"] == 18
+    assert all(
+        sum(int(c.get("credits", 0)) for c in courses) <= 18
+        for sem, courses in result["plan"].items()
+        if int(sem) >= 3
+    )
+
+
+def test_degree_plan_ips_tiers():
+    for ips, cap in [(3.50, 24), (2.75, 20), (1.80, 15)]:
+        result = generate_degree_plan(
+            program_studi="TSD",
+            current_semester=3,
+            target_semester=4,
+            max_sks_per_sem=24,
+            ips=ips,
+        )
+        assert result["summary"]["ips_sks_cap"] == cap
+        assert all(
+            sum(int(c.get("credits", 0)) for c in courses) <= cap
+            for sem, courses in result["plan"].items()
+            if int(sem) >= 3
+        )
+
+
 def test_degree_plan_tsd_llm_user_query():
     """
     Uji regresi terhadap kueri aktual user:

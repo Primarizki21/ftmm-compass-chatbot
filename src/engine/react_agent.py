@@ -258,6 +258,7 @@ class ReActAgentEngine:
                 passed_courses=profile.get("riwayat_matkul_lulus") or [],
                 focus_tracks=profile.get("minat_fokus") or [],
                 max_sks_per_sem=int(profile.get("maks_sks_per_semester") or 24),
+                ips=profile.get("ips_terakhir") or profile.get("ips"),
             )
             tools_executed.append(
                 {
@@ -457,6 +458,10 @@ class ReActAgentEngine:
                                 args["focus_tracks"] = student_profile.get("minat_fokus", [])
                             if not args.get("max_sks_per_sem") and student_profile.get("maks_sks_per_semester"):
                                 args["max_sks_per_sem"] = student_profile.get("maks_sks_per_semester")
+                            if args.get("ips") is None and (
+                                student_profile.get("ips_terakhir") or student_profile.get("ips")
+                            ):
+                                args["ips"] = student_profile.get("ips_terakhir") or student_profile.get("ips")
                         elif fn_name == "validate_prerequisites_dag":
                             if "passed_courses" not in args or not args.get("passed_courses"):
                                 args["passed_courses"] = student_profile.get("riwayat_matkul_lulus", [])

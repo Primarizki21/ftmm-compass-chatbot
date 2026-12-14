@@ -301,6 +301,7 @@ def generate_degree_plan(
     focus_tracks: list[str] | str | None = None,
     max_sks_per_sem: int = 24,
     target_total_credits: int = 144,
+    ips: float | str | None = None,
 ) -> dict[str, Any]:
     """
     Menyusun rancangan studi semester per semester tervalidasi prasyarat (Neuro-Symbolic CSP Planner)
@@ -312,6 +313,17 @@ def generate_degree_plan(
     target_semester = min(max(int(target_semester or 8), 1), 8)
     max_sks_per_sem = min(max(int(max_sks_per_sem or 24), 1), 24)
     target_total_credits = int(target_total_credits or 144)
+    ips_cap: int | None = None
+    if ips is not None:
+        try:
+            ips_cap = int(calculate_sks_limit(ips)["max_sks"])
+        except (TypeError, ValueError):
+            ips_cap = None
+
+    def _sem_cap(sem: int) -> int:
+        if ips_cap is not None and sem >= 3:
+            return min(max_sks_per_sem, ips_cap)
+        return max_sks_per_sem
 
     if passed_courses is None:
         passed_courses = []
@@ -417,7 +429,7 @@ def generate_degree_plan(
                     continue
                 has_religion = True
 
-            if sem_sks + c_sks <= max_sks_per_sem:
+            if sem_sks + c_sks <= _sem_cap(sem):
                 plan[sem].append({
                     "id": str(c_code or c.get("id")),
                     "code": str(c_code),
@@ -499,7 +511,7 @@ def generate_degree_plan(
                 continue
             cur_sks = sum(x["credits"] for x in plan[sem])
             soft_cap = 22 if sem <= 6 else (20 if sem == 7 else 10)
-            soft_cap = min(soft_cap, max_sks_per_sem)
+            soft_cap = min(soft_cap, _sem_cap(sem))
             if cur_sks + c_sks <= soft_cap:
                 plan[sem].append({
                     "id": str(c_code or c.get("id")),
@@ -525,7 +537,7 @@ def generate_degree_plan(
                 if sem_parity != c_parity:
                     continue
                 cur_sks = sum(x["credits"] for x in plan[sem])
-                if cur_sks + c_sks <= max_sks_per_sem:
+                if cur_sks + c_sks <= _sem_cap(sem):
                     plan[sem].append({
                         "id": str(c_code or c.get("id")),
                         "code": str(c_code),
@@ -549,6 +561,8 @@ def generate_degree_plan(
             "program_studi": canonical_prodi,
             "current_semester": current_semester,
             "target_semester": target_semester,
+            "ips_sks_cap": ips_cap,
+            "max_sks_per_sem": max_sks_per_sem,
             "total_credits": total_credits,
             "focus_tracks": focus_tracks,
             "note": "Rencana studi terverifikasi deterministik CSP memenuhi batasan kurikulum, paritas, dan SKS FTMM."

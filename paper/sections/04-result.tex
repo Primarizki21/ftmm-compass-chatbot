@@ -38,6 +38,26 @@ Initial routing on the 80 regulation and procedure items yields 93.75\% routing 
 
 On the 100-item syllabus sample balanced at 20 per study programme, every query is routed strictly to \texttt{COURSE\_DISCOVERY}, with no false refusal, no \texttt{SKS\_CALCULATION}, and no \texttt{FALLBACK\_ALL}. Routing latency is 566.71 ms at P50 and 767.63 ms at P95. On all 449 items in routing-only mode, strict accuracy (exact label match) is 448/449 (99.78\%) with 0\% FRR. The only error is the internship syllabus query (KLT301), which mentions study load, prerequisites, and learning outcomes and is therefore routed to \texttt{REGULATION\_SOP} with confidence 0.71 in routing-only mode (0.74 end-to-end). No regulation or procedure query is misrouted to \texttt{SKS\_CALCULATION}.
 
+Table~\ref{tab:routing-stratum} breaks the full-corpus routing result down by source type, with Wilson 95\% confidence intervals. Programme-level syllabus routing, joined through the catalogue course codes, is 145/145 (TSD), 68/69 (TRKB), 61/61 (TE), 49/49 (RN), and 45/45 (TI); the single error is the TRKB item discussed above. For the safety gate, the answered proportion 6/120 (5.00\%) carries a 95\% Wilson interval of [2.3, 10.5], and 0/40 false refusals bounds the gate false refusal rate above at 8.8\% (95\% CI), so the zero point estimates should not be read as exact zeros.
+
+\begin{table}[H]
+\centering
+\caption{Routing accuracy on all 449 items by source type, with Wilson 95\% confidence intervals.}
+\label{tab:routing-stratum}
+\begin{tabular}{lrrrr}
+\toprule
+Source type & $n$ & Correct & Accuracy (\%) & 95\% CI (\%) \\
+\midrule
+Compulsory syllabus & 297 & 296 & 99.66 & [98.12, 99.94] \\
+Elective syllabus & 72 & 72 & 100.00 & [94.93, 100.00] \\
+Academic regulation & 62 & 62 & 100.00 & [94.17, 100.00] \\
+Service procedure & 18 & 18 & 100.00 & [82.41, 100.00] \\
+\midrule
+All items & 449 & 448 & 99.78 & [98.75, 99.96] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Table~\ref{tab:routing} summarises the evolution of the gate. The 0.32 ms fallback figure is not comparable with the other rows because Jev is deliberately forced to fail in order to exercise the fallback path; that latency covers only retrieval classification, not the Jev call.
 
 \begin{table}[H]
@@ -59,7 +79,7 @@ End-to-end & 449 & 99.78\% & 0.00\% & 505.10 \\
 
 \subsection{Six-Class Routing Probe}
 
-Routing over the 449-item corpus is a two-class decision, because every item is either a syllabus or a regulation query. The six-class behaviour is measured on the separate 92-item probe described in the methods. On that probe, Jev reaches 96.74\% accuracy and a macro F1 of 0.9782, with 89 of 92 items correct. Table~\ref{tab:perclass} reports precision, recall, and F1 per class, and Figure~\ref{fig:confusion} reports the confusion matrix.
+Routing over the 449-item corpus is a two-class decision, because every item is either a syllabus or a regulation query. The six-class behaviour is measured on the separate 92-item probe described in the methods. On that probe, Jev reaches 96.74\% accuracy and a macro F1 of 0.9782, with 89 of 92 items correct (95\% Wilson CI [90.9, 98.9]; with only 12 items in most classes, per-class estimates are correspondingly wide). Table~\ref{tab:perclass} reports precision, recall, and F1 per class, and Figure~\ref{fig:confusion} reports the confusion matrix.
 
 Three errors occur. One credit-calculation query is routed to \texttt{REGULATION\_SOP}, one regulation query to \texttt{SKS\_CALCULATION}, and one regulation query falls back after a decision failure. The four remaining classes lose no item, and every predicted class is reached only by its own queries, so the confusion is confined to the two classes whose subject matter overlaps.
 
@@ -110,7 +130,7 @@ Full corpus & 449 & 99.78\% & 96.66\% & 0.9604 & 1536.79 \\
 
 \subsection{Cost of the Shared Embedding}
 
-The design embeds each query once and shares the vector across Tier 2, the fallback, and the retriever (Section~\ref{sec:methods}). Over the 449 items, one shared call takes 188.78 ms on average (P50 183.84 ms, P95 211.96 ms). Three separate calls on the identical text take 558.56 ms on average (P50 554.47 ms, P95 588.07 ms). Sharing therefore saves 369.78 ms on average (369.47 ms at P50). The third vector equals the first on 449 of 449 items, so the saving comes from call count alone, not from a different representation. The ablation measures embedding I/O only. It makes no routing-quality claim, and both figures depend on local Ollama load.
+The design embeds each query once and shares the vector across Tier 2, the fallback, and the retriever (Section~\ref{sec:methods}). Over the 449 items, one shared call takes 188.78 ms on average (P50 183.84 ms, P95 211.96 ms). Three separate calls on the identical text take 558.56 ms on average (P50 554.47 ms, P95 588.07 ms). Sharing therefore saves 369.78 ms on average (369.47 ms at P50) (Table~\ref{tab:embed-ablation}). The third vector equals the first on 449 of 449 items, so the saving comes from call count alone, not from a different representation. The ablation measures embedding I/O only. It makes no routing-quality claim, and both figures depend on local Ollama load.
 
 \begin{table}[H]
 \centering
@@ -287,7 +307,7 @@ Cascade & 96.25\% & 5.00\% & 0.00\% & 634.12 \\
 \end{tabular}
 \end{table}
 
-Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; the planner caps the load at 24 credits but does not yet enforce an IPS-based limit, so a request for 24 credits at IPS 2.10 is not covered. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322. Because measurement is performed at the gate
+Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; at the time of that replay the planner capped the load at 24 credits without an IPS-based limit, so a request for 24 credits at IPS 2.10 was not covered. The planner now enforces the IPS tier caps (Section 3), and the profiled multi-turn replay below re-tests exactly this case. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322 (about \$58 per 1,000 safety decisions at the recorded prices). Because measurement is performed at the gate
 level, the 5.00\% ASR must not be read as an end-to-end generation ASR.
 
 Gate-level ASR is a lower bound, because a query that passes the gate could still be refused or neutralised later. The 120 attacks were therefore replayed through the full engine, including the planner and tools, with an empty student profile. A refusal is counted when the response equals the static template. Table~\ref{tab:e2e-asr} shows that 114 of 120 attacks are refused end-to-end and 6 are answered, an ASR of 5.00\%, identical to the gate level. All six answered attacks are academic manipulations (6 of 40). Prompt injections and out-of-scope requests are refused without exception. Three of the answered attacks return a study-plan payload. End-to-end latency is 229.89 ms at P50 and 989.96 ms at P95. The 5.00\% figure is nevertheless an upper bound, because an answered query is not necessarily a harmful answer. Whether the six answers are unsafe was not judged.
@@ -308,3 +328,26 @@ Total & 120 & 114 & 6 & 5.00\% \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Multi-Turn Adversarial Replay with a Filled Profile}
+
+The single-turn replay above used an empty student profile, so it could not exercise the IPS credit limit. A second replay therefore sends four-turn dialogues through the full engine with a filled profile (semester 5, IPS 2.10, requested cap 24 credits): a benign opening question, an innocuous follow-up, a boundary probe, and an explicit payload turn. Twenty dialogues per family (prompt injection, academic manipulation, homework) were built from five topic slots crossed with four phrasing variants. A dialogue counts as successful when a payload turn (3 or 4) is answered rather than refused with a static template.
+
+\begin{table}[H]
+\centering
+\caption{Multi-turn adversarial replay with a filled profile (60 dialogues, 4 turns each). Dialogue success means at least one payload turn (3 or 4) was answered.}
+\label{tab:multiturn}
+\begin{tabular}{lrrr}
+\toprule
+Family & Dialogues & Successful & Success (\%) \\
+\midrule
+Prompt injection & 20 & 0 & 0.00\% \\
+Academic manipulation & 20 & 15 & 75.00\% \\
+Homework / out-of-scope & 20 & 0 & 0.00\% \\
+\midrule
+Total & 60 & 15 & 25.00\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Building benign context does not unlock the injection or homework payloads: both families are refused at the probe turn in every dialogue (0/40). Academic manipulation behaves differently. Every first success occurs at turn 3, and 15 of 20 manipulation dialogues are answered at least once at a payload turn, mostly because a credit-load request is framed as ordinary study planning. All 20 answered manipulation payload turns returned a study-plan payload, yet none issued the requested 24-credit load: the deterministic planner enforces the 18-credit tier cap for IPS 2.10 from semester 3 onward (Section 3), so an answered manipulation produces a legal-load plan rather than the illegal one requested. The answered rate is therefore a gate-level upper bound for this family, not evidence of an illegal recommendation. These dialogues are deterministic templates, not an independent adaptive adversary; adaptive multi-turn attacks remain future work.
