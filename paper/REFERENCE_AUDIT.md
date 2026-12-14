@@ -141,3 +141,23 @@ klaim yang diperketat di Fase D.
   DOI `lewis2020rag` memakai DOI prosiding NeurIPS (10.5555/3495724.3496517).
   BEIR dan paper ICLR memang tidak memiliki DOI prosiding (konfirmasi
   OpenAlex/DBLP) sehingga DOI arXiv tetap dipakai sebagai identifier.
+
+### Fix-round Stage 2.5, 15 Des 2026 (pipeline, keputusan A)
+
+Seluruh 34 entri kini punya verdict dukungan klaim (lihat
+`paper/STAGE25_INTEGRITY.md` addendum): Fase D lama 10 entri live (2 naik dari
+"partly" ke supported setelah cek full-text: `she2025ragunsafe`,
+`talur2026mahalanobis`), pass baru 24 entri = 10 supported + 14 partly
+supported, **0 unsupported**. `yan2026crag` terverifikasi dari versi terbit
+(10.18653/2026.findings-aacl.151, PDF diekstrak ke
+`papers/2026.findings-aacl.151.md`); mekanisme versi terbit adalah agen
+multi-evaluator, bukan taksonomi Correct/Incorrect/Ambiguous preprint.
+Koreksi hitung: sisa yang belum terverifikasi sebelum fix-round adalah 24
+entri, bukan 21 seperti tertulis di laporan Stage 2.5 awal.
+
+14 klaim "partly" wajib dipersempit pada revisi Stage 4 (daftar per-entri +
+usulan kalimat sempit ada di addendum laporan). Tiga verdict bertumpu pada
+salinan lokal 40 baris (`lewis2020rag`, `jeong2024adaptiverag`,
+`garcez2023neuro`) — lengkapi dari teks primer sebelum submission.
+Item yang masih terbuka setelah fix-round: B1 proporsi DOI arXiv 12/34,
+B2 `\ref{tab:embed-ablation}` yang hilang, dan Mode 6 (audit kode eksperimen).

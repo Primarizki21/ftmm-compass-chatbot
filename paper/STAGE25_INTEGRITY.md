@@ -122,3 +122,65 @@ Optional, only if Blocker B1 is fixed by upgrading arXiv DOIs to published versi
 published-version PDFs for: Self-RAG (arXiv:2310.11511), BEIR (arXiv:2104.08663),
 BERTScore (arXiv:1904.09675), ReAct (arXiv:2210.03629), Prototypical Networks
 (arXiv:1703.05175). Titles/DOIs are in `refs.bib` under the keys listed in B1.
+
+## Addendum — Fix-round (15 Dec 2026, author decision A)
+
+Correction to the report above: entries with a prior Fase D verdict on the live
+34-entry bibliography number **10** (not 11, which included the removed
+`guntoro2020aiml`), so the unverified remainder was **24**, not 21. Every
+"21 entries" figure above is superseded by this addendum.
+
+Actions completed:
+
+1. CRAG published version downloaded by the author
+   (`papers/2026.findings-aacl.151.pdf`, Findings of IJCNLP-AACL 2026, pp. 2991-3003)
+   and extracted to `papers/2026.findings-aacl.151.md`. W1 closed: the cited claim
+   ("correction over retrieval results", `02-related-works.tex:6`) is **supported**
+   by the published text ("dynamically corrects and refines the retrieval content"),
+   with the caveat that the published version restructures the mechanism into a
+   multi-evaluator agent — the manuscript's generic wording stays valid, but no
+   Correct/Incorrect/Ambiguous taxonomy may be attributed to `yan2026crag`.
+2. Per-claim support pass over the 24 remaining entries against local full texts
+   in `papers/` (3 parallel slices). Result: **10 supported, 14 partly supported,
+   0 unsupported, 0 not verified.**
+
+Supported this round: `chan2025cag`, `cormack2009rrf`, `gao2023hyde`,
+`asai2024selfrag`, `yan2026crag` (published), `snell2017proto`, `lang2024ood`,
+`yao2023react`, `valmeekam2023planning`, `thakur2021beir`.
+
+Partly supported — mandatory sentence-narrowing at Stage 4 revision (no claim is
+false, each overstates its source in one clause):
+
+| Key | Overstated clause | Narrowing |
+|---|---|---|
+| `lewis2020rag` | "price is a retrieval call every turn…" attributed to Lewis | Keep as author synthesis, or complete local full text (local copy is a 40-line summary) |
+| `johnson2021faiss` | "common choice in local RAG pipelines" | Delete popularity clause; efficiency claim stands |
+| `rebedea2023nemo` | "explicit refusal paths" | "Colang dialogue flows and topic restrictions" |
+| `perez2022prompt` | "role-play attacks" attributed to Perez | Drop "role-play" here or cite separately |
+| `jeong2024adaptiverag` | "autoregressive call" attributed to Jeong | "learned complexity classifier"; local copy is a 40-line summary |
+| `liang2025reasoningrag` | "single-step vs multi-step" taxonomy | Source taxonomy is predefined vs agentic reasoning |
+| `han2024wildguard` | "non-generative / avoid the generative call" | WildGuard is a fine-tuned 7B LM; separate from chat generator, not non-generative |
+| `garcez2023neuro` | decomposition claim from 40-line local summary | Verify against primary text before submission |
+| `es2024ragas` | "without replacing expert judgement" | Attribute only the no-expensive-annotation claim |
+| `zhang2020bertscore` | whole-sentence cosine equated with BERTScore | BERTScore is token-level; claim is "same idea" only |
+| `fan2024ragsurvey` | evaluation-heterogeneity / "collapsed into one score" | Triad (retrieval/generation/augmentation) supported; heterogeneity clause is not |
+| `huang2026ragsurvey` | same joint sentence; "collapsed into one score" | Huang organises into 4 stages and treats aggregation as a special approach — weaken to multi-metric heterogeneity |
+| `liu2023geval` | "aligned with human ratings… must be validated" as source claim | Source reports correlation (Spearman 0.514) + LLM-text bias; validation norm is author inference |
+| `antico2024unimib` | "curriculum question-answering systems" | Source is broader institutional QA (exams, timetables, career) |
+
+### Revised verdict
+
+- **B3 closed as assessed**: claim support is now judged for all 34/34 entries;
+  zero unsupported claims. Three verdicts (`lewis2020rag`, `jeong2024adaptiverag`,
+  `garcez2023neuro`) rest on 40-line local summaries — flagged for primary-text
+  completion, preferably at Stage 4.
+- **B1 and B2 remain open** and are recorded Stage 4 revision items (bib upgrade to
+  published versions where they exist; add `\ref{tab:embed-ablation}` in text).
+- Failure Mode 1: evidence now sufficient to proceed (no hallucinated citations
+  detected; 14 partly-supported wordings are the residual defect). Mode 6
+  (methodology fabrication) remains INSUFFICIENT EVIDENCE because experiment code
+  was not re-audited in this read-only stage.
+- **Stage 2.5 verdict: PASS (conditional)** — proceed to Stage 3 REVIEW carrying
+  B1, B2, the 14 narrowings, and Mode 6 as recorded revision items for Stage 4,
+  to be cleared by the Stage 4.5 final integrity check. Recorded by author
+  decision A (fix-round before review).
