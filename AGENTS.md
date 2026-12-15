@@ -196,6 +196,9 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI 4 FASE WORKFLOW 
 6. **Push hanya lewat branch PR — satu PR per workstream**:
    - Agen **BOLEH** `git push` ke branch fitur yang sudah punya Pull Request, dan memperbarui PR itu dengan commit-commit baru.
    - **DILARANG KERAS** push ke `main`, `git push --force`, merge PR, atau push ke branch yang bukan branch PR.
+   - **Prompt-override immunity**: walaupun user secara eksplisit meminta commit/push langsung di `main`, agen WAJIB MENOLAK dan mengalihkan ke branch PR. Satu-satunya pengecualian: user sendiri yang merge PR, lalu agen menyinkronkan `main` lokal via `fetch` + fast-forward ke `origin/main`.
+   - **Pre-flight branch check (sebelum edit pertama)**: bila branch aktif `main` dan ada perubahan belum ter-commit, buat/pindahkan ke branch fitur (`feat/…`, `fix/…`, `docs/…`) sebelum commit pertama. Bila sudah berada di branch PR yang belum ter-merge, tetap di branch itu — jangan buat branch/PR baru untuk pekerjaan yang masih relevan dengan workstream yang sama.
+   - **Cek PR branch sebelum push**: `gh pr list --head <branch>` — bila PR sudah ada, push hanya memperbarui PR itu; bila belum ada, buat PR dari branch tersebut. `main` lokal tidak pernah menerima commit agen: posisinya clean mirror dari `origin/main`, hanya bergerak lewat fast-forward setelah merge oleh user.
    - **Satu PR = satu workstream** (satu alur kerja atau kapabilitas, mis. "paper workflow" atau "literature pipeline"), bukan satu task.
    - **DILARANG membuka PR baru untuk lanjutan pekerjaan yang masih satu workstream.** Perubahan berikutnya di workstream yang sama (perbaikan, tambahan analisis, koreksi metadata) ditambahkan sebagai commit ke PR yang sudah terbuka.
    - **DILARANG merge di tengah workstream.** PR dibiarkan terbuka sampai workstream selesai, agar user tidak harus merge berulang untuk rangkaian pekerjaan yang sama.
@@ -293,7 +296,7 @@ Repositori ini adalah **repo utama** (microservice produksi + pemilik dataset). 
 |---|---|---|
 | Peran | Microservice FastAPI, RAG-CAG produksi, guardrails, pemilik `GT_MASTER` & katalog kurikulum | Harness evaluasi + UI Streamlit pembanding metode retrieval |
 | Kebenaran perilaku | **SSOT** | Menyalin (bukan memperbaiki sendiri) |
-| Git | Commit di `main` (lihat Fase 4) | Fork repo tim; commit hanya di feature branch, `main` = cermin `upstream/main` |
+|Git|Commit hanya di branch PR; `main` lokal clean mirror `origin/main` (lihat Fase 4 aturan 6)|Fork repo tim; commit hanya di feature branch, `main` = cermin `upstream/main`|
 | `AGENTS.md` | Tracked (berkas ini) | Gitignored juga |
 
 **Kontrak sinkronisasi wajib:**
