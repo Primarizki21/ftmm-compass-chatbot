@@ -1,0 +1,28 @@
+{
+  "folds": 25,
+  "production_accuracy_pct": 100.0,
+  "selected_accuracy_pct": 100.0,
+  "production_course_recall_pct": 100.0,
+  "selected_course_recall_pct": 100.0,
+  "production_regulation_recall_pct": 100.0,
+  "selected_regulation_recall_pct": 100.0,
+  "production_abstain_pct": 0.0,
+  "selected_abstain_pct": 0.0,
+  "selected_params": {
+    "course_min": {
+      "mean": 0.55,
+      "min": 0.55,
+      "max": 0.55
+    },
+    "reg_min": {
+      "mean": 0.38,
+      "min": 0.38,
+      "max": 0.38
+    },
+    "margin": {
+      "mean": 0.03,
+      "min": 0.03,
+      "max": 0.03
+    }
+  }
+}

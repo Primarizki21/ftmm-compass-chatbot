@@ -1,0 +1,36 @@
+{
+  "eval_count": 449,
+  "primary_model": "nomic-embed-text-v2-moe",
+  "second_model": "qwen3-embedding:0.6b",
+  "source_traces": "docs/exp-046_e2e_full_449_revalidation/benchmark_raw_traces.jsonl",
+  "gt_sha256": "57b9314286165722575f7ff31bb9f7ab125ed02465980e4106c49f58f1c5e9bc",
+  "traces_sha256": "debba3b385f8860675b84ae2df1adc86f1f3551cfd2029b0dd70b858bdf2b750",
+  "n": 449,
+  "primary_mean": 0.6349012429570833,
+  "second_mean": 0.6791720527052083,
+  "mean_delta_second_minus_primary": 0.04427080974812497,
+  "pearson_r": 0.9333075565924711,
+  "stored_primary_mean": 0.6349012429570833,
+  "by_source_type": {
+    "Regulasi Akademik": {
+      "n": 62,
+      "primary_mean": 0.7349762133052272,
+      "second_mean": 0.7938921191999989
+    },
+    "SOP Layanan": {
+      "n": 18,
+      "primary_mean": 0.7852670815255907,
+      "second_mean": 0.8385503325197432
+    },
+    "Silabus Pilihan": {
+      "n": 72,
+      "primary_mean": 0.6173712143467532,
+      "second_mean": 0.6454191588693194
+    },
+    "Silabus Wajib": {
+      "n": 297,
+      "primary_mean": 0.6091467944861261,
+      "second_mean": 0.6537469860279199
+    }
+  }
+}

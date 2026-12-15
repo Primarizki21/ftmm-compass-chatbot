@@ -10,8 +10,10 @@
 \usepackage{titlesec}
 \titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.5em}{}
 \titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries}{\thesubsubsection}{0.5em}{}
 \titlespacing*{\section}{0pt}{12pt}{6pt}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
@@ -34,17 +36,17 @@
 \author{Primarizki Ahmad Hariyono, Muhammad Nauval Martha Aryasetya, \\
 Sahda Tadea Teophania, Ida Bagus Gde Adhiaksa Mantra, \\
 Darryl Sitia, Ferdinand Hans Sebastian, Ario Rizky Muhammad \\
-Fakultas Teknologi Maju dan Multidisiplin, Universitas Airlangga}
+Faculty of Advanced Technology and Multidiscipline, Universitas Airlangga}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-An academic assistant must answer questions that range from the syllabus of one of 369 courses to faculty-wide regulations and administrative procedures, without paying a disproportionate cost in latency, tokens, or safety. This paper builds and evaluates FTMM COMPASS, a hybrid retrieval and caching pipeline for the Faculty of Advanced Technology and Multidisciplinary Studies at Universitas Airlangga. Each query is embedded once locally, and the same vector drives a semantic gate, a retrieval-grounded fallback, and a dense FAISS retriever. A hosted non-autoregressive endpoint returns a six-class academic route together with a safety label in a single call, and an unsafe label above a fixed threshold produces a static refusal before any generator is invoked. On 449 stratified ground-truth items, routing reaches 99.78\%, false refusal is 0\%, and Hit@3 is 99.73\%. Of the 449 turns, 369 are completed by deterministic tools without generator tokens, at a P50 of 220.7 ms and 41.7 tokens per turn. On the 80 regulation and service items, full-context caching yields 49.17\% fact recall against 44.32\% for retrieval, but costs 2.2 times more and is 405 ms slower at P50. On 160 safety items, the decision gate lowers the attack success rate from 40.83\% to 5.00\% over 120 attacks with no false refusal on 40 benign controls. The results support a division of labour rather than a single winning architecture: dense retrieval for syllabus questions, cached regulation context for policy questions, and one pre-generation decision that carries both the route and the safety label.
+An academic assistant must answer questions ranging from 369 course syllabi to faculty regulations and procedures. We build and evaluate FTMM COMPASS, a hybrid pipeline for the Faculty of Advanced Technology and Multidiscipline at Universitas Airlangga. Queries are embedded once locally; the same vector drives semantic gating, a retrieval-grounded fallback, and dense FAISS retrieval. One hosted decision call returns a six-class route and a safety label; labels above a fixed threshold trigger a static refusal before generation. On 449 ground-truth items, routing reaches 99.78\% (95\% CI [98.8, 100.0]; only fallback thresholds are holdout-validated) with no false refusal in 40 benign controls, and dense retrieval reaches Hit@3 99.73\% on the 369 syllabi. Deterministic tools complete 369/449 turns with no generator tokens (answer-path P50 220.7 ms, 41.7 tokens per turn). Full-context caching yields 49.17\% fact recall on regulations against 44.32\% for retrieval. On 160 safety items the gate lowers ASR from 40.83\% to 5.00\% (120 attacks, 0/40 false refusals). In a profiled four-turn replay, injection and homework payloads stay at 0/40 dialogues; manipulation answers receive only IPS-capped plans. Ablations bound the design (Section 4). For advising services, syllabus questions can be answered directly from tools, while regulation questions need synthesis and escalation when evidence is weak. The results support a division of labour, not a single winning architecture: dense retrieval for syllabi, cached context for policy questions, and one pre-generation route+safety decision.
 \end{abstract}
 
-\noindent\textbf{Keywords:} RAG, CAG, hybrid retrieval, academic assistant, guardrails, intent routing
+\noindent\textbf{Keywords:} RAG, CAG, hybrid retrieval, academic advising, guardrails, intent routing
 
 \input{sections/01-introduction}
 \input{sections/02-related-works}
@@ -52,6 +54,7 @@ An academic assistant must answer questions that range from the syllabus of one 
 \input{sections/04-result}
 \input{sections/05-discussion}
 \input{sections/06-conclusion}
+\input{sections/07-declarations}
 
 \bibliographystyle{apacite}
 \bibliography{refs}

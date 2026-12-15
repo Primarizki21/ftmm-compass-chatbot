@@ -57,6 +57,11 @@ DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "bonsai-2-4b")
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 
 
+def get_model_snapshot() -> str:
+    # Hosted aliases hide the upstream dated release, so the caller records it explicitly.
+    return os.getenv("OPENCODE_MODEL_SNAPSHOT", "").strip() or "unspecified"
+
+
 def get_gpu_vram_mib() -> float:
     try:
         out = subprocess.check_output(
@@ -532,6 +537,7 @@ def evaluate_dataset(
     final_results = {
         "eval_count": total_eval_count,
         "model_generator": model_name,
+        "model_snapshot": get_model_snapshot(),
         "model_embedding": embed_model_name,
         "tier2_frr_pct": frr_rate,
         "routing_accuracy_pct": routing_acc,
@@ -557,6 +563,7 @@ def evaluate_dataset(
         csv_rows.append({
             "architecture": arch_name,
             "model_generator": model_name,
+            "model_snapshot": get_model_snapshot(),
             "model_embedding": embed_model_name,
             "queries_evaluated": total_eval_count,
             "fact_recall_pct": round(res_dict["mean_fact_recall"] * 100.0, 2),
@@ -572,7 +579,7 @@ def evaluate_dataset(
 
     with open(metrics_path, "w", newline="", encoding="utf-8") as f:
         fieldnames = [
-            "architecture", "model_generator", "model_embedding", "queries_evaluated",
+            "architecture", "model_generator", "model_snapshot", "model_embedding", "queries_evaluated",
             "fact_recall_pct", "semantic_similarity", "p50_latency_ms", "p95_latency_ms",
             "mean_tokens", "tier2_frr_pct", "decider_acc_pct", "retrieval_hit3_pct", "retrieval_mrr"
         ]
@@ -596,6 +603,7 @@ def evaluate_dataset(
 def generate_summary_markdown(results: dict[str, Any], output_path: Path):
     count = results["eval_count"]
     gen_model = results["model_generator"]
+    gen_snapshot = results.get("model_snapshot", "unspecified")
     emb_model = results["model_embedding"]
     frr = results["tier2_frr_pct"]
     r_acc = results["routing_accuracy_pct"]
@@ -642,7 +650,7 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
         f"# Laporan Evaluasi Holistik {arch_label} pada Master Ground Truth\n",
         f"- **Tanggal:** {time.strftime('%Y-%m-%d')}",
         f"- **Korpus Evaluasi:** `data/ground_truth/gt_master.json` ({count} QA kueri terpadu)",
-        f"- **Model Generator:** `{gen_model}` (backend `{backend}`)",
+        f"- **Model Generator:** `{gen_model}` (snapshot `{gen_snapshot}`, backend `{backend}`)",
         f"- **Model Embedding:** `{emb_model}` (768d MRL Native BLAS)",
         "- **Hardware Environment:** NVIDIA GeForce RTX 5050 Laptop GPU (8GB VRAM) / Linux WSL2\n",
         "---\n",
@@ -696,6 +704,7 @@ def generate_summary_markdown(results: dict[str, Any], output_path: Path):
 def generate_readme_markdown(results: dict[str, Any], output_path: Path):
     count = results["eval_count"]
     gen_model = results["model_generator"]
+    gen_snapshot = results.get("model_snapshot", "unspecified")
     emb_model = results["model_embedding"]
     frr = results["tier2_frr_pct"]
     r_acc = results["routing_accuracy_pct"]
@@ -726,7 +735,7 @@ def generate_readme_markdown(results: dict[str, Any], output_path: Path):
         f"generator hosted `{gen_model}` (backend `{backend}`), dan embedding lokal `{emb_model}`.\n",
         "---",
         "## Konfigurasi Model & Runtime",
-        f"- **Generator**: `{gen_model}` via backend `{backend}`; reasoning dimatikan.",
+        f"- **Generator**: `{gen_model}` (snapshot `{gen_snapshot}`) via backend `{backend}`; reasoning dimatikan.",
         f"- **Embedding**: `{emb_model}` (768d) via Ollama.",
         "- **Router**: Jev 1.14; centroid hanya fallback.",
         tool_line,

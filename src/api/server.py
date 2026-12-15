@@ -767,6 +767,7 @@ async def handle_generate_plan(profile: StudentProfile) -> DegreePlanPayload:
         passed_courses=profile.riwayat_matkul_lulus,
         focus_tracks=profile.minat_fokus,
         max_sks_per_sem=max_sks,
+        ips=profile.ips_terakhir,
     )
 
     summary_raw = raw_plan.get("summary", {})

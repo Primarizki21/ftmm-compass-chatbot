@@ -9,6 +9,7 @@
     "corpus_chunks": 262,
     "corpus_sha256": "4c35d6664fca1cbddc475fa87d278f12ad3c57b20b05a1890c49bf128e2b9030",
     "model": "deepseek-v4.1-flash",
+    "model_snapshot": "1017",
     "embed_model": "nomic-embed-text-v2-moe",
     "backend": "opencode",
     "session_cag": "cag-reg-20261204-cag",

@@ -72,6 +72,8 @@ graph TD
 | **Tier 4 Argument Rail** | `src/guardrails/tier4_tool_rail.py` | Validasi batas legal semester (1–8) dan SKS (0–24) sebelum pemanggilan tool fisik. Kunci skema disamakan dengan `ACADEMIC_TOOL_DEFINITIONS` (`ips`, `max_sks_per_sem`). | Tuntas (Validasi Batas Semester & SKS 100%); produksi juga meng-clamp parameter di planner deterministik |
 | **Embedding Backbone** | `src/knowledge/retriever.py` & `src/engine/decider.py` | Two-Tier Native Embedding: Standard Production Mode `nomic-embed-text-v2-moe` (768d Matryoshka, Hit@3 >83%, Peak VRAM <3.5 GB) dan High-Capacity Mode `qwen3-embedding:0.6b` (1024d). | Tuntas (Konektivitas Ollama C++ Native) |
 
+> **Catatan snapshot generator (15 Des 2026):** seluruh hasil eksperimen utama (termasuk Exp-039, Exp-040, Exp-041, Exp-046, Exp-049, Exp-051) dijalankan pada `deepseek-v4.1-flash` snapshot **1017** (rilis 17 Okt 2026), sebelum alias hosted diperbarui ke snapshot **1214** (rilis 14 Des 2026). Sensitivitas Exp-054 pada 449 QA snapshot 1214: retrieval identik (Hit@3 99.73%, MRR 0.9765), Tier 2 FRR 0.00%, fact recall 58.81% (vs 59.04%), semantic 0.6333 (vs 0.6349), P95 total 4752 ms (vs 5535 ms). Dua mismatch routing tambahan (ID 416, 433) berasal dari Jev safety head yang aktif setelah Exp-046, bukan dari pergantian snapshot. Endpoint hosted tidak dapat dipin; snapshot wajib dicatat manual via `OPENCODE_MODEL_SNAPSHOT`.
+
 ## 2. Sequence Diagram Alur Integrasi End-to-End
 
 ```mermaid

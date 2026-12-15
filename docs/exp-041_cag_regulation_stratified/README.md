@@ -8,7 +8,7 @@ Mengukur apakah CAG penuh (262 chunk regulasi di system prompt) mengungguli RAG 
 
 - Dataset: `data/ground_truth/gt_master.json` (80 QA: 62 Regulasi Akademik + 18 SOP Layanan)
 - Korpus: 262 chunk regulasi; hash `4c35d6664fca1cbd`
-- Generator: `deepseek-v4.1-flash`; embedding: `nomic-embed-text-v2-moe`
+- Generator: `deepseek-v4.1-flash` (snapshot 1017); embedding: `nomic-embed-text-v2-moe`
 - Sesi CAG/RAG: `cag-reg-20261204-cag` / `cag-reg-20261204-rag`
 - CAG: 0 ms retrieval; RAG: FAISS top-3 dari korpus yang sama
 - Instruksi sistem identik; perbedaan hanya pada context yang dikirim

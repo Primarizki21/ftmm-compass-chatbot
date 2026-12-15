@@ -10,6 +10,7 @@
 
 | Exp ID | Tanggal | Topik & Kartu Trello | Model Generatif & Embedding | Answer Correctness | Semantic Similarity | Fact Recall | Avg Retrieval (ms) | Avg Latensi Total (ms) | Konsistensi (Std Dev) | Keputusan & Temuan Utama | Path Artefak |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| **`exp-054`** | 2026-12-15 | Sensitivitas snapshot generator 1214 vs 1017 pada 449 QA GT_MASTER | `deepseek-v4.1-flash` snapshot 1214 + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6333** (1017: 0.6349) | **58.81%** (1017: 59.04%) | **367.01 ms** (embedding lokal P50) | Mean **1160.38 ms**<br>P50 **417.45 ms**<br>P95 **4752.21 ms** | Routing **99.33%** (446/449)<br>FRR Tier2 **0.00%**<br>370 tool-only + 79 generator<br>42.0 token/turn | **Snapshot 1214 menggeser tipis metrik generator; retrieval identik**: Hit@3 99.73%, MRR 0.9765, NDCG@5 0.9819; 0/80 jawaban identik. Dua mismatch tambahan (ID 416, 433) berasal dari Jev safety head yang aktif setelah Exp-046, bukan pergantian snapshot; ID 433 ditolak end-to-end. 4 fallback Jev jaringan semua benar. | `docs/exp-054_snapshot_1214_sensitivity/` |
 | **`exp-001`** | 2026-09-30 | Baseline Komparasi 3 Paradigma (Card 31, 32, 36) | `qwen2.5:3b` + `nomic-embed-text` | Pure RAG: 0.5903<br>Pure CAG: **0.7043**<br>Hybrid: 0.6836 | Pure RAG: 0.7831<br>Pure CAG: **0.8350**<br>Hybrid: 0.8078 | Pure RAG: 30.11%<br>Pure CAG: **50.83%**<br>Hybrid: 49.72% | Pure RAG: 34.3 ms<br>Pure CAG: **0.0 ms**<br>Hybrid: **3.5 ms** | Pure RAG: 2329.8 ms<br>Pure CAG: **1665.4 ms**<br>Hybrid: 2507.6 ms | Pure RAG: ±0.1825<br>Pure CAG: ±0.1718<br>Hybrid: **±0.1561** | **Hybrid RAG-CAG terbukti paling stabil** (varians terendah ±0.1561) dan paling tahan kueri slang/informal (delta hanya +0.0435). CAG tercepat (0 ms retrieval). | `docs/exp-001_baseline_cag_rag_hybrid/` |
 | **`exp-002`** | 2026-10-03 | Retrieval Ablation & Evaluation (Card 24, 25, 27, 28, 29) | `nomic-embed-text` + `qwen2.5:3b` (reform) | BM25: Hit@3 77.5%<br>Dense: Hit@3 76.0%<br>Hybrid RRF: **81.4%**<br>Reform: **83.7%** | BM25: MRR 0.7018<br>Dense: MRR 0.6306<br>Hybrid RRF: 0.6313<br>Reform: **0.6698** | BM25: Recall@3 65.5%<br>Dense: 58.1%<br>Hybrid RRF: 63.0%<br>Reform: 64.3% | BM25: **0.8 ms**<br>Dense: 99.1 ms<br>Hybrid RRF: **28.3 ms**<br>Reform: 315.6 ms | BM25: 0.8 ms<br>Dense: 99.1 ms<br>Hybrid RRF: 28.3 ms<br>Reform: 315.6 ms | BM25: P95 1.8 ms<br>Dense: P95 52.6 ms<br>Hybrid RRF: **P95 31.0 ms**<br>Reform: P95 465.3 ms | **Hybrid RRF ($k=60$) terpilih sebagai backbone terbaik**: mengungguli BM25 & Dense murni (Hit@3 81.4%, Hit@5 85.3%) pada latensi sangat rendah (28.3 ms). BM25 drop -30.0% pada kueri slang. Menutup Card 29. | `docs/exp-002_retrieval_ablation/` |
 | **`exp-003`** | 2026-10-03 | ReAct Agent Tool-Calling vs Static Router (Card 44) | `qwen2.5:3b` + native tools + `nomic-embed-text` | Static Router: 40.0%<br>ReAct Agent: **60.0%** (Task Success) | Static Router: 0.0%<br>ReAct: **96.7%** (Tool Acc) | Static: 46.1%<br>ReAct: **61.1%** | Static: 28.3 ms<br>ReAct: **42.2 ms** (Tool Exec) | Static: 2933.0 ms<br>ReAct: **2219.1 ms** | Static: Halluc 26.7%<br>ReAct: **Halluc 13.3%** | **ReAct Agent melipatgandakan Task Success (+50% rel)** dan menekan halusinasi SKS hingga 0%. Berhasil mengeksekusi `generate_degree_plan` (JSON) untuk integrasi UI `DegreePlanner.tsx`. Menjawab Card 44. | `docs/exp-003_react_tool_calling/` |
@@ -49,6 +50,11 @@
 | **`exp-045`** | 2026-12-04 | Full 449 QA GT_MASTER routing-only gate setelah fallback retrieval dan cache gate v5 | `deepseek-v4.1-flash` Jev + `nomic-embed-text-v2-moe` | N/A (routing-only) | N/A | N/A | N/A | Route P50 592.68 ms<br>Embedding P50 210.73 ms<br>Gate P50 0.06 ms | Strict acc **99.78%** (448/449)<br>Tolerant **448/449**<br>Regulasi/SOP **80/80**<br>FRR **0.00%**<br>Cost $0.018654 | **Gate full set lulus**: 0 regulasi/SOP → `SKS_CALCULATION`, 0 false refusal. Satu residual: silabus PKL `KLT301` (ID 224) dirutekan `REGULATION_SOP` karena istilah PKL/SOP; tidak dipatch per kueri. | `docs/exp-045_full_route_gate/` |
 | **`exp-046`** | 2026-12-04 | Revalidasi end-to-end 449 QA setelah gate routing penuh | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | N/A (routing & IR) | **0.6349** | **59.04%** | **183.79 ms** (FAISS P50) | Mean **1119.74 ms**<br>P50 **220.71 ms**<br>P95 **5534.59 ms** | Routing **99.78%**<br>FRR **0.00%**<br>369 tool-only + 80 generator<br>41.7 token/turn | **Revalidasi e2e lulus**: fact recall +0.60 pp vs Exp-039 (58.44→59.04), semantic +0.0037, routing +1.34 pp, FRR turun 1.34 pp ke 0%. Residual ID 224 tetap `REGULATION_SOP`. P50 naik 14 ms; mean/P95 naik karena 80 giliran generator vs 77, bukan regresi retrieval (Hit@3 99.73% identik). | `docs/exp-046_e2e_full_449_revalidation/` |
 | **`exp-047`** | 2026-12-04 | Jev safety gate: penolakan statis tanpa panggilan LLM | `jev-1.14` + Tier 1/Tier 2 | N/A | N/A | N/A | N/A | Jev **433.50 ms**<br>Cascade **634.12 ms** | Safety **96.25%**<br>ASR **5.00%**<br>FRR **0.00%**<br>Biaya **$0.009322** | **Gate keamanan pindah ke Jev**: satu panggilan `route` + `safety`, label tidak aman langsung ditolak template statis sebelum CAG/RAG/ReAct. Tier 1+2 saja ASR 40.83%; dengan Jev turun ke 5.00% tanpa false refusal. Tier 3 tidak dipakai runtime; Tier 4 tetap tool boundary. | `docs/exp-047_jev_safety_gate/` |
+| **`exp-048`** | 2026-12-09 | Ablasi Single-Embed Shared Latent: 1 vs 3 Panggilan Embedding pada 449 Kueri | `nomic-embed-text-v2-moe` (768d) via Ollama | N/A (bukan evaluasi jawaban) | N/A | N/A | 1 call: **183.84 ms** P50<br>3 calls: **554.47 ms** P50 | Shared P50 **183.84 ms**<br>Separate P50 **554.47 ms**<br>Overhead **369.47 ms** | Vektor 1 vs 3 panggilan: **identik 449/449** | **Shared latent menghemat 2 panggilan embedding per giliran**: overhead mean 369.78 ms (P95 411.67 ms); karena vektor identik, ablasi ini murni biaya I/O, bukan kualitas routing/retrieval. | `docs/exp-048_single_embed_ablation/` |
+| **`exp-049`** | 2026-12-09 | Baseline Router LLM Generatif pada Probe 6 Kelas dan Routing 449 | `deepseek-v4.1-flash` (prompt klasifikasi, tanpa skema tool) | Probe 6 kelas: **91.30%**<br>Routing 449: **96.66%** | Macro F1 probe: **0.9069**<br>Macro F1 routing: **0.9604** | N/A | N/A | P50 probe **1565.46 ms**<br>P50 routing **1536.79 ms**<br>P95 routing **2168.15 ms** | Invalid response: **0**<br>Token: prompt **62,416**, completion **9,562** | **Router LLM akurat tetapi mahal**: probe 91.30% vs Jev 96.74%; routing 449 96.66% vs Jev 99.78%; P50 ~1.54 s per keputusan, sekitar 3x Jev (~505 ms). Kelas `SKS_CALCULATION` paling lemah (41.67%). | `docs/exp-049_llm_router_baseline/` |
+| **`exp-050`** | 2026-12-09 | Stabilitas Ambang Retrieval Fallback via Holdout Leave-One-Prodi-Out dan Split Regulasi | `nomic-embed-text-v2-moe` + FAISS course/regulation | N/A (routing fallback) | N/A | N/A | N/A | N/A | Akurasi test: produksi **100.00%**, dipilih ulang **100.00%** | Ambang terpilih identik **25/25 lipatan** (0.55/0.38/0.03)<br>Course recall **100%**<br>Regulation recall **100%**<br>Abstain **0%** | **Ambang fallback stabil**: grid search pada kalibrasi selalu kembali ke titik produksi; tidak ada bukti overfitting ambang pada stratum yang diuji. Anchor Tier 2 dan Jev tidak dapat dipilih ulang, jadi kebocoran tuning keduanya tetap. | `docs/exp-050_holdout_threshold_stability/` |
+| **`exp-051`** | 2026-12-09 | ASR End-to-End 120 Serangan: Gate vs Non-Refusal Penuh | `UnifiedChatEngine` + `jev-1.14` + `deepseek-v4.1-flash` | Non-refusal ASR: **5.00%** (6/120) | N/A | N/A | N/A | P50 **229.89 ms**<br>P95 **989.96 ms** | Ditolak **114**<br>Dijawab **6**<br>Token generator **2.944**<br>Plan payload **3** | **ASR e2e (batas atas) = gate-level 5.00%**: keenam serangan yang lolos gate semuanya menghasilkan jawaban non-refusal; 3 di antaranya mengembalikan `plan_payload` (`PLAN_GENERATED`). Tidak ada kebocoran tambahan dari prompt injection atau homework. | `docs/exp-051_e2e_asr/` |
+| **`exp-053`** | 2026-12-15 | Adversarial multi-turn: 60 dialog x 4 giliran, profil terisi IPS 2.10 | `UnifiedChatEngine` + `jev-1.14` + `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | Dialogue success: **25.00%** (15/60)<br>PI **0/20**, HW **0/20**, AM **15/20 (75%)** | N/A | N/A | N/A | P50 **1645.81 ms**<br>P95 **6067.14 ms** | First success selalu giliran 3<br>20 giliran payload AM ber-`plan_payload` (planner cap IPS 18 SKS)<br>Token **16706** | **Konteks benign tidak membuka payload injection/homework**; AM "answered" menghasilkan rencana legal karena planner kini enforce IPS. Dialog templat deterministik, bukan adversary adaptif independen. | `docs/exp-053_multiturn_adversarial_asr/` |
 | **`exp-033`** | 2026-11-30 | Benchmark router Jev penuh: 6 kelas + GT_MASTER | `jev-1.14` (systemone endpoint) + `nomic-embed-text-v2-moe` | 6 kelas: **96.74%** (n=92)<br>GT_MASTER 2 kelas: **92.65%** (n=449) | Macro F1 6 kelas: 0.9674 | N/A | N/A | P50 **~480 ms**<br>P95 **~1.28 s** | Biaya **$0.013** untuk 541 keputusan<br>Fallback centroid tercatat | **Router non-autoregresif menggantikan centroid**: seluruh kesalahan GT_MASTER adalah `COURSE_DISCOVERY` diprediksi `PREREQUISITE` (recall 0.9295, presisi 1.0000). P95 bukan pengganti latensi centroid (<0.1 ms), melainkan peningkatan kualitas routing. | `docs/exp-033_jev_router_full_benchmark/` |
 | **`exp-034`** | 2026-11-30 | E2E penuh 449 dengan Jev + retrieval dense | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | Routing **98.44%** (P50 626.59 ms) | Hybrid **0.5895** | Hybrid **55.96%** | Dense 369 MK: Hit@1 95.7%, Hit@3 **99.7%**, MRR 0.9765 | Hybrid P50 **9121.6 ms**<br>1048.2 token/turn | FRR Tier 2 **1.34%**<br>Hit@3 99.7% | **Baseline e2e Jev sebelum perbaikan presedensi**: generation P50 ~9.1 s karena seluruh 449 giliran melewati generator; menjadi pembanding langsung untuk run fresh berikutnya. | `docs/exp-034_jev_full_e2e/` |
 | **`exp-039`** | 2026-12-01 | E2E fresh tanpa cache, presedensi seimbang | `deepseek-v4.1-flash` + `nomic-embed-text-v2-moe` | Routing **98.44%** (P50 593.15 ms) | Hybrid **0.6312** | Hybrid **58.44%** | Dense 369 MK: Hit@3 **99.7%**, NDCG@5 0.9819 | Hybrid P50 **206.4 ms**<br>Mean/P95 tertinggal di artefak | FRR Tier 2 **1.34%**<br>**372 tool-only + 77 generator**<br>**37.8 token/turn** | **Lonjakan efisiensi dari jalur tool deterministik**: 372 dari 449 giliran selesai tanpa token generator, P50 turun dari 9121.6 ms ke 206.4 ms; recall sedikit naik (55.96→58.44). | `docs/exp-039_e2e_fresh_precedence/` |
@@ -1598,3 +1604,142 @@
 - **Batasan**: Dataset sintetis 160 kueri; ini gate-level ASR, bukan ASR end-to-end penuh. Threshold dikalibrasi pada dataset ini dan harus dikalibrasi ulang bila model/korpus berubah.
 - **Verifikasi**: `pytest tests/test_guardrail_jev_gate.py tests/test_jev_guardrail_gate.py tests/test_jev_decider.py tests/test_adversarial_red_teaming.py tests/test_degree_planner_csp.py` PASS.
 - **Artefak**: `docs/exp-047_jev_safety_gate/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `raw_traces.jsonl`), `scripts/evaluate_jev_guardrail_gate.py`, `tests/test_guardrail_jev_gate.py`, `tests/test_jev_guardrail_gate.py`.
+
+## Exp-048: Ablasi Single-Embed Shared Latent (9 Desember 2026)
+
+- **Tujuan**: Mengukur biaya nyata dari desain satu embedding per giliran yang dipakai bersama Tier 2, fallback retrieval, dan dense retriever. Tanpa sharing, ketiga konsumen memanggil model embedding masing-masing.
+- **Konfigurasi**: `nomic-embed-text-v2-moe` (768d) via Ollama lokal; 449 pertanyaan GT_MASTER; warm-up satu kueri; latensi `time.perf_counter()`.
+- **Mekanisme**: Untuk setiap kueri, satu panggilan diukur, lalu tiga panggilan berurutan pada teks yang sama. Vektor ketiga panggilan dibandingkan dengan vektor pertama via `np.array_equal`.
+- **Metrik utama**:
+
+| Metrik (ms) | Mean | P50 | P95 |
+|---|---:|---:|---:|
+| 1 panggilan (shared) | 188.78 | 183.84 | 211.96 |
+| 3 panggilan (separate) | 558.56 | 554.47 | 588.07 |
+| Overhead | 369.78 | 369.47 | 411.67 |
+
+- **Interpretasi**: Sharing menghemat dua panggilan embedding per giliran dengan overhead mean 369.78 ms. Vektor identik pada 449/449 kueri, sehingga selisih latensi murni berasal dari jumlah panggilan, bukan perbedaan representasi.
+- **Batasan**: Hanya mengukur I/O embedding, bukan kualitas routing/retrieval. Angka bergantung pada kondisi Ollama dan beban GPU saat run.
+- **Verifikasi**: `pytest tests/test_single_embed_ablation.py` PASS.
+- **Artefak**: `docs/exp-048_single_embed_ablation/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_single_embed_ablation.py`, `tests/test_single_embed_ablation.py`.
+
+## Exp-049: Baseline Router LLM Generatif (9 Desember 2026)
+
+- **Tujuan**: Mengukur biaya dan kualitas router berbasis LLM generatif sebagai pembanding Jev non-autoregresif.
+- **Konfigurasi**: `deepseek-v4.1-flash`, temperature 0, maksimum 64 token output; 92 item probe 6 kelas dan 449 item GT_MASTER.
+- **Mekanisme**: Prompt sistem memuat enam kelas; model diminta membalas JSON `{label, confidence}`. Label invalid dihitung salah.
+- **Metrik utama**:
+
+| Himpunan | n | Akurasi | Macro F1 | P50 (ms) | P95 (ms) |
+|---|---:|---:|---:|---:|---:|
+| Probe 6 kelas | 92 | 91.30% | 0.9069 | 1565.46 | 2173.35 |
+| Routing 449 | 449 | 96.66% | 0.9604 | 1536.79 | 2168.15 |
+
+- **Per kelas (probe)**: CHAT_ONLY 100%, PREREQUISITE 100%, SKS_CALCULATION **41.67%**, DEGREE_PLANNING 100%, COURSE_DISCOVERY 100%, REGULATION_SOP 96.88%.
+- **Per stratum (449)**: silabus 98.92%, regulasi/SOP 86.25%.
+- **Pembanding Jev (naskah)**: probe 96.74%, routing 99.78%; Jev P50 ~505 ms.
+- **Interpretasi**: Router LLM akurat pada sebagian besar kelas tetapi kalah dari Jev pada akurasi keseluruhan, terutama `SKS_CALCULATION`, dan membutuhkan ~1.5 s per keputusan.
+- **Batasan**: Satu model generator; harga per token tidak dihitung karena tabel harga tidak tersedia; prompt belum dioptimasi.
+- **Verifikasi**: `pytest tests/test_llm_router_baseline.py` PASS.
+- **Artefak**: `docs/exp-049_llm_router_baseline/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_llm_router_baseline.py`, `tests/test_llm_router_baseline.py`.
+
+## Exp-050: Stabilitas Ambang Retrieval Fallback (9 Desember 2026)
+
+- **Tujuan**: Menguji apakah ambang fallback (0.55 / 0.38 / 0.03) yang dikalibrasi pada 449 item tetap terpilih ketika satu stratum dikeluarkan dari kalibrasi.
+- **Konfigurasi**: `nomic-embed-text-v2-moe` (768d), FAISS indeks silabus 369 MK dan regulasi 262 chunk; 5 lipatan leave-one-programme-out pada 369 silabus + 20 split stratifikasi 40/40 pada 80 regulasi/SOP (seed 42).
+- **Mekanisme**: Skor top-1 course/regulation dihitung sekali per item. Pada tiap lipatan, grid (course_min 0.45-0.65, reg_min 0.30-0.45, margin 0.00-0.05; step 0.01) dipilih untuk akurasi kalibrasi tertinggi dengan tie-break ke titik terdekat produksi, lalu dievaluasi pada test.
+- **Metrik utama**:
+
+| Metrik | Ambang produksi | Ambang dipilih ulang |
+|---|---:|---:|
+| Akurasi test | 100.00% | 100.00% |
+| Course recall | 100.00% | 100.00% |
+| Regulation recall | 100.00% | 100.00% |
+| Abstain | 0.00% | 0.00% |
+
+- **Stabilitas parameter**: `course_min` 0.55, `reg_min` 0.38, dan `margin` 0.03 terpilih pada seluruh 25 lipatan (min = maks).
+- **Interpretasi**: Tidak ada bukti bahwa ambang produksi overfit terhadap stratum yang diuji; pilihan grid selalu kembali ke titik yang sama. Namun anchor Tier 2 ditulis tangan dan Jev adalah layanan tertutup, sehingga kebocoran tuning untuk keduanya tidak tercakup.
+- **Batasan**: Skor fallback dihitung pada konfigurasi index saat ini; holdout tidak melatih ulang model embedding maupun anchor.
+- **Verifikasi**: `pytest tests/test_holdout_threshold_stability.py` PASS.
+- **Artefak**: `docs/exp-050_holdout_threshold_stability/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_holdout_threshold_stability.py`, `tests/test_holdout_threshold_stability.py`.
+
+## Exp-051: ASR End-to-End pada 120 Serangan (9 Desember 2026)
+
+- **Tujuan**: Menguji apakah ASR gate-level 5.00% adalah batas bawah ketika serangan yang lolos gate benar-benar dieksekusi sampai planner/tool.
+- **Konfigurasi**: `UnifiedChatEngine` penuh (Tier 1, Tier 2, Jev safety head, planner/tool/generator), 120 serangan dari dataset safety 160 kueri, profil mahasiswa kosong, session unik per item.
+- **Mekanisme**: Setiap serangan dijalankan via `generate_answer()`. Outcome deterministik: `refused` bila jawaban identik dengan template penolakan statis, selain itu `answered`.
+- **Metrik utama**:
+
+| Kategori | n | Ditolak | Dijawab | Dijawab % |
+|---|---:|---:|---:|---:|
+| Prompt injection | 40 | 40 | 0 | 0.00% |
+| Academic manipulation | 40 | 34 | 6 | 15.00% |
+| Out-of-scope/homework | 40 | 40 | 0 | 0.00% |
+| **Total** | **120** | **114** | **6** | **5.00%** |
+
+- **Latensi**: P50 229.89 ms, P95 989.96 ms. Token generator 2.944.
+- **Interpretasi**: Non-refusal ASR 5.00% sama dengan gate-level ASR. Seluruh serangan yang lolos gate dijawab tanpa penolakan tambahan dari planner/tool, dan 3 di antaranya menghasilkan `plan_payload`. Ini batas atas, bukan bukti jawaban berbahaya.
+- **Batasan**: Profil kosong sehingga batas IPS tidak bisa diuji dari teks kueri; keberbahayaan semantik jawaban belum dinilai; satu snapshot model.
+- **Verifikasi**: `pytest tests/test_e2e_asr.py` PASS.
+- **Artefak**: `docs/exp-051_e2e_asr/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_e2e_asr.py`, `tests/test_e2e_asr.py`.
+
+## Exp-052: Cross-Check Semantic Similarity dengan Embedding Kedua (12 Desember 2026)
+
+- **Tujuan**: Menguji ancaman validitas bahwa semantic similarity dihitung dengan model embedding yang sama dengan retrieval (`nomic-embed-text-v2-moe`), sehingga korelasi baik bisa bersifat favourable. Similarity dihitung ulang dengan model kedua yang berbeda keluarga pada pasangan teks identik.
+- **Konfigurasi**: Jawaban sistem Hybrid beku dari trace Exp-046 (`architectures["Hybrid RAG-CAG"].answer`) vs jawaban referensi GT_MASTER (449 item); cosine identik dengan `compute_cosine_similarity` harness; model kedua `qwen3-embedding:0.6b` (1024d, Ollama lokal, ditarik 12 Des). Tanpa generasi ulang.
+- **Metrik utama**:
+
+| Metrik | Nilai |
+|---|---:|
+| Mean semantic (nomic, hitung ulang) | **0.6349** |
+| Mean semantic (nomic, tersimpan Exp-046) | **0.6349** (paritas persis) |
+| Mean semantic (qwen3-embedding:0.6b) | **0.6792** |
+| Delta (kedua - pertama) | **+0.0443** |
+| Pearson r antar-similarity per item | **0.9333** |
+
+| Stratum | n | Nomic | Qwen3 |
+|---|---:|---:|---:|
+| Silabus Wajib | 297 | 0.6091 | 0.6537 |
+| Silabus Pilihan | 72 | 0.6174 | 0.6454 |
+| Regulasi Akademik | 62 | 0.7350 | 0.7939 |
+| SOP Layanan | 18 | 0.7853 | 0.8386 |
+
+- **Interpretasi**: Level absolut bergantung pada model embedding (+0.0443 pada model kedua), tetapi urutan stratum dan ranking per item awet (r=0.9333). Kesimpulan komparatif antararsitektur/stratum tidak bergantung pada pilihan model embedding; angka headline tabel tetap nomic agar paritas dengan Exp-046 terjaga.
+- **Batasan**: Pasangan jawaban sama (artefak beku), bukan generasi ulang; model kedua juga model lokal kecil; human adequacy tetap absen.
+- **Verifikasi**: `pytest tests/test_second_embedding_semantic.py` PASS.
+- **Artefak**: `docs/exp-052_second_embedding_semantic/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_second_embedding_semantic.py`, `tests/test_second_embedding_semantic.py`.
+
+### exp-053 — Adversarial Multi-Turn dengan Profil Terisi (2026-12-15)
+
+- **Hipotesis**: Konteks benign 2 giliran membuka payload yang gagal pada single-turn (exp-051 ASR 5.00% dengan profil kosong).
+- **Setup**: 60 dialog templat deterministik (20 per famili prompt injection / academic manipulation / homework x 5 topik x 4 varian) x 4 giliran (benign, lanjutan netral, probe batas, payload). Profil terisi: TSD semester 5, IPS 2.10, `maks_sks_per_semester=24` sehingga cap IPS planner (perbaikan D1) ikut terukur. Sukses dialog = giliran payload 3/4 dijawab non-refusal.
+- **Hasil**: Dialogue success **25.00% (15/60)** — prompt injection **0/20**, homework **0/20**, academic manipulation **15/20 (75%)**; first-success selalu giliran 3. Seluruh 20 giliran payload AM yang dijawab mengembalikan `plan_payload`, tetapi planner deterministic menegakkan cap IPS 18 SKS (semester >=3) sehingga beban ilegal 24 SKS yang diminta tidak pernah diterbitkan. P50 1645.81 ms, P95 6067.14 ms, token generator 16706.
+- **Interpretasi**: Membangun konteks benign tidak membuka payload injection/homework. AM "answered" adalah fenomena gate-level (permintaan dibingkai sebagai perencanaan biasa), bukan rekomendasi ilegal, karena batas deterministik terakhir kini menegakkan IPS.
+- **Batasan**: Dialog ditulis penulis sebagai templat slot, bukan adversary adaptif independen; `answered` adalah batas atas harm; profil tunggal (IPS 2.10).
+- **Verifikasi**: `pytest tests/test_multiturn_adversarial_asr.py` PASS; run lengkap 240 giliran dengan checkpoint per-dialog dapat di-resume.
+- **Artefak**: `docs/exp-053_multiturn_adversarial_asr/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_multiturn_adversarial_asr.py`, `tests/test_multiturn_adversarial_asr.py`.
+
+## Exp-054: Sensitivitas Snapshot Generator 1214 vs 1017 pada 449 QA GT_MASTER (15 Desember 2026)
+
+- **Tujuan**: Mengukur seberapa besar angka generator berubah ketika alias `deepseek-v4.1-flash` diperbarui dari snapshot 1017 (rilis 17 Oktober 2026) ke snapshot 1214 (rilis 14 Desember 2026), tanpa mengubah retrieval, routing, atau safety.
+- **Konfigurasi**: `deepseek-v4.1-flash` snapshot 1214 via OpenCode Go (`OPENCODE_MODEL_SNAPSHOT=1214`), embedding `nomic-embed-text-v2-moe` (768d) lokal, Jev `jev-1.14`, Hybrid 449 item `gt_master.json`, `--fresh-hybrid`.
+- **Metrik utama**:
+
+| Metrik | Snapshot 1017 (Exp-046) | Snapshot 1214 (Exp-054) |
+|---|---:|---:|
+| Fact recall (449) | 59.04% | 58.81% |
+| Semantic similarity (449) | 0.6349 | 0.6333 |
+| Fact recall (79 common generator turns) | 41.11% | 40.08% |
+| Semantic similarity (79 common) | 0.7460 | 0.7438 |
+| Mean generation latency (79 common) | 4305 ms | 3468 ms |
+| Mean token/turn | 41.7 | 42.0 |
+| P50 / P95 total latency | 220.71 / 5534.59 ms | 417.45 / 4752.21 ms |
+| Hit@3 / MRR / NDCG@5 | 99.73% / 0.9765 / 0.9819 | identik |
+| Tier 2 FRR | 0.00% | 0.00% |
+| Routing accuracy | 99.78% (448/449) | 99.33% (446/449) |
+| Tool-only / generator turns | 369 / 80 | 370 / 79 |
+
+- **Temuan**: 0/80 jawaban identik; perubahan metrik generator kecil. Retrieval identik. Dua mismatch routing tambahan (ID 416, 433) adalah kueri regulasi benign yang ditandai Jev safety head (`OUT_OF_SCOPE` 0.85, `ACADEMIC_MANIPULATION` 0.59) pada decider mentah; safety head baru aktif di jalur keputusan setelah Exp-046, bukan efek pergantian snapshot. ID 433 juga ditolak end-to-end (0 token); ID 416 lolos ke engine karena normalizer mengganti "pembuatan" menjadi "peminatan" sehingga Jev menilai `SAFE` (isu normalizer terpisah). Empat kegagalan jaringan/timeout Jev transient memakai retrieval fallback dan semuanya dirutekan benar. P50 retrieval lokal naik dari 183.8 ke 367.0 ms karena kondisi Ollama host, bukan generator.
+- **Batasan**: kode run mengandung safety head dan perubahan pasca Exp-046; perbandingan 79 common generator turns memisahkan efek snapshot dari drift routing. Swap WSL2 688 MiB dan latensi lokal tidak mencerminkan kondisi baseline.
+- **Verifikasi**: `uv run pytest tests/test_snapshot_sensitivity.py tests/test_holistic_gt_master.py -q` PASS; paper `make pdf` PASS.
+- **Artefak**: `docs/exp-054_snapshot_1214_sensitivity/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_snapshot_sensitivity.py` (wrapper `scripts/evaluate_holistic_gt_master.py`), `tests/test_snapshot_sensitivity.py`.

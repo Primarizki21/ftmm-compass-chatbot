@@ -1,0 +1,558 @@
+sheet_id,item_id,source_type,question,reference_answer,system_answer,correctness_1_5,completeness_1_5,clarity_1_5,rater,notes
+HE-01,61,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Nanoteknologi Lingkungan (RNT306) di prodi S1 Rekayasa Nanoteknologi itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Nanoteknologi Lingkungan (RNT306) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 6, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Pengantar Nanoteknologi 1 & 2, Biologi Sel dan Molekuler, dan secara garis besar membahas Regulasi lingkungan, analisis nanopartikel di lingkungan, remediasi limbah, nanotoksikologi, risk assessment, dan penggunaan nanopartikel untuk pengendalian polusi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa menguasai aplikasi nanoteknologi untuk remediasi polusi air/udara serta menganalisis dampak nanotoksikologi bagi lingkungan..","Mata kuliah yang paling relevan:
+- **[RNT306] Nanoteknologi Lingkungan**
+- **[TNM102] Teknologi Hijau**
+- **[RND203] Nanobioteknologi Mikroba**
+- **[RNT303] Nanoteknologi Konversi dan Penyimpanan Energi**
+- **[RNS302] Aplikasi Nanoteknologi dalam Industri**",,,,,
+HE-02,22,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Pengantar Nanoteknologi 1 (RND101) di prodi S1 Rekayasa Nanoteknologi itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Pengantar Nanoteknologi 1 (RND101) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 2, berbobot 2 SKS, tidak ada prasyarat, dan secara garis besar membahas Konsep dasar nanosains dan nanoteknologi, efek skala nano, sifat-sifat material pada skala nano (fisis, kimiawi, biologis), serta pengenalan klasifikasi nanomaterial.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu memahami fenomena dan konsep skala nano serta mengidentifikasi perbedaan sifat material bulk dan nanomaterial..","Mata kuliah yang paling relevan:
+- **[RND101] Pengantar Nanoteknologi 1**
+- **[RND201] Pengantar Nanoteknologi 2**
+- **[TNM101] Pengantar Teknologi Maju**
+- **[RNT303] Nanoteknologi Konversi dan Penyimpanan Energi**
+- **[RNT301] Pengantar Nanobiomedis**",,,,,
+HE-03,13,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Praktikum Kimia Dasar 1 (KID102) di prodi S1 Rekayasa Nanoteknologi itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Praktikum Kimia Dasar 1 (KID102) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 1, berbobot 1 SKS, memiliki prasyarat kelulusan mata kuliah Diambil bersamaan/sudah mengambil Kimia Dasar, dan secara garis besar membahas Praktikum terkait stoikiometri, reaksi redoks, pembuatan dan pengenceran larutan, titrasi asam-basa, serta pengenalan reaksi-reaksi kimia dasar.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu melatih keterampilan laboratorium, menerapkan prinsip keselamatan kerja, dan memverifikasi teori-teori kimia dasar melalui percobaan eksperimental..","Mata kuliah yang paling relevan:
+- **[KID102] Praktikum Kimia Dasar 1**
+- **[KID104] Praktikum Kimia Dasar 2**
+- **[KID105] Kimia Dasar**
+- **[RNS202] Praktikum Nanoteknologi 2**
+- **[FID102] Praktikum Fisika Dasar 1**",,,,,
+HE-04,38,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Praktikum Nanoteknologi 2 (RNS202) di semester 4, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Praktikum Nanoteknologi 2 (RNS202) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 4, berbobot 1 SKS, memiliki prasyarat kelulusan mata kuliah Praktikum Nanoteknologi 1, dan secara garis besar membahas Praktikum metode sintesis nanomaterial tingkat lanjut (sol-gel, hidrothermal, eksfoliasi), serta karakterisasi spektroskopi UV-Vis dan FTIR.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa terampil melatih metode fabrikasi nanomaterial dan melakukan karakterisasi optik/gugus fungsi secara mandiri..","Berikut adalah daftar mata kuliah untuk **S1 Rekayasa Nanoteknologi** pada **Semester 4**:
+
+1. **[RNS202] Praktikum Nanoteknologi 2** (1 SKS, Wajib) — Prasyarat: Praktikum Nanoteknologi 1
+2. **[RNA201] Spektroskopi** (3 SKS, Wajib) — Prasyarat: Tidak ada
+3. **[RND202] Kinetika dan Termodinamika** (3 SKS, Wajib) — Prasyarat: Fisika Dasar, Kimia Dasar
+4. **[RND203] Nanobioteknologi Mikroba** (2 SKS, Wajib) — Prasyarat: Biologi Sel dan Molekuler
+5. **[RNM202] Nanoteknologi Karbon** (3 SKS, Wajib) — Prasyarat: Fisika Dasar 1 & 2, Kimia Dasar 1 & 2
+6. **[RNA202] Teknik Karakterisasi Material 1** (2 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[RND204] Nanosains Kuantum** (2 SKS, Wajib) — Prasyarat: Fisika Nanoteknologi
+8. **[FIT214] Komputasi Nanoteknologi 1** (3 SKS, Wajib) — Prasyarat: Pengantar Komputasi
+9. **[RNT201] Nanoteknologi Pertanian dan Pemrosesan Makanan** (2 SKS, Pilihan) — Prasyarat: Aplikasi Nanoteknologi dalam Industri
+10. **[RND205] Permukaan dan Antar Muka** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+11. **[RND206] Teknik dan Fabrikasi Nanolitografi** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+
+**Total:** 11 mata kuliah (26 SKS)",,,,,
+HE-05,36,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Nanokomposit dan Polimer (RNM201) di kurikulum S1 Rekayasa Nanoteknologi, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Nanokomposit dan Polimer (RNM201) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 3, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Pengantar Nanoteknologi 1 & 2, dan secara garis besar membahas Konsep, struktur, dan sifat nanokomposit, nanokomposit alam, material-mimicking natural nanocomposites, struktur nanopolimer, serta nanokomposit berbasis polimer.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa dapat menjelaskan dasar, sifat fisika-kimia, jenis, fabrikasi, dan pemanfaatan material nanokomposit serta nanopolimer..","Mata kuliah yang paling relevan:
+- **[RNM201] Nanokomposit dan Polimer**
+- **[RNM301] Pengantar Rekayasa Material**
+- **[RNM302] Material dan Metalurgi**
+- **[RNT308] Nanoteknologi Tekstil**
+- **[RND101] Pengantar Nanoteknologi 1**",,,,,
+HE-06,35,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Fisika Nanoteknologi (FID201) di semester 3, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Fisika Nanoteknologi (FID201) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 3, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Fisika Dasar 1 & 2, dan secara garis besar membahas Prinsip fisika kuantum dasar, terobosan kuantum (quantum tunneling), fenomena confinement kuantum, struktur pita energi pada struktur nano 0D, 1D, 2D, dan sifat fotonik/elektronik material nano.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa memahami hukum fisika kuantum yang mendasari perubahan sifat fisis material saat berukuran nano..","Berikut adalah daftar mata kuliah untuk **S1 Rekayasa Nanoteknologi** pada **Semester 3**:
+
+1. **[KID104] Praktikum Kimia Dasar 2** (1 SKS, Wajib) — Prasyarat: Telah/tengah mengambil Kimia Dasar 2
+2. **[RNS201] Praktikum Nanoteknologi 1** (1 SKS, Wajib) — Prasyarat: Tidak ada
+3. **[BAE110] Bahasa Inggris** (2 SKS, Wajib) — Prasyarat: Tidak ada
+4. **[RND201] Pengantar Nanoteknologi 2** (2 SKS, Wajib) — Prasyarat: Pengantar Nanoteknologi 1
+5. **[MAA103] Kalkulus 2** (3 SKS, Wajib) — Prasyarat: Kalkulus 1
+6. **[TNM102] Teknologi Hijau** (2 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[BIS201] Biologi Sel dan Molekuler** (3 SKS, Wajib) — Prasyarat: Biologi Dasar
+8. **[RNK201] Pengantar Komputasi** (2 SKS, Wajib) — Prasyarat: Tidak ada
+9. **[FID201] Fisika Nanoteknologi** (3 SKS, Wajib) — Prasyarat: Fisika Dasar 1 & 2
+10. **[RNM201] Nanokomposit dan Polimer** (2 SKS, Wajib) — Prasyarat: Pengantar Nanoteknologi 1 & 2
+11. **[MNU215] Bisnis dan Komersialisasi Nanoteknologi** (2 SKS, Pilihan) — Prasyarat: Aplikasi Nanoteknologi dalam Industri
+
+**Total:** 11 mata kuliah (23 SKS)",,,,,
+HE-07,111,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Sistem Mikroprosesor dan Mikrokontroler (TES201) di kurikulum Teknik Elektro, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Sistem Mikroprosesor dan Mikrokontroler (TES201) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 3, berbobot 3 SKS, tidak ada prasyarat, dan secara garis besar membahas Sejarah dan arsitektur Mikroprosesor Z80, Addressing Mode, Arsitektur Raspberry Pi dan Mikrokontroler, Pemrograman Python/C, Basic Input-Output, serta antarmuka kontroler.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu menerapkan pengetahuannya tentang mikroprosesor dan mikrokontroler dalam merancang perangkat sistem dengan benar..","Mata kuliah yang paling relevan:
+- **[TES201] Sistem Mikroprosesor dan Mikrokontroler**
+- **[TES202] Praktikum Sistem Mikroprosesor dan Mikrokontroler**
+- **[TES407] Mekatronika**
+- **[TES203] Sistem Kontrol**
+- **[TES409] Topik Khusus Sistem Kontrol**",,,,,
+HE-08,161,Silabus Pilihan,"Pak/Bu, kalau saya mau mengambil mata kuliah Topik Khusus Sistem Tenaga (TEL408) di semester 7, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Topik Khusus Sistem Tenaga (TEL408) merupakan mata kuliah pilihan pada program studi Teknik Elektro, berada di semester 7, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Analisis Sistem Tenaga Listrik, dan secara garis besar membahas Pembahasan Isu-isu terkini dan perkembangan teknologi mutakhir di bidang sistem tenaga listrik.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa menguasai topik-topik khusus perkembangan sistem tenaga listrik..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 7**:
+
+1. **[PNJ495] Proposal Skripsi** (2 SKS, Wajib) — Prasyarat: Sudah menempuh minimal 108 sks
+2. **[KSJ401] Kapita Selekta Sains Data** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+3. **[MAA423] Pemrograman Non Linear** (3 SKS, Pilihan) — Prasyarat: Pemrograman Linear
+
+**Total:** 3 mata kuliah (7 SKS)",,,,,
+HE-09,109,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Persamaan Diferensial Biasa dan Parsial (MAT207) di prodi Teknik Elektro itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Persamaan Diferensial Biasa dan Parsial (MAT207) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 3, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Aljabar Linier dan Sistem Diskrit, dan secara garis besar membahas Konsep dan metode penyelesaian Persamaan Diferensial Biasa (PDB) dan Parsial (PDP), Integral Vektor (Garis dan Permukaan), serta penerapannya dalam teknik elektro.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Menjelaskan konsep, merumuskan, dan merancang proses evaluasi penyelesaian masalah teknik elektro dalam bentuk PDB, PDP, dan Integral Vektor..","Mata kuliah yang paling relevan:
+- **[MAT207] Persamaan Diferensial Biasa dan Parsial**
+- **[MAT110] Matematika Lanjut**
+- **[TES203] Sistem Kontrol**
+- **[MAA111] Kalkulus dan Aplikasinya**
+- **[MAT201] Metode Numerik**",,,,,
+HE-10,157,Silabus Pilihan,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Kualitas Daya Listrik (TEL404) di prodi Teknik Elektro itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Kualitas Daya Listrik (TEL404) merupakan mata kuliah pilihan pada program studi Teknik Elektro, berada di semester 7, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Analisis Sistem Tenaga Listrik, dan secara garis besar membahas Koreksi faktor daya, aliran daya reaktif, kualitas tegangan, ketidakseimbangan beban, dan harmonisa.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mampu mensimulasikan fenomena kualitas daya listrik pada sistem distribusi ac 3 fasa..","Mata kuliah yang paling relevan:
+- **[TEL404] Kualitas Daya Listrik**
+- **[TEL303] Analisis Sistem Tenaga Listrik**
+- **[TEL308] Desain dan Instalasi Tenaga Listrik**
+- **[TEL302] Elektronika Daya**
+- **[TEL305] Distribusi Tenaga Listrik**",,,,,
+HE-11,174,Silabus Pilihan,"Permisi Pak/Bu, untuk mata kuliah Desain dan Implementasi Gambar Teknik (TEU401) di kurikulum Teknik Elektro, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Desain dan Implementasi Gambar Teknik (TEU401) merupakan mata kuliah pilihan pada program studi Teknik Elektro, berada di semester 5, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Minimal Semester 5, dan secara garis besar membahas Simbol-simbol Single Line Diagram (SLD) dan gambar teknik kelistrikan, serta pembuatan rancangan menggunakan AutoCAD.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa dapat mendesain Single Line Diagram (SLD) dan instalasi listrik menggunakan AutoCAD..","Mata kuliah yang paling relevan:
+- **[SID307] Teknologi Big Data**
+- **[SIA303] Pemrograman Lanjut**
+- **[TNM101] Pengantar Teknologi Maju**",,,,,
+HE-12,146,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Sistem Terintegrasi (TES304) di semester 6, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Sistem Terintegrasi (TES304) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 6, berbobot 4 SKS, memiliki prasyarat kelulusan mata kuliah Sistem Kontrol, dan secara garis besar membahas Metodologi perancangan konseptual, fungsional, detail, pengujian sistem, pendukung keputusan, dan integrasi komponen sistem.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa dapat memahami konsep dan metodologi Sistem Terintegrasi..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 6**:
+
+1. **[PNJ301] Keahlian Riset dan Pengembangan Akademik** (3 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[AGI401] Agama Islam II** (2 SKS, Wajib) — Prasyarat: Agama Islam I
+3. **[AGK401] Agama Katolik II** (2 SKS, Pilihan) — Prasyarat: Agama Katolik I
+4. **[AGH401] Agama Hindu II** (2 SKS, Wajib) — Prasyarat: Agama Hindu I
+5. **[AGB401] Agama Buddha II** (2 SKS, Wajib) — Prasyarat: Agama Buddha I
+6. **[KLJ301] Praktek Kerja Lapangan** (2 SKS, Wajib) — Prasyarat: Minimal sudah menempuh 80 sks
+7. **[MAS331] Sains Data Consulting** (3 SKS, Wajib) — Prasyarat: Data Mining I dan Data Mining II
+8. **[SIA303] Pemrograman Lanjut** (3 SKS, Pilihan) — Prasyarat: Algoritma Pemrograman II
+9. **[MAA311] Pemrograman Linier** (3 SKS, Pilihan) — Prasyarat: Riset Operasi, Metode Matematika
+10. **[SID308] Basis Data Lanjut** (3 SKS, Pilihan) — Prasyarat: Basis Data
+11. **[EKK301] Ekonometrika** (3 SKS, Pilihan) — Prasyarat: Metode Statistika
+12. **[MAS333] Analisis Keputusan Bisnis** (3 SKS, Pilihan) — Prasyarat: Pengantar Statistika
+13. **[MAS335] Analisis Data Kategorik** (3 SKS, Pilihan) — Prasyarat: Probabilitas
+14. **[KKJ301] Magang** (18 SKS, Pilihan) — Prasyarat: Minimal sudah mengambil minimal 90 sks
+
+**Total:** 14 mata kuliah (52 SKS)",,,,,
+HE-13,153,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Skripsi (PNJ402) di kurikulum Teknik Elektro, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Skripsi (PNJ402) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 8, berbobot 6 SKS, memiliki prasyarat kelulusan mata kuliah Lulus Proposal Skripsi dan menempuh minimal 114 SKS, dan secara garis besar membahas Pelaksanaan penelitian mandiri, bimbingan berkala, penyusunan karya ilmiah, dan pertanggungjawaban dalam sidang ujian skripsi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu menganalisis permasalahan rekayasa elektro dan menuliskannya dalam bentuk karya ilmiah tugas akhir..","Mata kuliah yang paling relevan:
+- **[PNJ499] Skripsi**
+- **[PNJ495] Proposal Skripsi**",,,,,
+HE-14,220,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Simulasi Komputer (TIK301) di prodi Teknik Industri itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Simulasi Komputer (TIK301) merupakan mata kuliah wajib pada program studi Teknik Industri, berada di semester 6, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah TIK302, TID202, dan secara garis besar membahas Simulasi kejadian diskrit (Discrete Event Simulation), pembuatan acak variat, verifikasi & validasi model simulasi, serta analisis skenario menggunakan software.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mampu merepresentasikan dan menganalisis kinerja sistem nyata berstokastik melalui pemodelan simulasi..","Mata kuliah yang paling relevan:
+- **[TIK301] Simulasi Komputer**
+- **[SIA101] Pemrograman Komputer**
+- **[TID101] Gambar Teknik**
+- **[TIS201] Proses Manufaktur**
+- **[TNM101] Pengantar Teknologi Maju**",,,,,
+HE-15,209,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Ekonomi Teknik (TIU301) di semester 5, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Ekonomi Teknik (TIU301) merupakan mata kuliah wajib pada program studi Teknik Industri, berada di semester 5, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah TIA101, dan secara garis besar membahas Konsep nilai waktu dari uang (time value of money), analisis arus kas, evaluasi kelayakan investasi (NPV, IRR, Payback Period, B/C Ratio), dan depresiasi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mampu mengevaluasi kelayakan aspek finansial atas alokasi aset/proyek rekayasa..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 5**:
+
+1. **[MAS328] Multivariat** (3 SKS, Wajib) — Prasyarat: Probabilitas dan Metode Matematika
+2. **[SID306] Data Mining II** (4 SKS, Wajib) — Prasyarat: Eksplorasi, dan, Visualisasi, Data, Algoritma, Pemrograman I
+3. **[MAS223] Proses Stokastik** (3 SKS, Wajib) — Prasyarat: Probabilitas
+4. **[MAS329] Regresi Nonparametrik** (3 SKS, Pilihan) — Prasyarat: Regresi Terapan
+5. **[MAA210] Matriks dan Peubah Kompleks** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+6. **[SIC304] Natural Language Processing** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+7. **[SIC305] Integrasi Aplikasi Korporasi** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+8. **[SIJ303] Manajemen Jaringan** (3 SKS, Pilihan) — Prasyarat: Pengantar Basis Data
+
+**Total:** 8 mata kuliah (25 SKS)",,,,,
+HE-16,92,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Fisika Dasar 1 (FID103) di semester 1, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Fisika Dasar 1 (FID103) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 1, berbobot 3 SKS, tidak ada prasyarat, dan secara garis besar membahas Pengenalan Fisika, Pengukuran dan sistem Satuan, Vektor, Kinematika dan Dinamika Titik Objek, Dinamika Sistem Titik Objek, Gerakan rotasi, Statika dan dinamika fluida, Elastisitas dan Osilasi, gelombang suara, dan termodinamika.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa menguraikan konsep vektor, konsep dasar dan prinsip pada Kinematika dan Dinamika, fluida, elastisitas dan osilasi, gelombang suara, serta termodinamika..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 1**:
+
+1. **[AGI101] Agama Islam I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[AGK101] Agama Katolik I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+3. **[AGP101] Agama Protestan I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+4. **[AGH101] Agama Hindu I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+5. **[AGB101] Agama Budha I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+6. **[AGC101] Agama Konghucu I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[NOP103] Pancasila** (2 SKS, Wajib) — Prasyarat: Tidak ada
+8. **[NOP104] Kewarganegaraan** (2 SKS, Wajib) — Prasyarat: Tidak ada
+9. **[BAI101] Bahasa Indonesia** (2 SKS, Wajib) — Prasyarat: Tidak ada
+10. **[SIP107] Data dan Pustaka** (2 SKS, Wajib) — Prasyarat: Tidak ada
+11. **[BID101] Biologi Dasar** (2 SKS, Wajib) — Prasyarat: Tidak ada
+12. **[KID101] Kimia Dasar** (2 SKS, Wajib) — Prasyarat: Tidak ada
+13. **[MAS120] Pengantar Statistika** (3 SKS, Wajib) — Prasyarat: Tidak ada
+14. **[SIA104] Pengantar Pemrograman** (2 SKS, Wajib) — Prasyarat: Tidak ada
+
+**Total:** 14 mata kuliah (29 SKS)",,,,,
+HE-17,74,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Kuliah Kerja Nyata (KNJ401) di semester 7, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Kuliah Kerja Nyata (KNJ401) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 7, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Lulus minimum 95 SKS, dan secara garis besar membahas Pengabdian masyarakat berbasis keilmuan interdisipliner, penyusunan program kerja desa, pembekalan pra-penerjunan, dan penyelesaian masalah riil masyarakat.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Dapat menjalankan peran dan posisinya dalam tim dengan baik, serta mampu bekerja sama untuk memecahkan permasalahan di masyarakat secara multidisipliner..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 7**:
+
+1. **[PNJ495] Proposal Skripsi** (2 SKS, Wajib) — Prasyarat: Sudah menempuh minimal 108 sks
+2. **[KSJ401] Kapita Selekta Sains Data** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+3. **[MAA423] Pemrograman Non Linear** (3 SKS, Pilihan) — Prasyarat: Pemrograman Linear
+
+**Total:** 3 mata kuliah (7 SKS)",,,,,
+HE-18,229,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Skripsi (PNJ402) di prodi Teknik Industri itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Skripsi (PNJ402) merupakan mata kuliah wajib pada program studi Teknik Industri, berada di semester 8, berbobot 5 SKS, memiliki prasyarat kelulusan mata kuliah PNJ401, dan secara garis besar membahas Pelaksanaan riset/perancangan mandiri kelanjutan dari proposal skripsi, pengolahan data, pengambilan kesimpulan, serta penyusunan laporan skripsi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mampu menyelesaikan riset ilmiah secara independen dan menyajikannya dalam sidang ujian skripsi..","Mata kuliah yang paling relevan:
+- **[PNJ402] Skripsi**
+- **[PNJ401] Proposal Skripsi**
+- **[TNM101] Pengantar Teknologi Maju**",,,,,
+HE-19,254,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Bahasa Inggris (BAE111) di semester 3, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Bahasa Inggris (BAE111) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 3, berbobot 2 SKS, tidak ada prasyarat, dan secara garis besar membahas Dalam perkuliahan ini akan membahas: Normal sentence pattern, types of sentences; simple sentence, Compound sentence, Complex sentence, subject-verb agreement, Capilalization; comma, semi colon, colon, Punctuation, Noun clouse ; that-clouses, WH-Word Clauses, If/Whether- Clauses, Adverbial Clauses; time Clause, Plase Clause, Manner, Distance and Frequency Clauses, result Clauses, purpose Clauses, Contrast Clauses, Relative Clause; relative pronoun as subject, relative pronoun as object, possessive relative clauses,  Participle Phrase:  Present and past Participle, Patterns of Essay Organizations; Chronological order, logical Division order, caouse and Effect Order, Comparison and Contrast order, Abstract : Word Choice, Transitional signals, wacana-wacana bahasa inggris yang berkaiatan dengan teknologi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mengenal kosa kata khusus dalam bidang teknologi yang disusun dalam struktur gramatika yang lazim digunakan dan mampu menyusun sebuah paragraph dalam bahasa inggris serta unsur-unsur dan teknis dalam menyusun essai dan public speaking..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 3**:
+
+1. **[BAE110] Bahasa Inggris** (2 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[MAS245] Statistika Nonparametrik** (3 SKS, Wajib) — Prasyarat: Metode Statistika
+3. **[MAS106] Probabilitas** (4 SKS, Wajib) — Prasyarat: Pengantar Statistika
+4. **[TNM102] Teknologi Hijau** (2 SKS, Wajib) — Prasyarat: Tidak ada
+5. **[SID205] Eksplorasi dan Visualisasi Data** (3 SKS, Wajib) — Prasyarat: Metode Statistika
+6. **[MAS212] Riset Operasi** (3 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[MAL204] Matematika Diskrit** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+8. **[MAS230] Regresi Terapan** (3 SKS, Pilihan) — Prasyarat: Metode Statistika
+9. **[SOK213] Teori Komunikasi Massa** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+10. **[BAE312] Bahasa Inggris II** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+
+**Total:** 10 mata kuliah (27 SKS)",,,,,
+HE-20,256,Silabus Wajib,"Pak/Bu, saya mau tanya, secara singkat mata kuliah Rangkaian Listrik (TML306) di prodi Teknik Robotika dan Kecerdasan Buatan itu membahas apa saja dan berapa SKS?","Berdasarkan silabus, mata kuliah Rangkaian Listrik (TML306) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 3, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Fisika Dasar II, dan secara garis besar membahas Teori Rangkaian Listrik Arus Searah; Metode Analisis Rangkaian; Teorema Sirkuit; Operational Amplifier; Analisis Transien Rangkaian Listrik; Teori Rangkaian Listrik Arus Bolak-Balik; Rangkaian Filter Aktif; Elektronika Daya dan Distribusi ; Transformator.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu menganalisis rangkaian listrik arus searah, bolak balik, dan filter analog dengan benar..","Mata kuliah yang paling relevan:
+- **[TML306] Rangkaian Listrik**
+- **[FID104] Fisika Dasar  II**
+- **[RKD202] Elektronika**
+- **[RKD203] Elektronika (Praktikum)**
+- **[TNM101] Pengantar Teknologi Maju**",,,,,
+HE-21,297,Silabus Pilihan,"Permisi Pak/Bu, untuk mata kuliah Proses Mining Cerdas pada Otomasi Proses Robot (RKK306) di kurikulum Teknik Robotika dan Kecerdasan Buatan, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Proses Mining Cerdas pada Otomasi Proses Robot (RKK306) merupakan mata kuliah pilihan pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 7, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Kecerdasan Buatan, Dasar Pemrograman, dan secara garis besar membahas Dalam mata kuliah ini mahasiswa mempelajari untuk menemukan proses redundan, mengidentifikasi optimisasi proses robot, menemukan hand-off pekerja manusia-robot yang tidak efisien atau sebaliknya, memberikan data kuantitatif tentang dampak finansial pekerja robot melalui proses dan membandingkan tenaga kerja manusia vs robot dalam hal biaya, akurasi, efisiensi, dan durasi.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mampu menganalisis masalah di perusahaan tentang dampak finansial melalui proses dan membandingkan tenaga kerja manusia vs robot dalam hal biaya, akurasi, efisiensi, dan durasi..","Mata kuliah yang paling relevan:
+- **[RKK306] Proses Mining Cerdas pada Otomasi Proses Robot**
+- **[PNJ] Topik Khusus Robotika dan Kecerdasan Buatan**
+- **[RKS304] Eksperimen Robotika II**
+- **[TIU201] Otomasi Industri**
+- **[RKS302] Robot Manipulator**",,,,,
+HE-22,65,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Agama Protestan 2 (AGP401) di semester 6, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Agama Protestan 2 (AGP401) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 6, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Agama Protestan 1, dan secara garis besar membahas Pendalaman etika Kristen dalam profesi, etika lingkungan, tanggung jawab sosial saintis, dan pelayanan dalam masyarakat.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu melaksanakan tuntunan moral dan norma agama Kristen Protestan dalam pengembangan profesi keilmuan..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 6**:
+
+1. **[PNJ301] Keahlian Riset dan Pengembangan Akademik** (3 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[AGI401] Agama Islam II** (2 SKS, Wajib) — Prasyarat: Agama Islam I
+3. **[AGK401] Agama Katolik II** (2 SKS, Pilihan) — Prasyarat: Agama Katolik I
+4. **[AGH401] Agama Hindu II** (2 SKS, Wajib) — Prasyarat: Agama Hindu I
+5. **[AGB401] Agama Buddha II** (2 SKS, Wajib) — Prasyarat: Agama Buddha I
+6. **[KLJ301] Praktek Kerja Lapangan** (2 SKS, Wajib) — Prasyarat: Minimal sudah menempuh 80 sks
+7. **[MAS331] Sains Data Consulting** (3 SKS, Wajib) — Prasyarat: Data Mining I dan Data Mining II
+8. **[SIA303] Pemrograman Lanjut** (3 SKS, Pilihan) — Prasyarat: Algoritma Pemrograman II
+9. **[MAA311] Pemrograman Linier** (3 SKS, Pilihan) — Prasyarat: Riset Operasi, Metode Matematika
+10. **[SID308] Basis Data Lanjut** (3 SKS, Pilihan) — Prasyarat: Basis Data
+11. **[EKK301] Ekonometrika** (3 SKS, Pilihan) — Prasyarat: Metode Statistika
+12. **[MAS333] Analisis Keputusan Bisnis** (3 SKS, Pilihan) — Prasyarat: Pengantar Statistika
+13. **[MAS335] Analisis Data Kategorik** (3 SKS, Pilihan) — Prasyarat: Probabilitas
+14. **[KKJ301] Magang** (18 SKS, Pilihan) — Prasyarat: Minimal sudah mengambil minimal 90 sks
+
+**Total:** 14 mata kuliah (52 SKS)",,,,,
+HE-23,252,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Aljabar Linier (MAL104) di kurikulum Teknik Robotika dan Kecerdasan Buatan, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Aljabar Linier (MAL104) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 2, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Kalkulus dan Aplikasinya, dan secara garis besar membahas Pada mata kuliah ini, mahasiswa belajar menyelesaikan masalah sistem persamaan linier (SPL) dengan menggunakan komputasi matriks. SPL dapat diselesaikan dengan menggunakan eliminasi gauss, Gauss Jordan, Cramer. Agar mahasiswa lebih memahami materi, maka perlu diimplementasikan ke dalam bahasa pemprograman tertentu. Masalah operasi matrix diawali dengan mencari Determinan dan dilanjutkan dengan mencari invers matrix. Determinan dapat dicari dengan menggunakan Operasi Baris Elementer (OBE) dan kofaktor. Invers matrix dapat dicari dengan menggunakan OBE, kofaktor dan Pseudo-inverse. Implementasi ke dalam program juga diperlukan agar mahasiswa lebih mahir. Pada materi Ruang vektor, akan dicari persamaan bidang, persamaan parametrik, persamaan simetrik, dot product, cross product dan transformasi linier. Materi Basis meliputi Merentang, bebas linier, persamaan linier homogen, basis lama dan basis baru, general solusi, basis ruang baris, basis ruang kolom, basis orthonormal, gram schmidt. Berikutnya adalah tentang eigen, yang akan dicari adalah eigenvalue dan eigenvektor, diagonalization, ortogonal diagonalization (praktek menggunakan program). Agar lebih mendalami materi, akan di berikan Contoh-contoh kasus aljabar linier.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Menguasai prinsip dan teknik penyelesaian permasalahan dengan menggunakan: matriks, statistika, aproksimasi, optimasi liner, pemodelan dan simulasi.","Mata kuliah yang paling relevan:
+- **[MAL104] Aljabar Linier**
+- **[RKD201] Sistem Linier**
+- **[FIA304] Sistem Kontrol**
+- **[KLT301] Praktek Kerja Lapangan**
+- **[PNT499] Skripsi**",,,,,
+HE-24,282,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Topik Khusus Robotika dan Kecerdasan Buatan (PNJ) di kurikulum Teknik Robotika dan Kecerdasan Buatan, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Topik Khusus Robotika dan Kecerdasan Buatan (PNJ) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 6, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Pembelajaran Mesin, Robot Manipulator, Mobile Robot, Otomasi Industri, dan secara garis besar membahas Mata ajaran ini membahas tentang: 1. Pemrograman PLC; Sistem SCADA; Studi Kasus Proses Industri 2. Pembelajaran Mesin meliputi: a. Klasifikasi: Algoritma Berbasis Statistik; Algoritma Berbasis Jarak; Algoritma Berbasis Decision Tree b. Klastering: Metode Partisi; Metode Hirarki; Metode Density-Based c. Jaringan Saraf Tiruan d. Algoritma Genetika e. Support Vector Machine. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu merancang cyber physical sistem berbasis kecerdasan buatan.","Mata kuliah yang paling relevan:
+- **[PNJ] Topik Khusus Robotika dan Kecerdasan Buatan**
+- **[TNM101] Pengantar Teknologi Maju**
+- **[PNT497] Metodologi Penelitian**
+- **[KLT301] Praktek Kerja Lapangan**
+- **[PNT498] Proposal Skripsi**",,,,,
+HE-25,231,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Biologi Dasar (BID101) di kurikulum Teknik Robotika dan Kecerdasan Buatan, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Biologi Dasar (BID101) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 1, berbobot 2 SKS, tidak ada prasyarat, dan secara garis besar membahas Pengantar Biologi, sel sebagai unit kehidupan, metabolisme sel, sintesis protein dan replikasi, struktur dan fungsi tumbuhan serta hubungan antara struktur dan fungsi tumbuhan, struktur dan fungsi Hewan serta hubungan antara struktur dan fungsi hewan, homeostasis pada tingkat seluler, homeostasis pada tingkat organisme, pengelompokan organisme dan konservasi sumber daya hayati, interaksi organisme dan lingkungannya, reproduksi sel dan organisme, evolusi pada tingkat gen, sel, dan organisme; bioteknologi modern, database informasi biologi, telaah kasus bidang biologi 1 tahun terakhir.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Setelah mengikuti mata kuliah ini mahasiswa Universitas Airlangga rumpun Sains dan Teknologi semester I mampu menerangkan prinsip-prinsip biologi dengan benar dan mengaplikannya dalam menerangkan fenomena kehidupan berdasarkan prinsip biologi.","Mata kuliah yang paling relevan:
+- **[BID101] Biologi Dasar**
+- **[TNM101] Pengantar Teknologi Maju**
+- **[KLT301] Praktek Kerja Lapangan**
+- **[PNT499] Skripsi**
+- **[PNJ] Topik Khusus Robotika dan Kecerdasan Buatan**",,,,,
+HE-26,339,Silabus Pilihan,"Permisi Pak/Bu, untuk mata kuliah Optimasi Kombinatorik (MAA209) di kurikulum Teknologi Sains Data, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Optimasi Kombinatorik (MAA209) merupakan mata kuliah pilihan pada program studi Teknologi Sains Data, berada di semester 4, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Riset Operasi, dan secara garis besar membahas Pemrograman linier integer, pemrograman linier linear campuran.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Pada akhir Mata Ajaran ini mahasiswa diharapkan dapat: − merumuskan masalah perencanaan dan penjadwalan sebagai program integer; − menggunakan relaksasi dan dualitas pemrograman linear untuk menghasilkan batas atas untuk nilai objektif program integer; − menyelesaikan program integer dengan algoritma cutting-plane; − menyelesaikan program integer dan integer campuran dengan Branch-and-Bound; − menerapkan algoritma dekomposisi Benders untuk program integer campuran..","Mata kuliah yang paling relevan:
+- **[MAA209] Optimasi Kombinatorik**
+- **[MAA210] Matriks dan Peubah Kompleks**
+- **[MAA423] Pemrograman Non Linear**
+- **[SID308] Basis Data Lanjut**
+- **[TNM101] Pengantar Teknologi Maju**",,,,,
+HE-27,257,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Matematika Diskrit (MAL204) di semester 3, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Matematika Diskrit (MAL204) merupakan mata kuliah wajib pada program studi Teknik Robotika dan Kecerdasan Buatan, berada di semester 3, berbobot 3 SKS, memiliki prasyarat kelulusan mata kuliah Aljabar Linier, dan secara garis besar membahas Dalam mata kuliah ini, mahasiswa akan belajar konsep logika, metode-metode pembuktian, struktur diskrit yang meliputi himpunan, fungsi dan relasi, konsep penghitungan, dan rekursif. Tujuan dari mata kuliah ini mahasiswa mampu menjelaskan konsep logika, metode pembuktian, himpunan, fungsi, induksi matematis & rekursi, relasi dan dapat mengaplikasikannya pada permasalahan nyata, baik dengan kinerja individu maupun secara berkelompok dalam kerjasama tim. Pokok Bahasan: 1) KONSEP DASAR LOGIKA: Konsep logika proposisi dan ekuivalensi, konsep predikat dan quantifier, penggunaan quantifier pada proposisi, dan konsep aturan penentuan kesimpulan. 2) KONSEP DASAR METODE-METODE PEMBUKTIAN: Konsep metode- metode pembuktian seperti bukti langsung, bukti dengan kontraposisi, bukti dengan kontradiksi. 3) KONSEP DASAR STRUKTUR DISKRIT: Definisi himpunan, operasi pada himpunan, konsep fungsi, konsep relasi, relasi ekivalen, partial ordering. 4) METODE PEMBUKTIAN DENGAN INDUKSI DAN REKURSI: Konsep induksi matematis, konsep induksi kuat, metode pembuktian dengan induksi kuat dan well ordering, definisi rekursif, induksi struktural. 5) KONSEP DASAR PENGHITUNGAN: Dasar-dasar penghitungan, pigeonhole principle, permutasi dan kombinasi, koefisien Binomial dan Identitas, relasi rekuren dan aplikasinya, solusi relasi rekuren.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Setelah  mengikuti  mata kuliah ini mahasiswa diharapkan dapat menyelesaikan permasalahan praktis dalam matematika diskrit..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 3**:
+
+1. **[BAE110] Bahasa Inggris** (2 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[MAS245] Statistika Nonparametrik** (3 SKS, Wajib) — Prasyarat: Metode Statistika
+3. **[MAS106] Probabilitas** (4 SKS, Wajib) — Prasyarat: Pengantar Statistika
+4. **[TNM102] Teknologi Hijau** (2 SKS, Wajib) — Prasyarat: Tidak ada
+5. **[SID205] Eksplorasi dan Visualisasi Data** (3 SKS, Wajib) — Prasyarat: Metode Statistika
+6. **[MAS212] Riset Operasi** (3 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[MAL204] Matematika Diskrit** (3 SKS, Pilihan) — Prasyarat: Tidak ada
+8. **[MAS230] Regresi Terapan** (3 SKS, Pilihan) — Prasyarat: Metode Statistika
+9. **[SOK213] Teori Komunikasi Massa** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+10. **[BAE312] Bahasa Inggris II** (2 SKS, Pilihan) — Prasyarat: Tidak ada
+
+**Total:** 10 mata kuliah (27 SKS)",,,,,
+HE-28,2,Silabus Wajib,"Pak/Bu, kalau saya mau mengambil mata kuliah Agama Katolik 1 (AGK101) di semester 1, berapa beban studinya, apakah ada prasyarat, dan apa capaian pembelajarannya?","Berdasarkan silabus, mata kuliah Agama Katolik 1 (AGK101) merupakan mata kuliah wajib pada program studi S1 Rekayasa Nanoteknologi, berada di semester 1, berbobot 2 SKS, tidak ada prasyarat, dan secara garis besar membahas 1. Tuhan Yang Maha Esa 2. Manusia 3. Etika Moral 4. Dialog dan Kerukunan Umat Beragama 5. IPTEKS dan Iman Katolik 6. Budaya dan Iman Katolik 7. Iman dan Sosial Politik 8. Hukum, HAM dan Demokrasi. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Setelah mengikuti perkuliahan, mahasiswa strata satu (1) dapat menerapkan berbagai macam cara memperkuat Iman & Takwa dan mengembangkan akhlak mulia serta menjadikan ajaran Katolik sebagai landasan berpikir & berperilaku dalam pengembangan ilmu dan profesi..","Berikut adalah daftar mata kuliah untuk **Teknologi Sains Data** pada **Semester 1**:
+
+1. **[AGI101] Agama Islam I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+2. **[AGK101] Agama Katolik I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+3. **[AGP101] Agama Protestan I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+4. **[AGH101] Agama Hindu I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+5. **[AGB101] Agama Budha I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+6. **[AGC101] Agama Konghucu I** (2 SKS, Wajib) — Prasyarat: Tidak ada
+7. **[NOP103] Pancasila** (2 SKS, Wajib) — Prasyarat: Tidak ada
+8. **[NOP104] Kewarganegaraan** (2 SKS, Wajib) — Prasyarat: Tidak ada
+9. **[BAI101] Bahasa Indonesia** (2 SKS, Wajib) — Prasyarat: Tidak ada
+10. **[SIP107] Data dan Pustaka** (2 SKS, Wajib) — Prasyarat: Tidak ada
+11. **[BID101] Biologi Dasar** (2 SKS, Wajib) — Prasyarat: Tidak ada
+12. **[KID101] Kimia Dasar** (2 SKS, Wajib) — Prasyarat: Tidak ada
+13. **[MAS120] Pengantar Statistika** (3 SKS, Wajib) — Prasyarat: Tidak ada
+14. **[SIA104] Pengantar Pemrograman** (2 SKS, Wajib) — Prasyarat: Tidak ada
+
+**Total:** 14 mata kuliah (29 SKS)",,,,,
+HE-29,126,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Agama Islam 2 (AGI401) di kurikulum Teknik Elektro, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Agama Islam 2 (AGI401) merupakan mata kuliah wajib pada program studi Teknik Elektro, berada di semester 5, berbobot 2 SKS, memiliki prasyarat kelulusan mata kuliah Agama Islam 1, dan secara garis besar membahas Strategi pembinaan ummat, nilai saintifik Al-Qur'an, riset perspektif Islam, Ulul Albab, sejarah ilmuwan Muslim, serta etika profesi keislaman.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Mahasiswa mampu melaksanakan tuntunan moral dan norma agama sebagai profesional teknik elektro..","Mata kuliah yang paling relevan:
+- **[AGI401] Agama Islam II**
+- **[AGK401] Agama Katolik II**
+- **[AGI101] Agama Islam I**",,,,,
+HE-30,333,Silabus Wajib,"Permisi Pak/Bu, untuk mata kuliah Pengantar Kecerdasan Buatan (SIC203) di kurikulum Teknologi Sains Data, apakah ini mata kuliah wajib atau pilihan, berada di semester berapa, dan apa saja materi pokoknya?","Berdasarkan silabus, mata kuliah Pengantar Kecerdasan Buatan (SIC203) merupakan mata kuliah wajib pada program studi Teknologi Sains Data, berada di semester 4, berbobot 3 SKS, tidak ada prasyarat, dan secara garis besar membahas Mata kuliah ini memberikan pengantar untuk bidang dasar kecerdasan buatan: pencarian, representasi pengetahuan dan pembelajaran. Ini menopang semua bidang kecerdasan buatan yang lebih maju dan sangat penting bagi bidang terkait seperti permainan komputer dan robot. Dalam setiap bidang, berbagai metodologi dan teknik disajikan; Penekanan ditempatkan pada pemahaman kekuatan dan kelemahan mereka dan karenanya pada penilaian mana yang paling cocok untuk tugas tertentu. Mata kuliah ini juga memberikan pengantar argumen filosofis tentang kemungkinan mesin dapat berpikir.. Capaian pembelajaran lulusan (CPMK) mata kuliah ini adalah mahasiswa Pada akhir Mata kuliah ini mahasiswa diharapkan dapat: − Menjelaskan dan mengkritik argumen yang telah diajukan tentang kecerdasan buatan. − Menjelaskan dan terapkan prosedur pencarian buta dan heuristik standar, tunjukkan pemahaman tentang kekuatan dan kelemahan mereka dan bagaimana hal itu dapat diterapkan untuk memecahkan masalah yang didefinisikan dengan baik. − Menjelaskan pengoperasian berbagai prosedur pembelajaran mesin yang ada dan tunjukkan pemahaman tentang jenis masalah yang sesuai untuk mereka..","Mata kuliah yang paling relevan:
+- **[SIC203] Pengantar Kecerdasan Buatan**
+- **[TNM101] Pengantar Teknologi Maju**
+- **[TNM101] Pengantar Teknologi Maju**
+- **[SIA104] Pengantar Pemrograman**
+- **[SID308] Basis Data Lanjut**",,,,,
+HE-31,391,Regulasi Akademik,"Pak, saya ingin memperbaiki IPK karena semester lalu beberapa nilai saya rendah. Kalau saya ikut Ujian Perbaikan, apakah nilai UP bisa mempengaruhi perhitungan IPS dan IPK saya langsung di semester itu?","Sesuai ketentuan penyelenggaraan ujian (id 6), beberapa mata kuliah menyediakan Ujian Perbaikan setelah UAS. Jika UP menghasilkan nilai baru, nilai tersebut menggantikan nilai lama pada mata kuliah tersebut. Dalam perhitungan IPS dan IPK (id 7), nilai baru itulah yang digunakan dalam rumus Σ(K×N)/ΣK. Jadi nilai UP langsung mempengaruhi IPS dan selanjutnya juga mempengaruhi IPK kumulatif Anda.","# Perhitungan IPS dan IPK Setelah Ujian Perbaikan (UP)
+
+Berdasarkan **BAB V Pasal 5.7 Peraturan Akademik** mengenai Perhitungan Indeks Prestasi:
+
+## Ketentuan Perhitungan
+
+- **IPS (Indeks Prestasi Semester)** dihitung dari nilai mata kuliah **dalam satu semester** yang sedang ditempuh.
+- **IPK (Indeks Prestasi Kumulatif)** dihitung dari **seluruh semester** yang sudah ditempuh.
+- Rumus: **IPS/IPK = Σ(Kᵢ × Nᵢ) / ΣKᵢ**
+  - Kᵢ = bobot SKS mata kuliah
+  - Nᵢ = nilai angka mata kuliah
+
+## Konversi Nilai Huruf ke Angka (PAP 7 Jenjang)
+
+| Huruf | Angka |
+|-------|-------|
+| A | 4 |
+| AB | 3.5 |
+| B | 3 |
+| BC | 2.5 |
+| C | 2 |
+| D | 1 |
+| E | 0 |
+
+## Catatan Penting
+
+Basis pengetahuan",,,,,
+HE-32,387,Regulasi Akademik,"Pak, kalau saya sakit saat ujian apakah bisa dapat ujian susulan?",Bisa. Ujian susulan hanya diberikan untuk dua alasan: sakit dengan surat dokter asli atau musibah keluarga (orang tua/kakak/adik meninggal) dengan bukti sah dari instansi terkait.,"Maaf, pertanyaan Anda mengenai **prosedur ujian susulan karena sakit** tidak tercakup dalam basis pengetahuan resmi yang saya miliki. Informasi yang tersedia bagi saya mencakup regulasi beban studi (SKS), panduan PKL, proposal & sidang skripsi, syarat kelulusan/yudisium, prosedur 8 SOP administrasi akademik, program studi FTMM, serta ketentuan khusus kohor & kurikulum.
+
+Karena saya tidak boleh berhalusinasi atau memberikan informasi di luar sumber resmi, saya sarankan Anda mengonfirmasi langsung ke **Ruang Akademik FTMM (GKB C Lantai 1)** atau menghubungi **kemahasiswaan@ftmm.unair.ac.id** untuk prosedur ujian susulan yang berlaku.
+
+Jika ada pertanyaan lain seputar regulasi akademik atau SOP administrasi yang tercantum dalam panduan resmi, silakan sampaikan.",,,,,
+HE-33,379,Regulasi Akademik,"Pak, saat mengikuti MBKM apakah saya harus laporan rutin ke dosen pembimbing?","Ya. Selama MBKM mahasiswa wajib melaporkan perkembangan kegiatan secara berkala, baik tertulis maupun melalui telekonferensi, dan setiap sesi pembimbingan harus terdokumentasi minimal sekali.","Ya, mahasiswa **wajib melaporkan kegiatan MBKM secara berkala** kepada dosen pembimbing internal.
+
+Berdasarkan **Pasal 5.10.3 (Pelaksanaan Kegiatan MBKM)**, ketentuannya:
+
+- Laporan berkala disampaikan kepada **dosen pembimbing internal**, baik secara **tertulis** maupun melalui **telekonferensi**.
+- Setiap sesi pembimbingan **wajib terdokumentasi minimal satu kali**.
+
+Selain itu, setelah kegiatan MBKM selesai, Anda juga wajib menyusun **laporan akhir** yang disetujui oleh pembimbing internal & eksternal serta diketahui Kaprodi (Pasal 5.10.4) sebagai dasar konversi kredit.",,,,,
+HE-34,383,Regulasi Akademik,"Pak, apakah SKS dari kampus lama saya bisa ditransfer?","FTMM mengikuti pedoman UNAIR: transfer SKS dapat dilakukan dengan syarat memenuhi kelayakan IPK dan kesesuaian bidang, serta harus disetujui Dekan dan Rektor. Total SKS yang dapat diakui dibatasi oleh evaluasi studi.","# Ketentuan Transfer SKS Mahasiswa Pindahan
+
+Berdasarkan **BAB V Peraturan Akademik, Pasal 5.13 tentang Ketentuan Mahasiswa Pindahan**, berikut ketentuannya:
+
+## Ketentuan Transfer SKS
+- FTMM mengikuti **pedoman Universitas Airlangga** terkait mahasiswa pindahan.
+- **Pengakuan SKS** dapat diberikan dari jurusan/program studi lain di lingkungan UNAIR.
+- Pemenuhan **kelayakan IPK minimal** sesuai ketentuan bidang AMA FTMM.
+- Terdapat **batas maksimal SKS** yang dapat ditransfer ke evaluasi studi.
+
+## Persetujuan
+Seluruh transfer SKS **wajib mendapat persetujuan Dekan dan Rektor**.
+
+---
+
+**Catatan:** Untuk mengetahui besaran batas maksimal SKS yang dapat ditransfer dan rincian kelayakan IPK sesuai bidang Anda, silakan konsultasikan langsung ke **Ruang Akademik FTMM (GKB C Lt. 1)** atau KPS program studi Anda, karena ketetapan teknisnya mengikuti pedoman universitas dan evaluasi kasus per kasus.",,,,,
+HE-35,436,Regulasi Akademik,"Pak, apakah saya wajib menyusun proposal PKL? Bisa tidak langsung mengajukan surat pengantar saja?",Proposal PKL adalah dokumen wajib yang harus diverifikasi oleh pembimbing internal sebelum PKL dilaksanakan (ID 22 dan ID 25). Surat pengantar PKL baru dapat diterbitkan setelah seluruh dokumen termasuk proposal telah disetujui (ID 23). Jadi mahasiswa tidak dapat melewati tahap proposal.,"# Pengajuan PKL: Proposal vs Surat Pengantar
+
+Berdasarkan Panduan PKL FTMM, **proposal PKL wajib disusun** dan tidak bisa dilewati. Surat pengantar PKL justru **diterbitkan setelah** seluruh persyaratan terpenuhi.
+
+## Urutan yang Benar
+
+1. **Siapkan dokumen persyaratan pengajuan PKL**, yang meliputi:
+   - Form P-A (pendaftaran PKL)
+   - Fotokopi KTM dan KRS semester berjalan
+   - Bukti pembicaraan/persetujuan awal dari instansi mitra
+   - **Proposal PKL yang telah diverifikasi dan disetujui dosen pembimbing internal**
+
+2. **Surat pengantar PKL baru diterbitkan fakultas** setelah semua persyaratan diserahkan dan instansi PKL disetujui (Panduan PKL Bab IV Pasal 4.3).
+
+## Kesimpulan
+
+Anda **tidak bisa langsung mengajukan surat pengantar** tanpa proposal. Proposal PKL yang sudah diverifikasi dan disetujui dosen pembimbing internal merupakan salah satu syarat mutlak",,,,,
+HE-36,449,Regulasi Akademik,Apakah saya boleh mengajukan PKL jika baru semester 4 meskipun SKS saya sudah 82?,"Syarat PKL mewajibkan mahasiswa minimal semester 5 dan 80 SKS (Panduan PKL BAB I 1.3). Meskipun SKS sudah terpenuhi, syarat semester tetap wajib. Dosen wali mempertimbangkan kesiapan akademik berdasarkan aturan penentuan beban studi IPS dari Panduan Akademik BAB V 5.4.","# Kelayakan Pengajuan PKL — Semester 4 dengan 82 SKS
+
+**Jawaban singkat: BELUM BOLEH.**
+
+Meskipun SKS kumulatif Anda sudah memenuhi (82 SKS ≥ 80 SKS), Anda **tetap belum memenuhi syarat** karena terhalang oleh prasyarat semester minimum.
+
+## Prasyarat Peserta PKL (Pasal Panduan PKL)
+
+| Prasyarat | Ketentuan | Status Anda |
+|---|---|---|
+| SKS kumulatif | Minimal **80 SKS** | ✅ Terpenuhi (82 SKS) |
+| Semester | Minimal duduk di **Semester 5** | ❌ Belum terpenuhi (Semester 4) |
+| Sosialisasi PKL | Telah mengikuti sosialisasi PKL fakultas | Perlu dipastikan |
+
+## Kesimpulan
+
+Syarat PKL bersifat **kumulatif (AND)**, bukan salah satu (OR). Karena Anda baru di **Semester 4**, Anda **belum diperbolehkan mendaftar PKL** meskipun SKS sudah 82.
+
+Anda baru dapat mengajukan PKL pada **",,,,,
+HE-37,376,Regulasi Akademik,"Bu, IPK saya 3.12. Itu termasuk predikat apa ya?",IPK 3.01–3.50 termasuk kategori “Sangat Memuaskan”. Predikat ini diberikan ketika mahasiswa lulus tanpa masalah administratif dan memenuhi ketentuan kelulusan lainnya.,"Berdasarkan data yang ada, saya perlu mengklarifikasi dulu: **IPK 3.12** tidak secara otomatis menentukan ""predikat"" kelulusan dalam basis pengetahuan resmi FTMM yang saya pegang.
+
+Yang diatur secara eksplisit dalam regulasi adalah:
+
+**1. Batas SKS berdasarkan IPS (bukan IPK)**
+- IPS > 3.00 → maksimal **24 SKS**
+
+**2. Syarat IPK untuk kelulusan (Yudisium):**
+- Masa studi ≤ 4 tahun (≤ 8 semester): IPK minimal **2.50**
+- Masa studi > 4 tahun (> 8 semester): IPK minimal **2.60**
+
+**3. Nilai kelulusan skripsi:** minimal berkategori **BC**.
+
+Jadi, IPK **3.12** sudah **memenuhi** ambang batas IPK untuk yudisium (baik 2.50 maupun 2.60). Namun, **predikat kelulusan** (misalnya ""Cumlaude/Pujian"") **tidak tercantum** dalam basis pengetahuan yang saya miliki, sehingga saya tidak bisa menyebutkan predikat",,,,,
+HE-38,375,Regulasi Akademik,"Pak, bagaimana cara menghitung IPS dengan benar?","IPS dihitung menggunakan rumus: Σ(Kᵢ × Nᵢ) / ΣKᵢ. Nilai huruf dikonversi ke angka berdasarkan PAP: A=4, AB=3.5, B=3, BC=2.5, C=2, D=1, E=0. Lalu nilai dikalikan SKS dan dijumlahkan. Hasilnya dibagi total SKS yang diambil semester tersebut.","# Cara Menghitung Indeks Prestasi Semester (IPS)
+
+Berdasarkan **BAB V Pasal 5.7 Peraturan Akademik** tentang Perhitungan Indeks Prestasi, berikut penjelasannya:
+
+## Rumus IPS
+
+**IPS = Σ(Kᵢ × Nᵢ) / ΣKᵢ**
+
+Keterangan:
+- **Kᵢ** = SKS mata kuliah ke-i
+- **Nᵢ** = Nilai angka mata kuliah ke-i
+- **ΣKᵢ** = Total SKS seluruh mata kuliah dalam semester tersebut
+
+## Konversi Nilai Huruf ke Nilai Angka (PAP)
+
+| Nilai Huruf | Nilai Angka |
+|-------------|-------------|
+| A | 4 |
+| AB | 3.5 |
+| B | 3 |
+| BC | 2.5 |
+| C | 2 |
+| D | 1 |
+| E | 0 |
+
+## Perbedaan IPS dan IPK
+
+- **IPS (Indeks Prestasi Semester):** dihitung dari nilai mata kuliah **dalam satu semester** saja.
+- **IPK (Indeks Prest",,,,,
+HE-39,394,Regulasi Akademik,"Bu, kalau saya ingin mengajukan skripsi tapi saya juga sedang mengikuti MBKM, apakah boleh berjalan bersamaan?","Skripsi memerlukan pengajuan proposal, persetujuan pembimbing, dan proses Turnitin (id 15), serta biasanya membutuhkan fokus intensif. Sementara pelaksanaan MBKM mewajibkan laporan berkala dan pembimbingan rutin (id 12). Secara aturan, keduanya tidak dilarang berlangsung bersamaan, tetapi Anda harus memastikan total SKS tidak melebihi batas IPS (id 4), dan dua komitmen besar ini dapat dikelola tanpa mengganggu progres skripsi.","# Pengajuan Skripsi Berbarengan dengan MBKM
+
+Secara regulasi, **tidak ada larangan eksplisit** yang menyatakan mahasiswa tidak boleh mengajukan skripsi bersamaan dengan mengikuti MBKM. Keduanya diatur dalam ketentuan terpisah, sehingga **dapat berjalan bersamaan selama masing-masing persyaratan terpenuhi**.
+
+## Syarat Pengajuan Proposal Skripsi (tetap wajib dipenuhi)
+- Minimal **108–110 SKS kumulatif** dengan **IPK > 2.00**.
+- Telah lulus atau sedang menempuh mata kuliah **Metode Penelitian**.
+- Mata kuliah Skripsi **tercantum dalam KRS semester berjalan** (proposal berlaku 1 tahun).
+- Melewati **ujian seminar proposal** yang disetujui dosen pembimbing dan diketahui KPS.
+
+## Ketentuan MBKM yang harus dipenuhi (Pasal 5.10.2 & 5.10.3)
+- Memprogram KRS di **Cybercampus V2** dengan melampirkan:
+  - Proposal kegiatan,
+  - Borang rencana konversi",,,,,
+HE-40,443,Regulasi Akademik,"Bu, apa saja tugas pembimbing eksternal selama PKL?","Pembimbing eksternal memberikan arahan pekerjaan, memastikan disiplin dan etika mahasiswa, serta menilai performa kerja mahasiswa sesuai standar instansi.","Berdasarkan Panduan PKL FTMM, tugas Pembimbing Eksternal adalah:
+
+1. **Memberikan arahan teknis** kepada mahasiswa selama pelaksanaan PKL.
+2. **Membimbing aktivitas harian** mahasiswa di instansi tempat PKL.
+3. **Memastikan kedisiplinan** mahasiswa dalam menjalankan tugas.
+4. **Memastikan mahasiswa menjalankan tugas sesuai standar instansi**.
+5. **Memberikan penilaian akhir** terhadap performa kerja mahasiswa sesuai standar instansi.
+
+**Catatan Penilaian:** Pembimbing Eksternal menilai performa kerja, kehadiran, disiplin, etika, kerjasama, penyelesaian tugas, dan kontribusi mahasiswa. Skor dari Pembimbing Eksternal menyumbang **50% dari nilai akhir PKL** (komposisi: 50% Pembimbing Internal + 50% Pembimbing Eksternal).",,,,,
+HE-41,392,Regulasi Akademik,"Bu, saya sekarang semester 4 dan baru mengumpulkan 35 SKS dengan IPK 2.12. Apakah saya masih aman menjalani studi sesuai batas evaluasi milestone universitas?","Berdasarkan ketentuan evaluasi studi (id 9), setelah semester IV mahasiswa harus memiliki minimal 40 SKS dan IPK minimal 2.00. Anda saat ini memiliki 35 SKS dan IPK 2.12, sehingga IPK memenuhi syarat namun SKS masih kurang dari ambang minimum. Anda harus mengejar kekurangan minimal 5 SKS melalui semester ini atau semester berikutnya agar tidak terkena peringatan evaluasi studi.","# Evaluasi Studi Milestone — Semester 4
+
+Berdasarkan **Pasal 5.9 Panduan Akademik (Evaluasi Studi dan Batas Waktu Studi)**, evaluasi dilakukan setiap akhir semester dan pada milestone tahun ke-1, ke-2, dst. dengan batas minimal capaian SKS dan IPK.
+
+## Ketentuan Milestone yang Relevan
+
+| Milestone | Batas Minimal SKS | Batas Minimal IPK |
+|-----------|-------------------|-------------------|
+| Semester II | ≤ 20 SKS | ≤ 1,00 |
+| **Semester IV** | **≤ 40 SKS** | **≤ 2,00** |
+
+## Analisis Kondisi Anda
+
+- **SKS Kumulatif:** 35 SKS → masih **di bawah** ambang 40 SKS untuk Semester IV. ✅ *Aman dari sisi SKS*
+- **IPK:** 2,12 → masih **di atas** ambang 2,00 untuk Semester IV. ✅ *Aman dari sisi IPK*
+
+## Kesimpulan
+
+Secara normatif, Anda **masih berada dalam batas aman** evaluasi milestone Semester IV, karena:
+- Capa",,,,,
+HE-42,439,Regulasi Akademik,"Bu, apakah saya boleh mengambil PKL kalau SKS saya masih 78?","Belum boleh. PKL mensyaratkan mahasiswa telah menempuh minimal 80 SKS dan berada pada semester 5. Jika SKS masih 78, mahasiswa harus menunggu hingga syarat terpenuhi.","# Kelayakan Mengambil PKL
+
+**Tidak, Anda belum diperbolehkan mengambil PKL** dengan SKS kumulatif 78.
+
+## Prasyarat Peserta PKL
+Berdasarkan regulasi FTMM, syarat mengikuti PKL adalah:
+
+1. **Telah menempuh minimal 80 SKS kumulatif** ❌ (Anda baru 78 SKS — kurang 2 SKS)
+2. **Duduk minimal di Semester 5**
+3. **Telah mengikuti kegiatan sosialisasi PKL fakultas**
+4. Dapat ditempuh secara individu atau kelompok (1–2 mahasiswa)
+
+## Catatan
+Karena SKS kumulatif Anda masih **78 SKS** (di bawah ambang minimal **80 SKS**), Anda **belum memenuhi syarat** untuk mendaftar PKL. Silakan lengkapi SKS terlebih dahulu hingga mencapai minimal 80 SKS kumulatif sebelum mengajukan pendaftaran PKL.",,,,,
+HE-43,408,Regulasi Akademik,"Bu, apakah boleh mengambil SKS maksimal (24 SKS) jika saya juga ingin mengikuti Capstone Project yang bobotnya besar?","Batas 24 SKS hanya berlaku bila IPS > 3.00 (id 4). Capstone memiliki beban minimal 4 SKS dan memerlukan komitmen waktu besar (id 14). Secara aturan Anda tetap boleh mengambil 24 SKS termasuk Capstone, tetapi secara akademik disarankan mengurangi beban agar kualitas Capstone tidak terganggu.","# Mengambil 24 SKS Bersamaan dengan Capstone Project
+
+## 1. Batas SKS Berdasarkan IPS
+Batas maksimal **24 SKS** hanya berlaku jika **IPS semester sebelumnya > 3.00**. Jika IPS Anda 2.51–3.00, maksimal **20 SKS**; IPS 2.00–2.50 maksimal **18 SKS**; IPS < 2.00 maksimal **15 SKS**.
+
+## 2. Ketentuan Capstone Project
+- **Syarat semester:** 6–8.
+- **Bobot:** minimal **4 SKS** (1–2 mata kuliah).
+- **Prasyarat:** telah menyelesaikan mata kuliah dasar–inti.
+- Dikerjakan **secara kelompok**, melibatkan dosen pembimbing/mitra eksternal.
+
+## 3. Kesimpulan
+Secara regulasi, **tidak ada larangan eksplisit** mengambil 24 SKS bersamaan dengan Capstone Project — selama **IPS Anda > 3.00** dan Anda telah memenuhi prasyarat Capstone (semester 6–8 serta mata kuliah dasar–inti selesai). Namun",,,,,
+HE-44,386,Regulasi Akademik,"Bu, apakah boleh makan atau minum saat kuliah luring?","Tidak boleh. Pada tata tertib luring disebutkan bahwa mahasiswa wajib berpakaian sopan, tidak makan/minum/merokok, serta menjaga ketertiban kelas.","Pertanyaan Anda di luar cakupan layanan saya. Saya adalah **Compass AI**, asisten penasihat akademik FTMM Universitas Airlangga yang khusus menjawab **regulasi akademik dan SOP administrasi FTMM** (seperti beban SKS, PKL, skripsi, yudisium, dan layanan administrasi).
+
+Untuk pertanyaan mengenai etika/tata tertib di ruang kuliah (makan/minum saat perkuliahan luring), silakan langsung menanyakan kepada **dosen pengampu mata kuliah** atau **dosen wali** Anda, karena hal tersebut merupakan kebijakan masing-masing kelas/prodi dan tidak diatur dalam basis regulasi akademik yang saya pegang.
+
+Ada hal lain terkait regulasi akademik atau SOP FTMM yang bisa saya bantu? 😊",,,,,
+HE-45,372,Regulasi Akademik,"Pak, saya kemarin telat entry KRS. Apakah masih bisa ikut kuliah?",Entry KRS yang terlambat tanpa alasan yang sah menyebabkan mahasiswa tidak diperbolehkan mengikuti perkuliahan semester tersebut. Perubahan melalui KPRS hanya boleh dilakukan maksimal dua minggu sejak perkuliahan dimulai.,"# Keterlambatan Entry KRS
+
+Berdasarkan **Panduan Akademik BAB VI Pasal 6.2 (Pengisian KRS dan KPRS)**:
+
+**Konsekuensi telat entry KRS:**
+- Keterlambatan entry KRS **tanpa alasan yang tepat** menyebabkan mahasiswa **TIDAK BOLEH mengikuti perkuliahan**.
+
+**Yang masih bisa dilakukan (jika dalam batas waktu):**
+- Perubahan atau pembatalan mata kuliah dapat dilakukan melalui **KPRS maksimal 2 minggu setelah semester dimulai**.
+
+**Langkah yang disarankan:**
+1. Segera hubungi **Dosen Wali** dan **Ruang Akademik FTMM (GKB C Lt. 1)** untuk mengonfirmasi status KRS Anda.
+2. Jika masih dalam periode KPRS (≤ 2 minggu sejak semester dimulai), segera lakukan perbaikan/entry KRS.
+3. Jika sudah melewati batas, sampaikan alasan yang tepat kepada pihak akademik untuk mendapat arahan lebih lanjut.
+
+> ⚠️ Catatan: Keputusan akhir mengenai boleh/tidaknya meng",,,,,
+HE-46,423,SOP Layanan,"Pak, saya tidak ikut UAS karena sakit. Sekarang saya harus mengurus surat keterangan dokter dan sekaligus mengurus SKMA untuk keperluan BPJS. Bisa dilakukan bersamaan tidak?","Ujian susulan hanya diberikan untuk sakit yang dibuktikan dengan surat dokter asli (BAB VI 6.4 – ID 20 Panduan Akademik). Untuk SKMA, mahasiswa harus mengajukan melalui Cybercampus V2 mengikuti alur layanan resmi (ID 2). Keduanya bisa dilakukan bersamaan karena mekanisme berbeda: satu untuk proses akademik ujian, satu untuk keperluan administrasi.","# Terkait Pertanyaan Anda
+
+Ada dua hal berbeda dalam pertanyaan Anda, dan saya perlu meluruskan agar tidak terjadi kesalahpahaman:
+
+## 1. Surat Keterangan Dokter (untuk alasan tidak ikut UAS)
+Ini **bukan** layanan administrasi FTMM yang tercantum dalam SOP akademik. Surat keterangan sakit untuk keperluan UAS susulan umumnya diterbitkan oleh **fasilitas kesehatan/dokter** dan diserahkan ke **dosen pengampu / prodi** sesuai kebijakan masing-masing. Silakan konfirmasi langsung ke dosen pengampu atau KPS prodi Anda.
+
+## 2. SKMA (Surat Keterangan Mahasiswa Aktif) untuk BPJS
+Ini **bisa** diurus secara mandiri melalui Cybercampus V2, dan **tidak bergantung** pada surat dokter. Alurnya:
+
+1. Buka `https://mahasiswa.unair.ac.id` (Cybercampus V2).
+2. Pilih layanan **""Surat Keterangan Mahasiswa Aktif""**.
+3. Isi semester pengajuan, jenis layanan, keperl",,,,,
+HE-47,412,SOP Layanan,"Bu, kalau saya mau legalisir KHS atau ambil transkrip nilai, prosedurnya bagaimana?","Pengajuan legalisir KHS atau transkrip dimulai dengan mengunduh template surat permohonan, lalu membuat dan menandatanganinya. Surat tersebut beserta scan KTM dikirim ke email kemahasiswaan dengan subjek “Transkrip/LegalisirKHS_Nama_NIM”. Proses berlangsung 3–7 hari kerja, softfile dikirim via email, dan hardcopy dapat diambil di ruang akademik pada jam kerja.","# Prosedur Legalisir KHS & Pengajuan Transkrip Nilai (FTMM UNAIR)
+
+Berikut alur resminya:
+
+**Langkah Pengajuan:**
+1. **Unduh template** Surat Permohonan Transkrip di `https://bit.ly/FormatPengajuanFTMM`.
+2. **Buat Surat Permohonan** sesuai template tersebut.
+3. **Kirim** surat permohonan yang telah ditandatangani beserta **scan KTM** ke email `kemahasiswaan@ftmm.unair.ac.id` dengan subjek: **""Transkrip/Legalisir KHS_Nama_NIM""**.
+4. **Proses** permohonan memakan waktu **3–7 hari kerja**.
+
+**Hasil & Pengambilan:**
+5. Legalisir KHS/Transkrip dikirim dalam bentuk **softfile** melalui email mahasiswa.
+6. **Hardcopy** dapat diambil pada hari kerja pukul **08.00–16.00** di **Ruang Akademik GKB C Lantai 1**.
+
+---
+
+**Catatan:** Transkrip nilai merupakan dokumen resmi kumpulan nilai",,,,,
+HE-48,421,SOP Layanan,"Pak, IPS saya turun dan saya hanya boleh ambil 18 SKS, tetapi saya juga harus mengambil KRS MBKM. Bagaimana cara memastikan total SKS saya tidak melebihi batas?","Penentuan beban studi berdasarkan IPS menentukan bahwa mahasiswa dengan IPS 2.00–2.50 hanya boleh mengambil maksimal 18 SKS (ID 4). Saat mengisi KRS MBKM, mahasiswa wajib memastikan total SKS yang terambil tidak melebihi batas SKS di Cybercampus V1/V2 (ID 11). Artinya mahasiswa harus memilih kegiatan MBKM atau mata kuliah lain secara proporsional agar total tidak melewati 18 SKS.","# Mengatur Total SKS agar Tidak Melebihi Batas 18 SKS
+
+Berdasarkan regulasi beban studi (Pasal 5.4), dengan **IPS 2.00–2.50**, batas maksimal Anda adalah **18 SKS** per semester. Berikut cara memastikan total SKS tidak melebihi batas:
+
+## Langkah Praktis
+
+1. **Hitung total SKS seluruh mata kuliah yang direncanakan** — termasuk mata kuliah reguler prodi **dan** mata kuliah/pengakuan SKS dari program MBKM. Keduanya dijumlahkan, bukan dipisah.
+
+2. **Pastikan jumlah gabungan ≤ 18 SKS.** Contoh:
+   - Mata kuliah prodi: 12 SKS
+   - Konversi/pengakuan MBKM: 6 SKS
+   - **Total = 18 SKS → masih aman (tepat di batas).**
+
+3. **Prioritaskan mata kuliah wajib** yang menjadi prasyarat semester berikutnya, lalu sesuaikan porsi MBKM agar total tidak melebihi 18 SKS.
+
+4. **Konsultasikan dengan D",,,,,
+HE-49,410,SOP Layanan,"Bu, SKMA itu cara ngurusnya bagaimana ya?","Pengajuan SKMA dilakukan melalui Cybercampus V2 dengan memilih layanan “Surat Keterangan Mahasiswa Aktif”. Mahasiswa memilih semester, jenis layanan, keperluan, dan alasan, lalu menyimpan dan mengirim pengajuan. Setelah itu mahasiswa bisa mencetak SKMA dari menu DETAIL atau memantau proses di menu HISTORI.","Untuk mengurus **Surat Keterangan Mahasiswa Aktif (SKMA)**, prosedurnya sebagai berikut:
+
+1. Buka Portal **Cybercampus V2** di `https://mahasiswa.unair.ac.id`
+2. Masuk ke menu **Pengajuan Layanan** → pilih **SKMA**
+3. Setelah pengajuan diverifikasi, unduh dokumen digital SKMA melalui tab **HISTORI**
+
+Jadi SKMA tidak perlu pengajuan manual ke ruang akademik — cukup lewat portal dan unduh sendiri dokumen digitalnya setelah diverifikasi.",,,,,
+HE-50,417,SOP Layanan,"Pak, saya ingin ikut MBKM semester depan, tapi IPS saya hanya 2.3 dan saya juga belum mengurus SKMA. Apa saja yang harus saya lakukan supaya bisa ikut MBKM?","Untuk mengikuti MBKM, mahasiswa wajib mengisi KRS MBKM di Cybercampus V2, melampirkan proposal dan borang rencana konversi yang disetujui dosen wali (ID 11). Namun, karena IPS 2.3, beban studi semester ini maksimal hanya 18 SKS sesuai aturan penentuan beban studi (ID 4). Jika SKMA diperlukan untuk pendaftaran ke mitra, mahasiswa harus mengajukan melalui Cybercampus V2 dengan memilih layanan SKMA dan mengikuti alur pengajuan (ID 2). Dengan memenuhi dua hal ini (batas SKS dan administrasi SKMA), mahasiswa dapat melanjutkan pendaftaran MBKM.","# Panduan Mengikuti MBKM (Berdasarkan Regulasi Akademik)
+
+## 1. Ketentuan Akademik & Administratif MBKM
+
+Berdasarkan **Pasal 5.10.2 (Perencanaan Studi MBKM)**, mahasiswa yang akan mengikuti MBKM **wajib**:
+
+1. **Memprogram KRS di Cybercampus V2** dengan melampirkan:
+   - Proposal kegiatan MBKM
+   - Borang rencana konversi yang telah **disetujui dosen wali & tim konversi**
+   - Bukti penerimaan kegiatan MBKM
+2. **Memastikan KRS disetujui** oleh dosen wali.
+3. **Memastikan dosen pembimbing internal ditunjuk.**
+4. **Memastikan total SKS terambil tidak melebihi jatah SKS** di Cybercampus V1/V2.
+
+## 2. Catatan Penting Terkait IPS Anda (2.3)
+
+Dengan **IPS 2.3**, jatah SKS maksimal Anda per semester adalah **18 SKS** (Pasal 5.4: IPS 2.00",,,,,
