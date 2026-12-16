@@ -1,9 +1,9 @@
 {
   "experiment": "exp-057_panduan_skripsi_2025",
   "retrieval_only": true,
-  "n": 4,
+  "n": 5,
   "hit_at_1_pct": 100.0,
   "hit_at_3_pct": 100.0,
   "embed_model": "nomic-embed-text-v2-moe",
-  "timestamp": "2026-12-16T15:30:21"
+  "timestamp": "2026-12-16T15:43:31"
 }

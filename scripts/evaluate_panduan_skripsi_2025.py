@@ -23,6 +23,7 @@ QUERIES = [
     ("Q2", "berapa lama jeda sempro ke sidang skripsi?", ["10 minggu"]),
     ("Q3", "minimal bimbingan untuk sidang skripsi berapa kali?", ["12 kali"]),
     ("Q4", "kapan batas revisi proposal setelah seminar proposal?", ["21 hari"]),
+    ("Q5", "semhas itu apa", ["Sidang Skripsi"]),
 ]
 
 

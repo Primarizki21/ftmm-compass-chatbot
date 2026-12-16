@@ -3,3 +3,4 @@ Q1,setelah sempro boleh langsung semhas?,setelah Seminar Proposal boleh langsung
 Q2,berapa lama jeda sempro ke sidang skripsi?,berapa lama jeda Seminar Proposal ke sidang Skripsi?,10 minggu,True,True,0.6207,3.1 Pengajuan Seminar Proposal dan Sidang Skripsi (Paling Cepat 10 Minggu Sejak Seminar Proposal)
 Q3,minimal bimbingan untuk sidang skripsi berapa kali?,minimal bimbingan untuk sidang Skripsi berapa kali?,12 kali,True,True,0.621,Bimbingan Skripsi
 Q4,kapan batas revisi proposal setelah seminar proposal?,kapan batas revisi proposal setelah seminar proposal?,21 hari,True,True,0.5831,3.3 Setelah Seminar Proposal dan Sidang Skripsi (Revisi Paling Lambat 21 Hari)
+Q5,semhas itu apa,Sidang Skripsi itu apa,Sidang Skripsi,True,True,0.5586,Pengajuan Sidang

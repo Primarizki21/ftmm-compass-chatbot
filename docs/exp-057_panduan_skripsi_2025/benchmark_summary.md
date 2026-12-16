@@ -26,8 +26,9 @@
 | Q2 | berapa lama jeda sempro ke sidang skripsi? | 1 | 1 | 0,6207 `3.1 ... (10 Minggu)` |
 | Q3 | minimal bimbingan untuk sidang skripsi berapa kali? | 1 | 1 | 0,6210 `Bimbingan Skripsi` |
 | Q4 | kapan batas revisi proposal setelah seminar proposal? | 1 | 1 | `3.3 ... (21 Hari)` |
+| Q5 | semhas itu apa | 1 | 1 | `Pengajuan Sidang` (0,5586) |
 
-Agregat: **Hit@1 100% (4/4), Hit@3 100% (4/4)**.
+Agregat: **Hit@1 100% (5/5), Hit@3 100% (5/5)** (Q5 `semhas itu apa` dinormalisasi ke `Sidang Skripsi itu apa`).
 
 ## Jawaban engine untuk N2
 

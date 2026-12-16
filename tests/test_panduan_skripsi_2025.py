@@ -43,6 +43,16 @@ def test_sempro_query_retrieves_10_week_rule():
     assert "10 minggu" in top3 and "sidang skripsi" in top3
 
 
+def test_cag_normalization_maps_semhas_to_official_term():
+    from src.engine.unified_engine import _normalize_cag_query
+
+    note, user = _normalize_cag_query("semhas itu apa", "Sidang Skripsi itu apa")
+    assert user == "Sidang Skripsi itu apa"
+    assert "Sidang Skripsi" in note
+    assert "semhas" not in note.lower() and "seminar hasil" not in note.lower()
+    assert _normalize_cag_query("aturan wisuda", "aturan wisuda") == ("", "aturan wisuda")
+
+
 def test_retrieval_min_bimbingan_and_revisi():
     bimbingan = " ".join(h["chunk"].lower() for h in _retrieve("minimal bimbingan untuk sidang skripsi berapa kali?"))
     assert "12 kali" in bimbingan

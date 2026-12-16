@@ -61,6 +61,17 @@ def guardrail_refusal_message(choice: str | None) -> str:
     )
 
 
+def _normalize_cag_query(q_raw: str, q_clean: str) -> tuple[str, str]:
+    if q_clean.strip().lower() == q_raw.strip().lower():
+        return "", q_raw
+    note = (
+        "## ISTILAH TERNORMALISASI KE ISTILAH RESMI:\n"
+        f"Pertanyaan pengguna memakai istilah populer yang telah dipetakan ke istilah akademik resmi: {q_clean}\n"
+        "Awali jawaban dengan menyatakan bahwa istilah yang ditanyakan merujuk ke istilah resmi tersebut, lalu jawab dari dokumen resmi di atas. DILARANG mengarang kepanjangan, definisi, atau istilah lain di luar dokumen resmi di atas.\n\n"
+    )
+    return note, q_clean
+
+
 class UnifiedChatEngine:
     """
     Unified Orchestration Engine untuk Chatbot FTMM COMPASS.
@@ -275,6 +286,7 @@ class UnifiedChatEngine:
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
+            normalization_note, cag_user_content = _normalize_cag_query(q_raw, q_clean)
             profile_section = ""
             if current_profile:
                 angkatan_str = str(current_profile.get("angkatan", "Belum ditentukan"))
@@ -292,6 +304,7 @@ class UnifiedChatEngine:
             cag_prompt = (
                 f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
+                f"{normalization_note}"
                 f"{profile_section}"
                 "## PERAN SAAT INI (CAG/RAG REGULATION FAQ):\n"
                 "Jawab pertanyaan mahasiswa mengenai regulasi akademik atau SOP administrasi FTMM secara tepat, "
@@ -306,7 +319,7 @@ class UnifiedChatEngine:
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:
                 messages.extend(sliding_history[-4:])
-            messages.append({"role": "user", "content": q_raw})
+            messages.append({"role": "user", "content": cag_user_content})
 
             resp = self.llm_adapter.chat(
                 model=self.model,
@@ -584,9 +597,11 @@ class UnifiedChatEngine:
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
+            normalization_note, cag_user_content = _normalize_cag_query(q_raw, q_clean)
             cag_prompt = (
                 f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
+                f"{normalization_note}"
                 "## PERAN SAAT INI (CAG REGULATION FAQ):\n"
                 "Jawab pertanyaan mahasiswa mengenai regulasi akademik atau SOP administrasi FTMM secara tepat, "
                 "padat, dan lugas sesuai basis pengetahuan resmi di atas. Jangan berhalusinasi. "
@@ -600,7 +615,7 @@ class UnifiedChatEngine:
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:
                 messages.extend(sliding_history[-4:])
-            messages.append({"role": "user", "content": q_raw})
+            messages.append({"role": "user", "content": cag_user_content})
 
             tokens = []
             async for tok in self.llm_adapter.stream_chat(
