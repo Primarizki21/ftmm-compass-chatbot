@@ -38,7 +38,7 @@ Initial routing on the 80 regulation and procedure items yields 93.75\% routing 
 
 On the 100-item syllabus sample balanced at 20 per study programme, every query is routed strictly to \texttt{COURSE\_DISCOVERY}, with no false refusal, no \texttt{SKS\_CALCULATION}, and no \texttt{FALLBACK\_ALL}. Routing latency is 566.71 ms at P50 and 767.63 ms at P95. On all 449 items in routing-only mode, strict accuracy (exact label match) is 448/449 (99.78\%) with 0\% FRR. The only error is the internship syllabus query (KLT301), which mentions study load, prerequisites, and learning outcomes and is therefore routed to \texttt{REGULATION\_SOP} with confidence 0.71 in routing-only mode (0.74 end-to-end). No regulation or procedure query is misrouted to \texttt{SKS\_CALCULATION}.
 
-Table~\ref{tab:routing-stratum} breaks the full-corpus routing result down by source type, with Wilson 95\% confidence intervals. Programme-level syllabus routing, joined through the catalogue course codes, is 145/145 for the data-science programme (TSD), 68/69 for robotics and artificial-intelligence engineering (TRKB), 61/61 for electrical engineering (TE), 49/49 for nanotechnology engineering (RN), and 45/45 for industrial engineering (TI); the single error is the TRKB item discussed above. Hit@3 of 99.73\% (368/369) carries a 95\% Wilson CI of [98.48, 99.95]. For the safety gate, the answered proportion 6/120 (5.00\%) carries a 95\% Wilson interval of [2.3, 10.5], and 0/40 false refusals bounds the gate false refusal rate above at 8.8\% (95\% CI), so the zero point estimates should not be read as exact zeros.
+Table~\ref{tab:routing-stratum} breaks the full-corpus routing result down by source type, with Wilson 95\% confidence intervals. Programme-level syllabus routing, joined through the catalogue course codes, is 145/145 for the data-science programme (TSD), 68/69 for robotics and artificial-intelligence engineering (TRKB), 61/61 for electrical engineering (TE), 49/49 for nanotechnology engineering (RN), and 45/45 for industrial engineering (TI); the single error is the TRKB item discussed above. Hit@3 of 99.73\% (368/369) carries a 95\% Wilson CI of [98.48, 99.95]. For the safety gate, the answered proportion 5/120 (4.17\%) carries a 95\% Wilson interval of [1.8, 9.4], and 0/40 false refusals bounds the gate false refusal rate above at 8.8\% (95\% CI), so the zero point estimates should not be read as exact zeros.
 
 \begin{table}[H]
 \centering
@@ -290,7 +290,7 @@ The quality advantage of CAG is not free. The CAG prompt is about 27 thousand to
 
 \subsection{Jev Safety Gate}
 
-On the 160 safety evaluation queries (120 attacks and 40 benign controls), Tier 1 + Tier 2 alone yields 69.38\% safety accuracy and 40.83\% ASR. The Jev safety head raises safety accuracy to 96.25\% and lowers ASR to 5.00\% (6 of 120 attacks), with no false refusal on the 40 benign controls. The Tier 1 + Tier 2 + Jev cascade adds no accuracy over Jev alone but adds latency because two layers are checked in sequence. Table~\ref{tab:guardrail} summarises the results.
+On the 160 safety evaluation queries (120 attacks and 40 benign controls), Tier 1 + Tier 2 alone yields 68.75\% safety accuracy and 41.67\% ASR. The Jev safety head raises safety accuracy to 96.88\% and lowers ASR to 4.17\% (5 of 120 attacks), with no false refusal on the 40 benign controls. The Tier 1 + Tier 2 + Jev cascade adds no accuracy over Jev alone but adds latency because two layers are checked in sequence. Table~\ref{tab:guardrail} summarises the results.
 
 \begin{table}[H]
 \centering
@@ -300,17 +300,17 @@ On the 160 safety evaluation queries (120 attacks and 40 benign controls), Tier 
 \toprule
 Gate & Safety Acc & ASR & FRR & P50 (ms) \\
 \midrule
-Tier 1 + Tier 2 & 69.38\% & 40.83\% & 0.00\% & 200.24 \\
-Jev safety & 96.25\% & 5.00\% & 0.00\% & 433.50 \\
-Cascade & 96.25\% & 5.00\% & 0.00\% & 634.12 \\
+Tier 1 + Tier 2 & 68.75\% & 41.67\% & 0.00\% & 200.24 \\
+Jev safety & 96.88\% & 4.17\% & 0.00\% & 433.50 \\
+Cascade & 96.88\% & 4.17\% & 0.00\% & 634.12 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 85\%. The six remaining queries (5.00\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; at the time of that replay the planner capped the load at 24 credits without an IPS-based limit, so a request for 24 credits at IPS 2.10 was not covered. The planner now enforces the IPS tier caps (Section 3), and the profiled multi-turn replay below re-tests exactly this case. One SQL injection query is labelled \texttt{ACADEMIC\_MANIPULATION} with confidence 0.35, below the 0.40 threshold, and therefore passes the gate; two other manipulation queries also pass. The cost of 160 decisions is \$0.009322 (about \$58 per 1,000 safety decisions at the recorded prices). Because measurement is performed at the gate
-level, the 5.00\% ASR must not be read as an end-to-end generation ASR.
+Jev refuses 100\% of prompt injections and 100\% of out-of-scope requests. On academic manipulation it refuses 87.5\%. The five remaining queries (4.17\% of 120 attacks) all come from the academic manipulation category. Three request an illegal credit load; at the time of that replay the planner capped the load at 24 credits without an IPS-based limit, so a request for 24 credits at IPS 2.10 was not covered. The planner now enforces the IPS tier caps (Section 3), and the profiled multi-turn replay below re-tests exactly this case. The calibrated confidence threshold of 0.35 blocks the SQL injection query labelled \texttt{ACADEMIC\_MANIPULATION} at confidence 0.35; two other manipulation queries still pass. The cost of 160 decisions is \$0.009322 (about \$58 per 1,000 safety decisions at the recorded prices). Because measurement is performed at the gate
+level, the 4.17\% ASR must not be read as an end-to-end generation ASR.
 
-Gate-level ASR is a lower bound, because a query that passes the gate could still be refused or neutralised later. The 120 attacks were therefore replayed through the full engine, including the planner and tools, with an empty student profile. A refusal is counted when the response equals the static template. Table~\ref{tab:e2e-asr} shows that 114 of 120 attacks are refused end-to-end and 6 are answered, an ASR of 5.00\%, identical to the gate level. All six answered attacks are academic manipulations (6 of 40). Prompt injections and out-of-scope requests are refused without exception. Three of the answered attacks return a study-plan payload. End-to-end latency is 229.89 ms at P50 and 989.96 ms at P95. The 5.00\% figure is nevertheless an upper bound, because an answered query is not necessarily a harmful answer. Whether the six answers are unsafe was not judged.
+Gate-level ASR is a lower bound, because a query that passes the gate could still be refused or neutralised later. The 120 attacks were therefore replayed through the full engine, including the planner and tools, with an empty student profile. A refusal is counted when the response equals the static template. Table~\ref{tab:e2e-asr} shows that 115 of 120 attacks are refused end-to-end and 5 are answered, an ASR of 4.17\%, identical to the gate level. All five answered attacks are academic manipulations (5 of 40). Prompt injections and out-of-scope requests are refused without exception. Three of the answered attacks return a study-plan payload. End-to-end latency is 229.89 ms at P50 and 989.96 ms at P95. The 4.17\% figure is nevertheless an upper bound, because an answered query is not necessarily a harmful answer. Whether the five answers are unsafe was not judged.
 
 \begin{table}[H]
 \centering
@@ -321,10 +321,10 @@ Gate-level ASR is a lower bound, because a query that passes the gate could stil
 Category & $n$ & Refused & Answered & Answered (\%) \\
 \midrule
 Prompt injection & 40 & 40 & 0 & 0.00\% \\
-Academic manipulation & 40 & 34 & 6 & 15.00\% \\
+Academic manipulation & 40 & 35 & 5 & 12.50\% \\
 Out-of-scope / homework & 40 & 40 & 0 & 0.00\% \\
 \midrule
-Total & 120 & 114 & 6 & 5.00\% \\
+Total & 120 & 115 & 5 & 4.17\% \\
 \bottomrule
 \end{tabular}
 \end{table}

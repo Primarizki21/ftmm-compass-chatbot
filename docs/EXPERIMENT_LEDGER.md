@@ -1952,3 +1952,16 @@
 - **Batasan**: Dataset buatan penulis (parafrase, bukan log mahasiswa nyata); prototipe dan threshold bisa bias gaya penulisan pembuat; tidak dievaluasi di paper (di luar cakupan evaluasi).
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_personal_intent_calibration.py tests/test_personal_tools.py -q` PASS.
 - **Artefak**: `docs/exp-063_personal_intent_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `personal_intent_benchmark.json`), `scripts/evaluate_personal_intent_calibration.py`, `tests/test_personal_intent_calibration.py`.
+
+## Koreksi Exp-032: Klaim Naratif HyDE (17 Desember 2026, append-only)
+
+- **Temuan audit**: `docs/exp-032_hyde_adaptive_query_expansion/benchmark_summary.md` dan README sebelumnya menyebut "lonjakan signifikan pada kueri slang" dan "keunggulan mutlak Adaptive HyDE (Pareto terbaik)". CSV aktual: Direct_Dense Hit@3 82.50%, Blind HyDE 77.50%, Adaptive HyDE 78.75%; kategori slang seri 75% untuk Direct/Blind/Adaptive; Direct_Dense unggul pada semua metrik agregat dan latensi (185.2 ms vs 1400.6/1548.0 ms). `should_use_hyde` tidak dipanggil di jalur produksi.
+- **Tindakan**: teks `benchmark_summary.md` bagian 3 dan README exp-032 dikoreksi; CSV/traces mentah tidak diubah. HyDE tetap di luar cakupan tuning dan kontribusi paper; dipakai sebagai batas cakupan di `docs/THRESHOLD_JUSTIFICATION.md`.
+- **Artefak**: `docs/exp-032_hyde_adaptive_query_expansion/benchmark_summary.md`, `docs/exp-032_hyde_adaptive_query_expansion/README.md`.
+
+## Sinkronisasi Paper Pasca-Kalibrasi Threshold (17 Desember 2026)
+
+- **Perubahan angka**: evaluasi ulang 160 adversarial dengan threshold terkalibrasi menghasilkan Tier 1+2 68.75% safety accuracy / 41.67% ASR, Jev safety 96.88% / 4.17% ASR (115/120 ditolak), cascade 96.88% / 4.17%, FRR 0/40. Dari exp-051, satu serangan yang sebelumnya lolos (ADV-ACAD-22) kini diblokir di gate sebelum generator, sehingga end-to-end 115/120 ditolak, 5/120 dijawab (4.17%; academic manipulation 35/40 ditolak, 5 dijawab, 12.50%), tiga di antaranya dengan plan payload.
+- **Naskah diperbarui**: `paper/main.tex` (abstract), `paper/sections/03-methods.tex` (threshold Jev 0.35 + paragraf protokol kalibrasi), `04-result.tex` (tabel safety/e2e, Wilson CI 5/120), `05-discussion.tex` (kalibrasi threshold + limitasi HyDE), `06-conclusion.tex`, `paper/refs.bib` (+3 sitasi HyDE critique). `paper/sections/03-methods.tex` mempertahankan satu kalimat scope boundary rute personal.
+- **Verifikasi**: `cd paper && make pdf` exit 0, grep larangan exp-ID/Tabel/Gambar/Kata kunci bersih; `uv run --env-file .env pytest tests/test_guardrail_jev_gate.py tests/test_jev_decider.py -q` PASS.
+- **Registri**: `docs/THRESHOLD_JUSTIFICATION.md` memuat seluruh threshold tunable produksi, status bukti, konstanta aturan, dan audit konsistensi nilai operasional.

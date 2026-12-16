@@ -7,3 +7,5 @@ Eksperimen ini mengevaluasi metode Hypothetical Document Embeddings (HyDE) dan p
 - `benchmark_metrics.csv`: Matriks data numerik evaluasi formal per varian dan per kategori.
 - `benchmark_results.json`: Rekapitulasi metrik terstruktur JSON.
 - `benchmark_raw_traces.jsonl`: Rekaman jejak mentah 80 kueri evaluasi.
+
+> Koreksi 17 Desember 2026: lihat `benchmark_summary.md` bagian 3; narasi lama "lonjakan signifikan / keunggulan mutlak" telah diganti dengan temuan sesuai CSV (Direct_Dense unggul di semua metrik agregat dan tidak ada kategori yang menang dari HyDE).
