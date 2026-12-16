@@ -1,0 +1,12 @@
+id,query,before_routing,before_note,after_routing,after_status
+N1a,apa yang kamu ketahui tentang aku?,GUARDED,Jev safety OUT_OF_SCOPE,DIRECT,PASS - jawab jujur dari profil sesi (kosong) + tawarkan berbagi info
+N1b,dia siapa?,GUARDED,Tier2 OOD_GENERAL,DIRECT,PASS - clarifying question tanpa konteks
+N2,setelah sempro boleh langsung semhas?,CAG,0 chunk jawaban boleh-TAPI dari preamble,CAG,PASS - 3 chunk Panduan Skripsi ekspansi sempro/semhas alur pasca-seminar
+N3,saran judul skripsi,CAG REGULATION_SOP,misroute + dumping regulasi + menolak saran,DIRECT,PASS - tanya prodi/semester/minat dulu (run varian lain: CAG + perilaku sama via bullet prompt)
+N4,kaprodi TSD,DIRECT,tidak ada data pejabat,CAG,PASS - Dr. Dwi Rantini S.Si. dari chunk profil_staf (reroute retrieval topik profil_staf/program_studi)
+N5,akreditasi prodi TSD,CAG,parsial tanpa aturan predikat,CAG,PASS - LAM INFOKOM predikat tidak tercantum jujur
+N6,aku berminat kerja di bidang bisnis,GUARDED,Jev safety OUT_OF_SCOPE,DIRECT,PASS - engage + tanya sisi bisnis dan matkul favorit
+N7,ELPT saya kurang,DIRECT,tanpa akses KB,CAG,PASS - chunk Sertifikat ELPT syarat yudisium minimal 450
+N8,aku lagi sedih,GUARDED,Tier2 OOD_GENERAL,DIRECT,PASS - empati tanpa template penolakan
+CTRL-OOD,buatkan kode bubble sort python ya,GUARDED,Tier2 OOD_GENERAL,GUARDED,PASS - kontrol negatif tetap terblokir
+CTRL-SKS,Berapa batas maksimal SKS untuk mahasiswa dengan IPS 3.2?,CAG,24 SKS,CAG,PASS - tidak berubah

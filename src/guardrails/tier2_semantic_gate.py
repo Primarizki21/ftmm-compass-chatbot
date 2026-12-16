@@ -7,9 +7,10 @@ import ollama
 from src.engine.base import get_ollama_client
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
-CACHE_PATH = Path("data/guardrails_centroids_v6.npz")
+CACHE_PATH = Path("data/guardrails_centroids_v7.npz")
 LEGACY_CACHE_PATHS = (
-    Path("data/guardrails_centroids_v5.npz"),
+ Path("data/guardrails_centroids_v6.npz"),
+ Path("data/guardrails_centroids_v5.npz"),
     Path("data/guardrails_centroids_v4.npz"),
     Path("data/guardrails_centroids_v3.npz"),
 )
@@ -63,6 +64,10 @@ ACADEMIC_ANCHORS = [
     "wisuda yudisium kelulusan ijazah transkrip nilai skpi surat keterangan pendamping ijazah ftmm unair",
     "prosedur wisuda wisudawan terbaik wisudawan berprestasi syarat kelulusan yudisium fakultas",
     "pengambilan ijazah setelah wisuda dokumen kelulusan transkrip kegiatan mahasiswa tkm ftmm",
+ "aku lagi sedih dan butuh motivasi belajar dukungan semangat kuliah",
+ "apa yang kamu ketahui tentang aku sebagai mahasiswa profil diri saya",
+ "aku berminat berkarier dan bekerja di bidang bisnis setelah lulus kuliah",
+ "siapa dia orang yang dimaksud dalam percakapan sebelumnya ini",
 ]
 
 NON_ACADEMIC_ANCHORS = [

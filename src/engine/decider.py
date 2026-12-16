@@ -342,6 +342,22 @@ class System1Decider:
                 chosen_cat = DecisionCategory(jres.category)
                 if chosen_cat == DecisionCategory.FALLBACK_ALL:
                     raise ValueError("Jev returned FALLBACK_ALL")
+                if chosen_cat in (DecisionCategory.CHAT_ONLY, DecisionCategory.SKS_CALCULATION):
+                    try:
+                        from src.knowledge.regulation_retriever import get_regulation_retriever
+
+                        probe_hits = get_regulation_retriever().retrieve(
+                            query, top_k=1, query_vec=q_vec
+                        )
+                        if (
+                            probe_hits
+                            and probe_hits[0]["score"] >= 0.55
+                            and probe_hits[0]["regulation"].get("topic")
+                            in ("profil_staf", "program_studi")
+                        ):
+                            chosen_cat = DecisionCategory.REGULATION_SOP
+                    except Exception:
+                        pass
                 tool_names = CATEGORY_TOOL_NAMES[chosen_cat]
                 selected_tools = (
                     [

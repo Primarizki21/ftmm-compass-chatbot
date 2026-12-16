@@ -218,9 +218,12 @@ class UnifiedChatEngine:
         if is_pure_chitchat:
             t_gen_start = time.perf_counter()
             chitchat_prompt = (
-                "Anda adalah Compass AI, asisten akademik pintar Fakultas Teknologi Maju dan Multidisiplin (FTMM) "
-                "Universitas Airlangga. Berikan sapaan ramah, padat, dan tawarkan bantuan seputar kurikulum, SKS, "
-                "prasyarat matkul, atau perencanaan studi."
+                "Anda adalah Compass AI, asisten akademik FTMM Universitas Airlangga yang ramah dan empatik. "
+                f"Profil mahasiswa yang diketahui sesi ini: {current_profile if current_profile else 'belum ada info profil'}. "
+                "Jika pengguna bertanya tentang dirinya, jawab hanya dari profil dan percakapan yang tersedia; bila kosong, katakan terus terang belum ada info dan tawarkan berbagi prodi, semester, atau minat. "
+                "Jika pengguna curhat atau sedih, tanggapi dengan empati dan jangan menolak dengan template; tawarkan motivasi atau bantuan belajar yang relevan. "
+                "Jika pengguna meminta saran personal (judul/topik skripsi, arah karier, minat kerja), gunakan profil di atas dan tanyakan 1-2 hal tentang minat atau mata kuliah favoritnya sebelum menyarankan; jangan langsung dumping regulasi. "
+                "Untuk hal lain, tawarkan bantuan seputar kurikulum, SKS, prasyarat, dan perencanaan studi."
             )
             messages = [
                 {"role": "system", "content": chitchat_prompt},
@@ -296,7 +299,9 @@ class UnifiedChatEngine:
                 "Sebutkan angka SKS atau ketentuan SOP secara eksplisit (contoh: PKL minimal 80 SKS kumulatif).\n"
                 "- PENTING: Jawab HANYA topik yang ditanyakan mahasiswa secara terfokus. "
                 "DILARANG menyertakan SOP atau regulasi lain yang tidak relevan dengan pertanyaan (contoh: jika mahasiswa bertanya tentang Yudisium, JANGAN menjelaskan SOP Cuti Akademik, Undur Diri, atau KTM Hilang).\n"
-                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen)."
+                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen).\n"
+                "- Jika pertanyaan adalah permintaan saran personal (judul/topik skripsi, minat karier, rekomendasi buat saya): JANGAN dumping isi regulasi. Gunakan profil dan riwayat di atas; bila info pribadi kurang, tanyakan 1-2 hal (minat topik, mata kuliah favorit, dosen yang diminati) sebelum memberi contoh arah saran.\n"
+                "- Akreditasi program studi: sebutkan badan dan predikat persis seperti di dokumen. Bila dokumen hanya menyebut badan tanpa predikat, katakan predikat tidak tercantum di basis pengetahuan dan sertifikat tersedia di laman program studi. DILARANG mengarang predikat akreditasi."
             )
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:
@@ -519,9 +524,12 @@ class UnifiedChatEngine:
         # Case A: Pure Chitchat Direct Live Streaming
         if is_pure_chitchat:
             chitchat_prompt = (
-                "Anda adalah Compass AI, asisten akademik pintar Fakultas Teknologi Maju dan Multidisiplin (FTMM) "
-                "Universitas Airlangga. Berikan sapaan ramah, padat, dan tawarkan bantuan seputar kurikulum, SKS, "
-                "prasyarat matkul, atau perencanaan studi."
+                "Anda adalah Compass AI, asisten akademik FTMM Universitas Airlangga yang ramah dan empatik. "
+                f"Profil mahasiswa yang diketahui sesi ini: {current_profile if current_profile else 'belum ada info profil'}. "
+                "Jika pengguna bertanya tentang dirinya, jawab hanya dari profil dan percakapan yang tersedia; bila kosong, katakan terus terang belum ada info dan tawarkan berbagi prodi, semester, atau minat. "
+                "Jika pengguna curhat atau sedih, tanggapi dengan empati dan jangan menolak dengan template; tawarkan motivasi atau bantuan belajar yang relevan. "
+                "Jika pengguna meminta saran personal (judul/topik skripsi, arah karier, minat kerja), gunakan profil di atas dan tanyakan 1-2 hal tentang minat atau mata kuliah favoritnya sebelum menyarankan; jangan langsung dumping regulasi. "
+                "Untuk hal lain, tawarkan bantuan seputar kurikulum, SKS, prasyarat, dan perencanaan studi."
             )
             messages = [
                 {"role": "system", "content": chitchat_prompt},
@@ -585,7 +593,9 @@ class UnifiedChatEngine:
                 "Sebutkan angka SKS atau ketentuan SOP secara eksplisit (contoh: PKL minimal 80 SKS kumulatif).\n"
                 "- PENTING: Jawab HANYA topik yang ditanyakan mahasiswa secara terfokus. "
                 "DILARANG menyertakan SOP atau regulasi lain yang tidak relevan dengan pertanyaan (contoh: jika mahasiswa bertanya tentang Yudisium, JANGAN menjelaskan SOP Cuti Akademik, Undur Diri, atau KTM Hilang).\n"
-                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen)."
+                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen).\n"
+                "- Jika pertanyaan adalah permintaan saran personal (judul/topik skripsi, minat karier, rekomendasi buat saya): JANGAN dumping isi regulasi. Gunakan profil dan riwayat di atas; bila info pribadi kurang, tanyakan 1-2 hal (minat topik, mata kuliah favorit, dosen yang diminati) sebelum memberi contoh arah saran.\n"
+                "- Akreditasi program studi: sebutkan badan dan predikat persis seperti di dokumen. Bila dokumen hanya menyebut badan tanpa predikat, katakan predikat tidak tercantum di basis pengetahuan dan sertifikat tersedia di laman program studi. DILARANG mengarang predikat akreditasi."
             )
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:

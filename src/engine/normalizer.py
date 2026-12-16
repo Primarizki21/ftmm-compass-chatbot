@@ -57,7 +57,10 @@ SLANG_LEXICON: dict[str, str] = {
     "mk": "mata kuliah",
     "dosbim": "dosen pembimbing",
     "dospem": "dosen pembimbing",
-    "kaprodi": "ketua program studi",
+    "kaprodi": "Koordinator Program Studi",
+    "sempro": "Seminar Proposal",
+    "semhas": "Seminar Hasil",
+    "elpt": "English Language Proficiency Test (ELPT) sertifikat syarat kelulusan",
     "ipk": "IPK",
     "ips": "IPS",
     "sp": "Semester Pendek",
@@ -121,7 +124,8 @@ ACADEMIC_DOMAIN_KEYWORDS: set[str] = {
     "mahasiswa", "fakultas", "departemen", "akademik", "pedoman", "aturan",
     "mata", "kuliah", "prodi", "jurusan", "kelas", "kredit", "silabus",
     "ujian", "uts", "uas", "bobot", "dosen", "pengampu", "tata", "kelola",
-    "wisuda", "wisudawan", "terbaik", "lulusan", "ijazah", "skpi"
+    "wisuda", "wisudawan", "terbaik", "lulusan", "ijazah", "skpi",
+    "elpt", "sempro", "semhas", "koordinator", "kurang"
 }
 
 # Pola pendeteksi format kandidat kode mata kuliah
