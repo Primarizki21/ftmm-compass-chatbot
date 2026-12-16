@@ -1930,3 +1930,25 @@
 - **Batasan**: Dataset noise kecil (60) dan label course tidak lengkap (37/60 usable); focus/ellipsis belum tervalidasi; normalizer default `long_max_dist=1` berisiko pada typo dengan dua edit di luar dataset.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_memory_normalizer_calibration.py tests/test_normalizer.py -q` PASS; `tests/test_memory.py::test_ttl_expiration_and_clear` gagal karena 9 sesi basi dari store bersama (bukan dari perubahan ini).
 - **Artefak**: `docs/exp-062_memory_normalizer_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_memory_normalizer_calibration.py`, `tests/test_memory_normalizer_calibration.py`.
+
+## Exp-063: Dataset dan Kalibrasi Ambang Router Personal (17 Desember 2026)
+
+- **Tujuan**: Membuat dataset berlabel personal vs non-personal buatan penulis dan memberi bukti holdout untuk ambang `PersonalIntentRouter` (threshold, contrast_margin, margin_threshold).
+- **Konfigurasi**: 120 kueri berlabel (4 intent x 20: sks_summary, weekly_schedule, polling_votes, active_plan + 40 kueri akademik non-personal) di `docs/exp-063_personal_intent_calibration/personal_intent_benchmark.json`; embedding lokal `nomic-embed-text-v2-moe`; prototipe 28 personal + 15 non-personal dari kode; 5-fold stratified CV seed 42; grid threshold 0.50–0.90, contrast 0.00–0.20, margin 0.00–0.10; kandidat wajib nol false personal pada tiap fold; audit leave-one-prototype-out.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| threshold | 0.72 | 0.67 |
+| contrast_margin | 0.08 | 0.06 |
+| margin_threshold | 0.02 | 0.02 |
+
+| Set | Accuracy | Balanced Acc | False personal |
+|---|---:|---:|---:|
+| Produksi (120) | 84.17% | 81.00% | 0/40 |
+| Terpilih (120) | 95.83% | 95.00% | 0/40 |
+
+- **Temuan**: Threshold produksi 0.72 menolak banyak kueri personal (recall polling 65%, sks 70%); 0.67/0.06 menaikkan recall ke 85–100% tanpa false personal pada 40 kueri non-personal. Leave-one-prototype-out maksimum mengubah 8/120 keputusan.
+- **Batasan**: Dataset buatan penulis (parafrase, bukan log mahasiswa nyata); prototipe dan threshold bisa bias gaya penulisan pembuat; tidak dievaluasi di paper (di luar cakupan evaluasi).
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_personal_intent_calibration.py tests/test_personal_tools.py -q` PASS.
+- **Artefak**: `docs/exp-063_personal_intent_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `personal_intent_benchmark.json`), `scripts/evaluate_personal_intent_calibration.py`, `tests/test_personal_intent_calibration.py`.
