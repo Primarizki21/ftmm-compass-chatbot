@@ -258,6 +258,46 @@ def test_degree_plan_default_144_sks_for_tsd():
     assert "PNJ499" in sem8_codes  # Skripsi Wajib
 
 
+def test_degree_plan_query_target_focus_and_profile_semester_precedence():
+    from src.engine.decider import DecisionCategory, DecisionResult
+    from src.engine.react_agent import ReActAgentEngine
+
+    decision = DecisionResult(
+        category=DecisionCategory.DEGREE_PLANNING,
+        confidence=1.0,
+        selected_tools=[],
+        latency_ms=0.0,
+        embedding_latency_ms=0.0,
+        scores={},
+    )
+    agent = ReActAgentEngine(model="test", llm_client=object())
+    res = agent._generate_deterministic(
+        query=(
+            "Saya mahasiswa Teknologi Sains Data semester 5, tolong buatkan "
+            "rencana studi lulus semester 7 dengan fokus Kecerdasan Buatan."
+        ),
+        history=[],
+        student_profile={
+            "program_studi": "Teknologi Sains Data",
+            "semester_saat_ini": 3,
+            "target_kelulusan_semester": 8,
+            "minat_fokus": [],
+        },
+        decision=decision,
+    )
+
+    summary = res.metadata["plan_payload"]["summary"]
+    assert summary["current_semester"] == 3
+    assert summary["target_semester"] == 7
+    assert summary["focus_tracks"] == ["Kecerdasan Buatan"]
+    assert "Catatan: profil Anda menunjukkan Semester 3" in res.answer
+    assert "dari Semester 3 hingga Semester 7" in res.answer
+    assert "### Semester 3" in res.answer
+    assert "### Semester 7" in res.answer
+    assert "### Semester 1" not in res.answer
+    assert "### Semester 2" not in res.answer
+
+
 def test_format_degree_plan_directs_to_interactive_card():
     """Memastikan teks balasan mengarahkan mahasiswa ke tombol/kartu Degree Planner interaktif."""
     res = generate_degree_plan(

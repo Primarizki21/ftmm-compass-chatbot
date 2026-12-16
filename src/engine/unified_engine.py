@@ -155,12 +155,7 @@ class UnifiedChatEngine:
                     if "program_studi" in updates:
                         session.student_profile["program_studi"] = updates["program_studi"]
 
-        if student_profile:
-            for k, v in student_profile.items():
-                if v is not None and v != []:
-                    session.student_profile[k] = v
-            if student_profile.get("semester_saat_ini") and not session.last_discussed_semester:
-                session.last_discussed_semester = student_profile["semester_saat_ini"]
+        session = self.memory.sync_student_profile(session, student_profile)
 
         contextualized_q = self.memory.contextualize_query(
             session_id, q_clean, query_vec=q_vec
@@ -465,12 +460,7 @@ class UnifiedChatEngine:
                     if "program_studi" in updates:
                         session.student_profile["program_studi"] = updates["program_studi"]
 
-        if student_profile:
-            for k, v in student_profile.items():
-                if v is not None and v != [] and not session.student_profile.get(k):
-                    session.student_profile[k] = v
-            if student_profile.get("semester_saat_ini") and not session.last_discussed_semester:
-                session.last_discussed_semester = student_profile["semester_saat_ini"]
+        session = self.memory.sync_student_profile(session, student_profile)
 
         contextualized_q = self.memory.contextualize_query(
             session_id, q_clean, query_vec=q_vec
