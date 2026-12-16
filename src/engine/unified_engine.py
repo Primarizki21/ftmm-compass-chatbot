@@ -20,6 +20,10 @@ from src.engine.memory import ConversationMemoryManager
 from src.engine.react_agent import ReActAgentEngine
 from src.knowledge.cag_store import get_cag_system_prompt
 from src.engine.normalizer import get_academic_normalizer
+from src.engine.tools.personal_tools import (
+    PersonalIntentRouter,
+    build_personal_response,
+)
 
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "llama3.2:3b")
 
@@ -100,6 +104,7 @@ class UnifiedChatEngine:
         self.llm_adapter = llm_adapter or get_llm_client()
         self.react_engine = ReActAgentEngine(model=self.model, llm_client=self.llm_adapter)
         self.normalizer = get_academic_normalizer()
+        self.personal_intent_router = PersonalIntentRouter(embed_model=self.embed_model)
     def _embed_once(self, text: str) -> tuple[np.ndarray, float]:
         t_start = time.perf_counter()
         resp_embed = get_ollama_client().embed(model=self.embed_model, input=text, keep_alive=-1)
@@ -110,12 +115,52 @@ class UnifiedChatEngine:
         dt_ms = (time.perf_counter() - t_start) * 1000.0
         return q_vec, dt_ms
 
+    def _personal_result(
+        self,
+        query: str,
+        session_id: str,
+        personal_context: dict[str, Any] | None,
+        query_vec: np.ndarray,
+        t0: float,
+    ) -> EngineResult | None:
+        router = getattr(self, "personal_intent_router", None)
+        if not personal_context or router is None:
+            return None
+        intent = router.classify(query_vec)
+        if intent is None:
+            return None
+        _, current_profile = self.memory.get_context_for_llm(session_id)
+        answer, action_type, widget_payload = build_personal_response(
+            intent, personal_context, current_profile
+        )
+        self.memory.add_turn(session_id, query, answer)
+        _, updated_profile = self.memory.get_context_for_llm(session_id)
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        return EngineResult(
+            answer=answer,
+            architecture="UnifiedChatEngine (Personal Data)",
+            retrieved_chunks=[],
+            retrieval_latency_ms=0.0,
+            generation_latency_ms=0.0,
+            total_latency_ms=total_ms,
+            tokens_generated=0,
+            routing_mode="DIRECT",
+            metadata={
+                "personal_intent": intent,
+                "action_type": action_type,
+                "widget_payload": widget_payload,
+                "updated_profile": updated_profile,
+                "deterministic": True,
+            },
+        )
+
     def generate_answer(
         self,
         query: str,
         history: list[dict[str, str]] | None = None,
         student_profile: dict[str, Any] | None = None,
         session_id: str = "default_session",
+        personal_context: dict[str, Any] | None = None,
     ) -> EngineResult:
         t0 = time.perf_counter()
         q_raw = query.strip()
@@ -142,6 +187,7 @@ class UnifiedChatEngine:
 
         # Step 2: 1x Shared Embedding for Normalized Query Vector
         q_vec, shared_embed_ms = self._embed_once(q_clean)
+        personal_q_vec = q_vec
         # Step 3: Session State Sync & Multi-Turn Contextualization
         session = self.memory.get_or_create_session(session_id)
         if history and not session.messages:
@@ -162,6 +208,15 @@ class UnifiedChatEngine:
         )
         if contextualized_q != q_clean:
             q_vec, shared_embed_ms = self._embed_once(contextualized_q)
+        personal_res = self._personal_result(
+            query=q_raw,
+            session_id=session_id,
+            personal_context=personal_context,
+            query_vec=personal_q_vec,
+            t0=t0,
+        )
+        if personal_res is not None:
+            return personal_res
         # Step 4: Tier 2 Semantic Cosine Centroid Gating (OOD Detection)
         t2_res = self.tier2_gate.check(contextualized_q, query_vec=q_vec)
         if t2_res.is_ood:
@@ -410,6 +465,7 @@ class UnifiedChatEngine:
         history: list[dict[str, str]] | None = None,
         student_profile: dict[str, Any] | None = None,
         session_id: str = "default_session",
+        personal_context: dict[str, Any] | None = None,
     ) -> AsyncGenerator[dict[str, Any], None]:
         """
         Real asynchronous token streaming pipeline untuk FTMM COMPASS.
@@ -446,6 +502,7 @@ class UnifiedChatEngine:
 
         # Step 2: 1x Shared Embedding for Normalized Query Vector
         q_vec, _ = await asyncio.to_thread(self._embed_once, q_clean)
+        personal_q_vec = q_vec
 
         # Step 3: Session State Sync & Multi-Turn Contextualization
         session = self.memory.get_or_create_session(session_id)
@@ -467,6 +524,33 @@ class UnifiedChatEngine:
         )
         if contextualized_q != q_clean:
             q_vec, _ = await asyncio.to_thread(self._embed_once, contextualized_q)
+
+        personal_res = self._personal_result(
+            query=q_raw,
+            session_id=session_id,
+            personal_context=personal_context,
+            query_vec=personal_q_vec,
+            t0=t0,
+        )
+        if personal_res is not None:
+            total_dt = (time.perf_counter() - t0) * 1000.0
+            yield {"type": "token", "token": personal_res.answer, "done": False}
+            yield {
+                "type": "done",
+                "done": True,
+                "token": "",
+                "reply": personal_res.answer,
+                "updated_profile": personal_res.metadata.get(
+                    "updated_profile", {}
+                ),
+                "action_type": personal_res.metadata.get("action_type", "GENERAL"),
+                "plan_payload": None,
+                "widget_payload": personal_res.metadata.get("widget_payload"),
+                "routing_mode": personal_res.routing_mode,
+                "latency_ms": total_dt,
+                "ttft_ms": total_dt,
+            }
+            return
 
         # Step 4: Tier 2 Semantic Cosine Centroid Gating (OOD Detection)
         t2_res = self.tier2_gate.check(contextualized_q, query_vec=q_vec)

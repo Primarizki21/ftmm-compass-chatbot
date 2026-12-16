@@ -555,6 +555,9 @@ async def handle_chat(request: ChatRequest, req: Request | None = None) -> ChatR
     t0 = time.perf_counter()
     msg = request.message.strip()
     profile = request.student_profile
+    personal_context = (
+        request.personal_context.model_dump() if request.personal_context else None
+    )
     history = [{"role": m.role, "content": m.content} for m in request.history if m.content and m.content.strip()]
     session_id = request.session_id or "client_session"
     if not request.history:
@@ -592,6 +595,7 @@ async def handle_chat(request: ChatRequest, req: Request | None = None) -> ChatR
             history=history,
             student_profile=profile.model_dump(),
             session_id=session_id,
+            personal_context=personal_context,
         )
     finally:
         if acquired:
@@ -652,6 +656,7 @@ async def handle_chat(request: ChatRequest, req: Request | None = None) -> ChatR
         updated_profile=profile,
         action_type=action_type,
         plan_payload=plan_payload,
+        widget_payload=result.metadata.get("widget_payload"),
         routing_mode=result.routing_mode,
         latency_ms=latency_ms,
     )
@@ -791,6 +796,9 @@ async def handle_chat_stream(request: ChatRequest, req: Request | None = None) -
         t0 = time.perf_counter()
         msg = request.message.strip()
         profile = request.student_profile
+        personal_context = (
+            request.personal_context.model_dump() if request.personal_context else None
+        )
         history = [{"role": m.role, "content": m.content} for m in request.history if m.content and m.content.strip()]
         session_id = request.session_id or "client_session"
         if not request.history:
@@ -820,6 +828,7 @@ async def handle_chat_stream(request: ChatRequest, req: Request | None = None) -
                 history=history,
                 student_profile=profile.model_dump(),
                 session_id=session_id,
+                personal_context=personal_context,
             ):
                 if req is not None and await req.is_disconnected():
                     logger.info("Client disconnected (session=%s); aborting stream early.", session_id)
@@ -863,6 +872,7 @@ async def handle_chat_stream(request: ChatRequest, req: Request | None = None) -
                         "updated_profile": profile.model_dump(),
                         "action_type": action_type,
                         "plan_payload": plan_payload.model_dump() if plan_payload else None,
+                        "widget_payload": chunk.get("widget_payload"),
                         "routing_mode": chunk.get("routing_mode", "DIRECT"),
                         "latency_ms": chunk.get("latency_ms", (time.perf_counter() - t0) * 1000.0),
                         "ttft_ms": chunk.get("ttft_ms", 0.0),

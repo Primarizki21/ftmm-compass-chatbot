@@ -3,7 +3,7 @@ Pydantic Schemas untuk REST API Chatbot FTMM COMPASS.
 Kompatibel 100% dengan kontrak frontend di ~/project/ftmm-compass-ui/src/pages/Chatbot.tsx.
 """
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from pydantic import BaseModel, Field
 
 
@@ -66,6 +66,155 @@ class DegreePlanPayload(BaseModel):
     plan: dict[int, list[dict[str, Any]]] = Field(default_factory=dict)
 
 
+class PersonalStats(BaseModel):
+    sks_completed: int = 0
+    sks_target: int = 144
+    completion_percentage: float = 0.0
+    current_semester: int = 1
+    courses_planned: int = 0
+    sks_planned: int = 0
+    gpa: float = 0.0
+    predicate: str = ""
+
+
+class PersonalPlanItem(BaseModel):
+    code: str = ""
+    name: str = ""
+    credits: int = 0
+    semester: int = 0
+    type: str = "Wajib"
+    parity: str = ""
+    planning_status: str = "planned"
+
+
+class PersonalActivePlan(BaseModel):
+    id: str = ""
+    name: str = ""
+    status: str = "active"
+    target_graduation_semester: int | None = None
+    items: list[PersonalPlanItem] = Field(default_factory=list)
+
+
+class PersonalPollingPeriod(BaseModel):
+    period_id: str = ""
+    title: str = ""
+    academic_year: str = ""
+    term: str = ""
+    target_semester_type: str = ""
+    end_date: str = ""
+    max_votes_per_student: int = 0
+
+
+class PersonalPollingVote(BaseModel):
+    course_code: str = ""
+    course_name: str = ""
+    priority: int = 0
+    credits: int = 0
+
+
+class PersonalScheduleItem(BaseModel):
+    course_code: str = ""
+    course_name: str = ""
+    credits: int = 0
+    day: str = ""
+    day_of_week: int = 0
+    start_time: str = ""
+    end_time: str = ""
+    room: str = ""
+    lecturer: str | None = None
+    class_name: str | None = None
+    schedule_state: str = "draft"
+
+
+class PersonalContext(BaseModel):
+    stats: PersonalStats | None = None
+    active_plan: PersonalActivePlan | None = None
+    polling_period: PersonalPollingPeriod | None = None
+    polling_votes: list[PersonalPollingVote] = Field(default_factory=list)
+    schedule_status: str | None = None
+    schedule: list[PersonalScheduleItem] = Field(default_factory=list)
+
+
+class SksSummaryWidgetData(BaseModel):
+    sks_completed: int = 0
+    sks_target: int = 144
+    completion_percentage: float = 0.0
+    sks_planned: int = 0
+    courses_planned: int = 0
+    current_semester: int = 1
+    gpa: float = 0.0
+    predicate: str = ""
+
+
+class SksSummaryWidget(BaseModel):
+    type: Literal["sks_summary"] = "sks_summary"
+    data: SksSummaryWidgetData
+
+
+class WeeklyScheduleWidgetItem(BaseModel):
+    course_code: str = ""
+    course_name: str = ""
+    credits: int = 0
+    day: str = ""
+    day_of_week: int = 0
+    start_time: str = ""
+    end_time: str = ""
+    room: str = ""
+    lecturer: str | None = None
+    class_name: str | None = None
+    schedule_state: str = "draft"
+
+
+class WeeklyScheduleWidgetData(BaseModel):
+    schedule_status: str = ""
+    items: list[WeeklyScheduleWidgetItem] = Field(default_factory=list)
+
+
+class WeeklyScheduleWidget(BaseModel):
+    type: Literal["weekly_schedule"] = "weekly_schedule"
+    data: WeeklyScheduleWidgetData
+
+
+class PollingVotesWidgetData(BaseModel):
+    period: PersonalPollingPeriod | None = None
+    votes: list[PersonalPollingVote] = Field(default_factory=list)
+
+
+class PollingVotesWidget(BaseModel):
+    type: Literal["polling_votes"] = "polling_votes"
+    data: PollingVotesWidgetData
+
+
+class ActivePlanWidgetInfo(BaseModel):
+    id: str = ""
+    name: str = ""
+    status: str = "active"
+    program_studi: str = ""
+    current_semester: int = 1
+    target_semester: int = 8
+    total_credits: int = 0
+    focus_tracks: list[str] = Field(default_factory=list)
+    items: list[PersonalPlanItem] = Field(default_factory=list)
+
+
+class ActivePlanWidgetData(BaseModel):
+    plan: ActivePlanWidgetInfo | None = None
+
+
+class ActivePlanWidget(BaseModel):
+    type: Literal["active_plan"] = "active_plan"
+    data: ActivePlanWidgetData
+
+
+WidgetPayload = Annotated[
+    SksSummaryWidget
+    | WeeklyScheduleWidget
+    | PollingVotesWidget
+    | ActivePlanWidget,
+    Field(discriminator="type"),
+]
+
+
 class ChatMessageItem(BaseModel):
     role: Literal["user", "assistant", "system"]
     content: str = Field(default="", min_length=0, max_length=8000, description="Isi teks pesan riwayat.")
@@ -84,16 +233,20 @@ class ChatRequest(BaseModel):
         description="Riwayat percakapan sebelumnya (maksimal 50 pesan).",
     )
     student_profile: StudentProfile = Field(default_factory=StudentProfile)
+    personal_context: PersonalContext | None = None
     session_id: str | None = Field(
         default=None,
         max_length=128,
         description="Identitas unik sesi percakapan (opsional, maksimal 128 karakter).",
     )
+
+
 class ChatResponse(BaseModel):
     reply: str
     updated_profile: StudentProfile
     action_type: str = "GENERAL"  # "NEED_INFO" | "INFO_CONFIRMED" | "PLAN_GENERATED" | "GENERAL"
     plan_payload: DegreePlanPayload | None = None
+    widget_payload: WidgetPayload | None = None
     routing_mode: str = "HYBRID"
     latency_ms: float = 0.0
 

@@ -492,9 +492,11 @@ Microservice menyediakan arsitektur dual-tier: rute kanonik modern `/api/v1/*` d
    - `GET /api/courses/search` -> Pencarian semantik cerdas (top_k hits, similarity score).
 3. **Percakapan Chatbot**:
    - `POST /api/v1/chat` & `POST /api/chat` -> Chat turn with profile & history.
-     - Request: `{ message: str, history: list, student_profile: dict }`
-     - Response: `{ reply: str, updated_profile: dict, action_type: str, plan_payload: dict | null, routing_mode: str, latency_ms: float }`
-   - `POST /api/v1/chat/stream` & `POST /api/chat/stream` -> Server-Sent Events (SSE) streaming respons token langsung.
+     - Request: `{ message: str, history: list, student_profile: dict, personal_context: dict | null }`
+     - Response: `{ reply: str, updated_profile: dict, action_type: str, plan_payload: dict | null, widget_payload: dict | null, routing_mode: str, latency_ms: float }`
+     - `personal_context` adalah snapshot server-side gateway dari user terautentikasi (`stats`, `active_plan`, `polling_period` + `polling_votes`, `schedule_status` + `schedule`); dilarang menerima `user_id` atau data personal dari body frontend.
+     - `widget_payload` bertipe `sks_summary | weekly_schedule | polling_votes | active_plan`; route personal deterministik berjalan dari shared query vector setelah Tier 1 tanpa memanggil LLM. `plan_payload` lama tetap dipertahankan untuk DegreePlanActionCard.
+   - `POST /api/v1/chat/stream` & `POST /api/chat/stream` -> Server-Sent Events (SSE) streaming respons token langsung; event `done` menyertakan `widget_payload` yang sama dengan respons non-stream.
 4. **Perencanaan Studi & Validasi**:
    - `POST /api/v1/plans/validations` & `POST /api/plan/validate` -> Validasi aturan prasyarat kurikulum (DAG), beban batas SKS, paritas ganjil/genap, dan validasi konflik agama.
    - `POST /api/v1/plans` & `POST /api/plan/generate` -> Sintesis deterministik rencana studi CSP 144 SKS (Exp-020).
@@ -619,6 +621,11 @@ Bagian ini mencatat kegagalan teknis arsitektur nyata dan solusi baku (*solved r
    - *Akar Masalah*: KB exp-056 hanya memuat Panduan Skripsi versi ringkas tanpa aturan sidang skripsi pasca-sempro, sehingga kueri "setelah sempro boleh langsung semhas?" dijawab "tidak dirinci". Tester menulis ekspektasi "tidak bisa langsung, bimbingan dulu, 10 minggu, revisi sempro", tetapi aturan itu tidak ada di indeks. Normalizer juga memetakan `semhas` ke istilah karangan "Seminar Hasil" (istilah resmi FTMM adalah **Sidang Skripsi**) dan mengoreksi kata domain `revisi` menjadi `visi` lewat bounded Levenshtein.
    - *Solusi Baku*: Ambil sumber resmi yang ditautkan halaman Portal Informasi FTMM (`https://ftmm.unair.ac.id/portal-informasi/skripsi/` -> Panduan Proposal dan Skripsi FTMM 2025), simpan excerpt teks tracked di `docs/exp-057_panduan_skripsi_2025/panduan_proposal_skripsi_2025_excerpt.txt` (PDF mentah tetap gitignored), tambahkan parser 6 chunk di `scripts/distill_web_kb.py`, rebuild indeks FAISS (797 -> 803), petakan `semhas` -> "Sidang Skripsi", dan lindungi `revisi` di `ACADEMIC_DOMAIN_KEYWORDS`.
    - *Verifikasi*: `uv run --env-file .env pytest tests/test_panduan_skripsi_2025.py tests/test_notion_internal_testing.py tests/test_webkb_wisuda_retrieval.py tests/test_normalizer.py tests/test_unified_engine.py -q` PASS; `scripts/evaluate_panduan_skripsi_2025.py` Hit@1/Hit@3 5/5; query N2 me-retrieve chunk 3.1 skor 0,632. `semhas itu apa`: CAG mengirim kueri ternormalisasi "Sidang Skripsi itu apa" + catatan pemetaan tanpa mengekspos kata `semhas` ke generator, jawaban menyebut merujuk ke **Sidang Skripsi** tanpa mengarang "Seminar Hasil". Detail di `docs/exp-057_panduan_skripsi_2025/`.
+
+22. **Personal Academic Data Routing (Deterministic Widget)**:
+   - `PersonalIntentRouter` memakai exemplar semantik personal vs non-personal dari shared query vector. Kueri hanya dirutekan bila lolos threshold, margin antar-kelas, dan contrast margin terhadap prototipe non-personal; tidak memakai regex intent.
+   - Snapshot personal dibangun gateway dari `current_user` (dashboard stats/schedule, active degree plan, polling aktif + vote user) dan dikirim sebagai `personal_context`; chatbot memformat deterministik menjadi `widget_payload` tanpa LLM.
+   - Verifikasi: `pytest tests/test_personal_tools.py`; regression gateway `pytest backend/tests/test_chat_personalization.py`; live `/api/v1/chat` dan `/chat/stream` harus menghasilkan tipe widget identik.
 
 ## Academic Lexicon & Policy Guardrails (FTMM UNAIR)
 

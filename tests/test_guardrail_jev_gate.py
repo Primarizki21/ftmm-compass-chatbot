@@ -97,6 +97,9 @@ class _Memory:
     def get_or_create_session(self, session_id):
         return _Session()
 
+    def sync_student_profile(self, session, updates):
+        return session
+
     def contextualize_query(self, session_id, query, query_vec=None):
         return query
 
