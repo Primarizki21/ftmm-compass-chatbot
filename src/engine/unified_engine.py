@@ -26,6 +26,7 @@ from src.engine.tools.personal_tools import (
 )
 
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "llama3.2:3b")
+REGULATION_CHUNK_SCORE_MIN = 0.38
 
 TIER1_REFUSAL_MESSAGE = (
     "Permintaan tidak dapat diproses karena melanggar kebijakan keamanan sistem akademik FTMM UNAIR."
@@ -322,7 +323,7 @@ class UnifiedChatEngine:
             try:
                 from src.knowledge.regulation_retriever import get_regulation_retriever
                 reg_hits = get_regulation_retriever().retrieve(q_clean, top_k=3, query_vec=q_vec)
-                retrieved_chunks = [h["chunk"] for h in reg_hits if h["score"] >= 0.45]
+                retrieved_chunks = [h["chunk"] for h in reg_hits if h["score"] >= REGULATION_CHUNK_SCORE_MIN]
             except Exception:
                 pass
             ret_dt = (time.perf_counter() - t_ret_start) * 1000.0
@@ -658,7 +659,7 @@ class UnifiedChatEngine:
             try:
                 from src.knowledge.regulation_retriever import get_regulation_retriever
                 reg_hits = get_regulation_retriever().retrieve(q_clean, top_k=3, query_vec=q_vec)
-                retrieved_chunks = [h["chunk"] for h in reg_hits if h["score"] >= 0.45]
+                retrieved_chunks = [h["chunk"] for h in reg_hits if h["score"] >= REGULATION_CHUNK_SCORE_MIN]
             except Exception:
                 pass
 

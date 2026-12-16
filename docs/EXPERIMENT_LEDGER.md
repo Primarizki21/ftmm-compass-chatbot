@@ -1878,3 +1878,28 @@
 - **Batasan**: Centroid/exemplar tidak dilatih ulang; data rute berasal dari koleksi yang sama; probe belum punya distribusi luas sehingga 0.55 belum tervalidasi holdout independen.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_decider_threshold_calibration.py -q` PASS; `tests/test_decider.py` gagal hanya pada assertion latensi (<250 ms) karena embedding Ollama ~395 ms di host.
 - **Artefak**: `docs/exp-060_decider_threshold_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_decider_threshold_calibration.py`, `tests/test_decider_threshold_calibration.py`.
+
+## Exp-061: Sensitivitas Parameter Retriever (17 Desember 2026)
+
+- **Tujuan**: Memvalidasi parameter retriever terhadap standar literatur (`k_rrf=60`, bobot dense/sparse 1.0, RRF citation Cormack et al. 2009) dan cutoff skor chunk regulasi 0.45 dengan sensitivitas 1 faktor + 5-fold CV.
+- **Konfigurasi**: 149 kueri IR course (dense FAISS top-30, BM25 top-30, RRF top-5; grid `k_rrf` {10,20,40,60,80,100,200}, rasio bobot 1/1, 1.5/1, 1/1.5, 0.5/1, 1/0.5); 80 kueri regulasi bertarget `expected_chunk_ids` (top-10, cutoff 0.25–0.65 step 0.01, top-k 1–5); embedding lokal `nomic-embed-text-v2-moe`.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| k_rrf | 60 | 10 |
+| weight_dense / weight_sparse | 1.0 / 1.0 | 1.0 / 1.0 |
+| regulation_score_cutoff | 0.45 | 0.38 |
+| course top_k / hybrid top_k | 3 / 5 | 3 / 5 |
+
+| Metrik | Produksi | Terpilih |
+|---|---:|---:|
+| RRF course Hit@3 (all 149) | 77.18% | 79.19% |
+| RRF course CV validation Hit@3 | 77.08% | 79.10% (k=10 di 5/5 fold) |
+| Regulasi validation hit@3 | 73.75% | 82.50% (cutoff 0.38 di 4/5 fold, 0.39 di 1 fold) |
+| Regulasi all-80 hit@3 | 73.75% | 83.75% |
+
+- **Temuan**: Standar literatur `k_rrf=60` tidak kompetitif pada dataset IR ini; CV memilih `k_rrf=10` di semua fold. Cutoff regulasi 0.45 membuang chunk relevan pada 10% kueri; cutoff 0.38 mempertahankan coverage setara tanpa cutoff pada 2.98 chunk/kueri. Bobot dense-heavy 1.5/1 atau 1/0.5 sedikit lebih baik dari 1/1 tetapi selisih kecil; bobot standar 1/1 dipertahankan. Dense-only (84.56% Hit@3) masih di atas semua varian RRF pada dataset ini (dicatat sebagai batas).
+- **Batasan**: Label relevansi chunk adalah `expected_chunk_ids` dari trace sebelumnya, bukan penilaian manusia; reformulasi LLM tidak diuji; hasil IR 149 tidak sama dengan GT 369 silabus.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_retriever_parameter_sensitivity.py tests/test_retrieval.py tests/test_notion_internal_testing.py -q` PASS.
+- **Artefak**: `docs/exp-061_retriever_parameter_sensitivity/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_retriever_parameter_sensitivity.py`, `tests/test_retriever_parameter_sensitivity.py`.
