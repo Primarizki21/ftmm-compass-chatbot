@@ -595,7 +595,7 @@ class ReActAgentEngine:
                                 break
                     if not c_data or not isinstance(c_data, dict) or not c_data.get("courses"):
                         from src.engine.tools.academic_tools import get_courses_by_semester
-                        t_args = last_tool.get("args", {})
+                        t_args = tools_executed[-1].get("args", {})
                         c_data = get_courses_by_semester(**t_args)
 
                     if isinstance(c_data, dict) and c_data.get("courses"):
