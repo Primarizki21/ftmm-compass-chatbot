@@ -209,13 +209,35 @@ pip install -e .
 
 ### 6.6 Jalankan Backend
 
+Urutan nyala: (1) Ollama embedding lokal aktif di `:11434` dengan model `nomic-embed-text-v2-moe`, (2) backend di `:8000`, (3) health check §6.7.
+
 ```bash
-uv run uvicorn src.api.server:app --host 0.0.0.0 --port 8000 --reload
+ollama serve   # atau: make ollama (terminal terpisah, berhenti dengan Ctrl+C)
 ```
 
-Atau dengan virtual environment standar:
+Jalan singkat dengan Makefile (butuh GNU make; di WSL tersedia sama seperti Linux):
 
 ```bash
+make backend   # uv run --env-file .env uvicorn src.api.server:app --host 0.0.0.0 --port 8000 --reload
+make health    # curl health check §6.7
+```
+
+Windows native (PowerShell/CMD): PowerShell tidak menjalankan Makefile secara bawaan, jadi pakai perintah panjang yang identik berikut langsung di PowerShell:
+
+```powershell
+uv run --env-file .env uvicorn src.api.server:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Flag `--env-file .env` wajib: `uv run` biasa tidak memuat `.env`, sehingga `OPENCODE_API_KEY` kosong dan request chat ditolak provider (401). Di WSL/Linux perintah PowerShell di atas sama persis dengan blok bash ini:
+
+```bash
+uv run --env-file .env uvicorn src.api.server:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Atau dengan virtual environment standar, muat `.env` ke environment shell dulu (Linux/macOS):
+
+```bash
+set -a; source .env; set +a
 python -m uvicorn src.api.server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
