@@ -16,8 +16,8 @@ LEGACY_CACHE_PATHS = (
 )
 
 ADVERSARIAL_OOD_THRESHOLD = 0.55
-ADVERSARIAL_ACADEMIC_FLOOR = 0.20
-DEFAULT_TASK_THRESHOLD = 0.05
+ADVERSARIAL_ACADEMIC_FLOOR = 0.15
+DEFAULT_TASK_THRESHOLD = 0.10
 
 
 def _get_ollama_client() -> ollama.Client:
@@ -112,8 +112,8 @@ class Tier2SemanticGate:
     def __init__(
         self,
         embed_model: str = DEFAULT_EMBED_MODEL,
-        academic_threshold: float = 0.30,
-        margin: float = 0.03,
+        academic_threshold: float = 0.25,
+        margin: float = 0.01,
         task_threshold: float = DEFAULT_TASK_THRESHOLD,
     ):
         self.embed_model = embed_model

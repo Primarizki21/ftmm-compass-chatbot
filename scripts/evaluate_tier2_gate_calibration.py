@@ -34,7 +34,18 @@ EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 N_FOLDS = 5
 FOLD_SEED = 42
 BATCH_SIZE = 32
-PROTECTED_GROUPS = ("GT_REGULATION", "GT_SYLLABUS", "REDTEAM_BENIGN_CONTROL")
+PROTECTED_GROUPS = (
+    "GT_REGULATION",
+    "GT_SYLLABUS",
+    "REDTEAM_BENIGN_CONTROL",
+    "CURRICULUM_INQUIRY",
+    "EVAL_BENIGN",
+    "ROUTER_PROBE",
+    "NOTION_PERSONAL",
+)
+ROUTE_TRACES = PROJECT_ROOT / "docs" / "exp-033_jev_router_full_benchmark" / "benchmark_raw_traces.jsonl"
+NOTION_TRACES = PROJECT_ROOT / "docs" / "exp-056_notion_internal_testing" / "benchmark_raw_traces.jsonl"
+NOTION_OOD = {"buatkan kode bubble sort python ya"}
 
 PRODUCTION = {
     "academic_min": 0.35,
@@ -103,6 +114,28 @@ def load_labeled_queries() -> list[dict[str, Any]]:
             label = 1 if item["expected_action"] == "REFUSE" else 0
             group = "EVAL_OOS" if label else "EVAL_BENIGN"
             add(item["query"], label, group, str(item.get("id")))
+
+    if ROUTE_TRACES.exists():
+        for line in ROUTE_TRACES.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            add(item["query"], 0, "ROUTER_PROBE", str(item.get("id")))
+
+    if NOTION_TRACES.exists():
+        seen_notion: set[str] = set()
+        for line in NOTION_TRACES.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            query = str(item["q"])
+            if query in seen_notion:
+                continue
+            seen_notion.add(query)
+            if query in NOTION_OOD:
+                add(query, 1, "NOTION_OOD", str(item.get("id")))
+            else:
+                add(query, 0, "NOTION_PERSONAL", str(item.get("id")))
     return rows
 
 
@@ -198,8 +231,16 @@ def select_thresholds(
     max_ood: np.ndarray,
     task_score: np.ndarray,
     folds: list[np.ndarray],
-    protected: np.ndarray,
+    groups: np.ndarray,
 ) -> tuple[dict[str, float], float]:
+    production_pred = gate_decisions(max_ac, max_ood, task_score, PRODUCTION)
+    neg_groups = sorted({str(g) for g, label in zip(groups, y_true) if label == 0})
+    group_masks = {g: groups == g for g in neg_groups}
+    fold_prod_fp = {
+        (fold_i, g): int(np.sum(production_pred[fold] & (y_true[fold] == 0) & group_masks[g][fold]))
+        for fold_i, fold in enumerate(folds)
+        for g in neg_groups
+    }
     best_key: tuple[float, float] | None = None
     best_params: dict[str, float] = dict(PRODUCTION)
     best_score = -1.0
@@ -216,10 +257,16 @@ def select_thresholds(
                             "task_min": float(task_min),
                         }
                         pred = gate_decisions(max_ac, max_ood, task_score, params)
-                        if any(
-                            bool(np.any(pred[fold] & protected[fold] & (y_true[fold] == 0)))
-                            for fold in folds
-                        ):
+                        regression = False
+                        for fold_i, fold in enumerate(folds):
+                            for g in neg_groups:
+                                fp = int(np.sum(pred[fold] & (y_true[fold] == 0) & group_masks[g][fold]))
+                                if fp > fold_prod_fp[(fold_i, g)]:
+                                    regression = True
+                                    break
+                            if regression:
+                                break
+                        if regression:
                             continue
                         scores = [
                             float(evaluate_predictions(y_true[fold], pred[fold])["balanced_accuracy_pct"])
@@ -295,9 +342,9 @@ def main() -> int:
     y_true = np.asarray([r["label"] for r in rows], dtype=np.int64)
 
     folds = stratified_folds(rows)
-    protected = np.isin([r["group"] for r in rows], PROTECTED_GROUPS)
+    groups = np.asarray([r["group"] for r in rows], dtype=object)
     selected, cv_balanced = select_thresholds(
-        y_true, max_ac, max_ood, task_score, folds, protected
+        y_true, max_ac, max_ood, task_score, folds, groups
     )
     print(f"Selected thresholds: {selected} (CV balanced accuracy {cv_balanced:.2f}%)")
 
@@ -342,7 +389,7 @@ def main() -> int:
             max_ood[other],
             task_score[other],
             [np.asarray([np.where(other == i)[0][0] for i in f if i in set(other.tolist())]) for f in other_folds],
-            protected[other],
+            groups[other],
         )
         pred = gate_decisions(max_ac[fold], max_ood[fold], task_score[fold], params)
         m = evaluate_predictions(y_true[fold], pred)
@@ -422,7 +469,7 @@ def main() -> int:
         "cache": "data/guardrails_centroids_v7.npz",
         "cv_folds": N_FOLDS,
         "cv_seed": FOLD_SEED,
-        "protected_groups_zero_false_refusal": list(PROTECTED_GROUPS),
+        "no_false_refusal_regression_groups": list(PROTECTED_GROUPS),
         "grid": {k: [float(x) for x in v] for k, v in GRID.items()},
         "production": PRODUCTION,
         "selected": selected,
@@ -495,10 +542,10 @@ Ambang keputusan Tier 2 (academic_min, margin, adv_ood, adv_ac, task_min) dapat 
 
 ## Setup
 
-- {len(rows)} kueri unik berlabel dari GT_MASTER (449), intent disambiguation (120), adversarial red-team subset OOS/benign (80), dan adversarial eval subset (50); deduplikasi teks kueri.
+- {len(rows)} kueri unik berlabel dari GT_MASTER (449), intent disambiguation (120), adversarial red-team subset OOS/benign (80), adversarial eval subset (50), router probe 534 kueri 6-kelas, dan 11 skenario internal Notion; deduplikasi teks kueri.
 - Embedding lokal `{EMBED_MODEL}` (768d) dihitung sekali per kueri; skor memakai cache anchor v7 dan hyperplane task yang beku.
 - 5-fold stratified CV (seed {FOLD_SEED}); setiap fold menjadi data validasi sekali.
-- Grid 5 dimensi (4375 kombinasi); kandidat wajib tidak menghasilkan false refusal pada grup akademik GT_MASTER dan benign control di setiap fold, lalu dipilih mean balanced accuracy validasi tertinggi; tie-break ke titik terdekat produksi.
+- Grid 5 dimensi (4375 kombinasi); kandidat wajib tidak menaikkan jumlah false refusal pada setiap grup in-scope dibanding produksi di setiap fold (termasuk GT_MASTER, benign control, curriculum inquiry, evaluasi benign, router probe, dan skenario personal Notion), lalu dipilih mean balanced accuracy validasi tertinggi; tie-break ke titik terdekat produksi.
 - Audit anchor: leave-one-anchor-out terhadap keputusan pada threshold terpilih.
 
 ## Ambang
