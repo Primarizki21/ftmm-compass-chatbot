@@ -618,7 +618,7 @@ def normalize_program_studi(raw: str) -> str:
         q_vec = linker.embed_query(cleaned)
         sims = np.dot(linker.prodi_matrix, q_vec)
         best_idx = int(np.argmax(sims))
-        if sims[best_idx] >= 0.45:
+        if sims[best_idx] >= 0.44:
             matched = linker.prodi_labels[best_idx]
             if matched == "Rekayasa Nanoteknologi":
                 return "S1 Rekayasa Nanoteknologi"

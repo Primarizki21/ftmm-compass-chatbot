@@ -1903,3 +1903,30 @@
 - **Batasan**: Label relevansi chunk adalah `expected_chunk_ids` dari trace sebelumnya, bukan penilaian manusia; reformulasi LLM tidak diuji; hasil IR 149 tidak sama dengan GT 369 silabus.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_retriever_parameter_sensitivity.py tests/test_retrieval.py tests/test_notion_internal_testing.py -q` PASS.
 - **Artefak**: `docs/exp-061_retriever_parameter_sensitivity/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_retriever_parameter_sensitivity.py`, `tests/test_retriever_parameter_sensitivity.py`.
+
+## Exp-062: Kalibrasi Threshold Memory, Gazetteer, dan Normalizer (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk batas Levenshtein normalizer, threshold gazetteer (`match_prodi`, `normalize_program_studi`, `match_course`), dan memeriksa threshold ellipsis/focus.
+- **Konfigurasi**: 60 kueri noise (20 typo, 20 slang, 20 STT) dari `noise_eval_dataset.json`; metrik gabungan 50% token-F1 terhadap `clean_query` + 50% akurasi entitas; 5-fold CV seed 42; kandidat konfigurasi normalizer 9 variasi; embedding lokal `nomic-embed-text-v2-moe` untuk gazetteer; 25 giliran `multiturn_eval.json` (6 positif `expected_target_entity`).
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih | CV |
+|---|---:|---:|---:|
+| long_max_dist normalizer | 2 | 1 | combined 89.91% |
+| match_prodi threshold | 0.55 | 0.34 | accuracy 93.32% |
+| match_prodi intent margin | 0.02 | 0.04 | — |
+| normalize_prodi threshold | 0.45 | 0.44 | accuracy 92.08% |
+| match_course threshold | 0.72 | 0.55 | accuracy 72.05% |
+| ellipsis threshold | 0.70 | 0.70 | tidak valid |
+| match_focus threshold | 0.60 | 0.60 | tanpa data |
+
+| Evaluasi | Produksi | Terpilih |
+|---|---:|---:|
+| Prodi accuracy (60) | 78.33% | 93.33% |
+| Course exact accuracy (37 usable) | 45.95% | 64.86% |
+| Normalizer combined (60) | 89.43% | 89.91% |
+
+- **Temuan**: Threshold prodi 0.55 terlalu ketat untuk 20 kueri berprodi (accuracy 78% → 93%); margin intent 0.04 lebih selektif. Threshold course 0.72 menolak banyak kueri yang expected-nya ada di gazetteer; 0.55 menaikkan exact accuracy 46% → 65% dan binary balanced accuracy 49.6% → 77.1%. Menurunkan long_max_dist 2 → 1 tidak menurunkan metrik pada 60 kueri. Threshold ellipsis dan focus tidak dapat divalidasi: label proksi `expected_target_entity` tidak konsisten dengan istilah rujukan, dan suku `sims[0] > sims[1]` membuat ambang 0.70 hampir selalu nonaktif; keduanya dipertahankan dan ditandai belum tervalidasi.
+- **Batasan**: Dataset noise kecil (60) dan label course tidak lengkap (37/60 usable); focus/ellipsis belum tervalidasi; normalizer default `long_max_dist=1` berisiko pada typo dengan dua edit di luar dataset.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_memory_normalizer_calibration.py tests/test_normalizer.py -q` PASS; `tests/test_memory.py::test_ttl_expiration_and_clear` gagal karena 9 sesi basi dari store bersama (bukan dari perubahan ini).
+- **Artefak**: `docs/exp-062_memory_normalizer_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_memory_normalizer_calibration.py`, `tests/test_memory_normalizer_calibration.py`.

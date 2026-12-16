@@ -85,12 +85,12 @@ class DenseGazetteerLinker:
             dim = self.courses_matrix.shape[1] if (self._initialized and getattr(self, "courses_matrix", None) is not None) else 768
             return np.zeros(dim, dtype=np.float32)
 
-    def match_prodi(self, q_vec: np.ndarray, threshold: float = 0.55) -> str | None:
+    def match_prodi(self, q_vec: np.ndarray, threshold: float = 0.34) -> str | None:
         if not self._initialized:
             self.initialize()
         if self.prodi_intent_matrix is not None:
             sim_intent = np.dot(self.prodi_intent_matrix, q_vec)
-            if sim_intent[0] < sim_intent[1] + 0.02:
+            if sim_intent[0] < sim_intent[1] + 0.04:
                 return None
         sims = np.dot(self.prodi_matrix, q_vec)
         best_idx = int(np.argmax(sims))
@@ -113,7 +113,7 @@ class DenseGazetteerLinker:
         sims = np.dot(self.ellipsis_matrix, q_vec)
         return bool(sims[0] > sims[1] or sims[0] >= 0.70)
 
-    def match_course(self, q_vec: np.ndarray, threshold: float = 0.72) -> str | None:
+    def match_course(self, q_vec: np.ndarray, threshold: float = 0.55) -> str | None:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.courses_matrix, q_vec)
