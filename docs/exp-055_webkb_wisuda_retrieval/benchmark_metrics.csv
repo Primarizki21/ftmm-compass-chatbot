@@ -1,0 +1,7 @@
+arm,dataset,n,hit_at_3,hit_at_5
+new,web_gold,70,0.7857,0.8143
+new,wisuda,10,0.9,0.9
+new,gt_regulasi,62,0.8226,0.8226
+baseline,web_gold,70,0.0,0.0
+baseline,wisuda,10,0.1,0.1
+baseline,gt_regulasi,62,0.8065,0.8065

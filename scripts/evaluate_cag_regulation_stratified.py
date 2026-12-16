@@ -428,6 +428,13 @@ def main() -> None:
     decider.initialize()
     reg_retriever = get_regulation_retriever()
     regulations, chunks = reg_retriever.get_corpus()
+    corpus_topics = {"skripsi", "pkl", "yudisium", "akademik", "sop"}
+    paired = [
+        (r, c)
+        for r, c in zip(regulations, chunks)
+        if r.get("topic") in corpus_topics and not str(r.get("source_name", "")).startswith("http")
+    ]
+    regulations, chunks = [p[0] for p in paired], [p[1] for p in paired]
     valid_ids = {str(r.get("id", "")) for r in regulations}
     cag_prompt = build_cag_prompt(chunks)
     corpus_sha = hashlib.sha256(cag_prompt.encode("utf-8")).hexdigest()
