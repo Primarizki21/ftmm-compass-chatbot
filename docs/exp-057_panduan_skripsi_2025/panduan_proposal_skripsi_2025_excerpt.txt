@@ -1,0 +1,93 @@
+# Sumber: PANDUAN PROPOSAL DAN SKRIPSI FTMM 2025.pdf (50 halaman)
+# Diunduh dari tautan resmi "Panduan Proposal dan Skripsi FTMM" pada halaman:
+# https://ftmm.unair.ac.id/portal-informasi/skripsi/
+# Berkas PDF: 3445540 bytes, sha256 492ddab476e3...
+# Diambil: 2026-12-16
+
+=== panduan_skripsi_2025_01 | 1. Ketentuan Umum dan Persyaratan Proposal dan Skripsi
+Skripsi adalah tugas sebagai pengalaman belajar mahasiswa membuat karya ilmiah berdasarkan hasil penelitian dengan mengintegrasikan sikap, cara berpikir, dan metode ilmiah dalam memecahkan masalah serta mampu menyajikan hasilnya secara tertulis dan mempresentasikannya dalam rangka memenuhi salah satu syarat dalam menyelesaikan pendidikan sarjana di lingkungan Fakultas Teknologi Maju dan Multidisiplin, Universitas Airlangga. Dalam pelaksanaannya, skripsi merupakan kegiatan akademik yang direncanakan dan disusun sesuai dengan kaidah penelitian ilmiah, dimulai dari pembuatan proposal skripsi, pelaksanaan penelitian, dan penulisan/publikasi hasil penelitian.
+
+Struktur kurikulum program studi sarjana yang ada di lingkungan Fakultas Teknologi Maju dan Multidisiplin, Universitas Airlangga mengakomodasi kegiatan skripsi ke dalam mata kuliah wajib, yaitu mata kuliah Proposal Skripsi dan Skripsi.
+
+Persyaratan yang harus dipenuhi oleh mahasiswa yang akan melaksanakan Proposal Skripsi adalah:
+a. mahasiswa aktif program studi sarjana (S1) di Fakultas Teknologi Maju dan Multidisiplin Universitas Airlangga,
+b. telah lulus menempuh minimal 110 sks dengan IPK > 2,00,
+c. telah atau sedang menempuh mata kuliah setara dengan metodologi penelitian atau metodologi penyelesaian masalah sesuai dengan kurikulum program studi, dan
+d. mengambil mata kuliah Proposal Skripsi pada Kartu Rencana Studi (KRS).
+
+Persyaratan tambahan yang harus dipenuhi oleh mahasiswa yang akan melaksanakan Skripsi adalah:
+a. nilai D maksimal sebesar 20% dari total sks mata kuliah yang telah ditempuh,
+b. telah atau sedang menempuh mata kuliah Proposal Skripsi, dan
+c. mengambil mata kuliah Skripsi pada Kartu Rencana Studi (KRS).
+
+=== panduan_skripsi_2025_02 | 2. Alur Pelaksanaan Skripsi dan Ketentuan Bimbingan Proposal/Skripsi
+Pelaksanaan skripsi secara umum dibagi menjadi dua bagian, yakni proposal dan skripsi. Bagian proposal dimulai sejak tahap pengajuan topik dan pembimbing hingga seminar proposal skripsi. Bagian Skripsi merupakan kelanjutan dari tahap proposal yang telah disetujui, yakni penyusunan skripsi, sidang akhir, dan pengumpulan naskah akhir skripsi.
+
+Tahapan pelaksanaan skripsi: Pengajuan Topik dan Pembimbing -> Penyusunan Proposal Skripsi -> Seminar Proposal Skripsi -> Pengerjaan Skripsi -> Sidang Skripsi -> Pengumpulan Naskah Akhir Skripsi.
+
+Dalam pelaksanaan skripsi, mahasiswa dibimbing oleh dua orang pembimbing, yaitu Pembimbing I dan Pembimbing II. Pembimbing skripsi mempunyai tugas untuk memberikan bimbingan dan arahan kepada mahasiswa selama penyusunan proposal skripsi dan skripsi, termasuk menilai proposal skripsi dan skripsi serta memberikan pengesahan di naskah proposal skripsi dan skripsi.
+
+2.1 Proposal Skripsi:
+Mahasiswa yang mengambil mata kuliah Proposal Skripsi harus melalui tahapan-tahapan berikut.
+a. Melakukan registrasi di website fakultas, mahasiswa mengisikan usulan topik skripsi, peminatan/konsentrasi/laboratorium, dan nama calon pembimbing (berdasarkan prioritas), Kartu Hasil Studi (KHS), dan Kartu Rencana Studi (KRS) semester berjalan.
+b. Koordinator Program Studi (KPS) dan Penanggung Jawab Mata Kuliah (PJMK) Proposal Skripsi menentukan Pembimbing bagi mahasiswa dalam rapat program studi.
+c. Mahasiswa dan Pembimbing menerima informasi tentang penentuan Pembimbing dari poin b.
+d. Mahasiswa melakukan bimbingan penyusunan proposal skripsi sampai proposal disetujui oleh Pembimbing. Proses pembimbingan minimal sebanyak 8 kali (total kedua pembimbing) dan direkam dalam Kartu Kendali Bimbingan (Lampiran 1).
+e. Mahasiswa mengajukan pengesahan proposal kepada Pembimbing.
+f. Mahasiswa mengajukan seminar proposal skripsi sesuai tata cara pengajuan seminar proposal skripsi di Bab 3.
+
+2.2 Skripsi:
+Mahasiswa yang mengambil mata kuliah Skripsi harus melalui tahapan-tahapan sebagai berikut.
+a. Mahasiswa mengerjakan skripsi sesuai topik yang disetujui berdasarkan hasil seminar proposal skripsi.
+b. Mahasiswa melakukan bimbingan dengan Pembimbing minimal 12 kali (total kedua pembimbing) dan direkam dalam Kartu Kendali Bimbingan (Lampiran 1).
+c. Mahasiswa menyusun skripsi sesuai dengan ketentuan yang ada di panduan ini.
+d. Mahasiswa mengajukan sidang skripsi sesuai tata cara pengajuan sidang skripsi yang ada di Bab 3.
+
+=== panduan_skripsi_2025_03 | 3.1 Pengajuan Seminar Proposal dan Sidang Skripsi (Paling Cepat 10 Minggu Sejak Seminar Proposal)
+Seminar proposal skripsi dan sidang skripsi dibagi menjadi 3 tahapan, yakni tahap pengajuan seminar/sidang, pelaksanaan seminar/sidang, dan setelah seminar/sidang.
+
+Berikut merupakan proses pengajuan seminar proposal dan sidang skripsi.
+a. Mahasiswa mendaftar di website dengan melampirkan berkas yang tercantum di dalam Tabel 1 dan menyerahkan berkas persyaratan tersebut kepada Pengadministrasi Akademik (PAA) Program Studi.
+
+Tabel 1. Syarat Pendaftaran Seminar Proposal dan Sidang Skripsi:
+1. KRS UACC MK proposal/skripsi: Seminar Proposal Ya; Sidang Skripsi Ya.
+2. Kartu Hasil Studi / Rekap Nilai: Seminar Proposal Ya (Rekap Nilai); Sidang Skripsi Ya (KHS).
+3. Kendali Bimbingan: Seminar Proposal Minimal 8 kali; Sidang Skripsi Minimal 12 kali.
+4. Naskah yang disetujui pembimbing: Seminar Proposal 3 eksemplar; Sidang Skripsi 4 eksemplar.
+5. Persetujuan mendaftar seminar/sidang: Seminar Proposal Surat Persetujuan Pembimbing Untuk Menempuh Seminar Proposal Skripsi (Lampiran 2); Sidang Skripsi a. Surat Persetujuan Dosen Wali Untuk Menempuh Ujian Skripsi (Lampiran 5), b. Surat Persetujuan Pembimbing Untuk Menempuh Ujian Skripsi (Lampiran 6).
+6. Uji similarities: Seminar Proposal Tidak; Sidang Skripsi Surat Keterangan Uji Similarities berstempel ruang baca fakultas (Lampiran 7): maksimal 25% untuk semua bab, kecuali nama orang, instansi, daftar pustaka, istilah baku (BAB 1, 2, dst).
+7. Map plastik bening berwarna: Seminar Proposal map sebanyak 3 sesuai naskah yang dikumpulkan; Sidang Skripsi map sebanyak 4 sesuai naskah yang dikumpulkan (a. Rekayasa Nanoteknologi: Hijau, b. Teknik Elektro: Merah, c. Teknik Industri: Biru, d. Teknik Robotika dan Kecerdasan Buatan: Putih, e. Teknologi Sains Data: Kuning).
+8. Waktu pendaftaran sidang skripsi: Seminar Proposal tidak ada; Sidang Skripsi Paling cepat 10 minggu sejak pelaksanaan seminar proposal.
+
+b. KPS dan PJMK menentukan daftar penguji. Departemen menentukan waktu dan tempat pelaksanaan seminar proposal/sidang skripsi dengan ketentuan bahwa pelaksanaan seminar/sidang paling cepat 1 minggu setelah pendaftaran.
+c. Mahasiswa, Pembimbing, dan Penguji menerima pemberitahuan mengenai waktu dan tempat pelaksanaan seminar proposal/sidang skripsi.
+d. Setelah menerima pemberitahuan sebagaimana yang tertera di poin c, mahasiswa harus (1) menginfokan ulang jadwal seminar proposal/sidang skripsi kepada Pembimbing dan Penguji maksimal 2 hari kerja sebelumnya, dan (2) membuat bahan presentasi sesuai waktu yang telah ditentukan.
+
+=== panduan_skripsi_2025_04 | 3.2 Pelaksanaan Seminar Proposal dan Sidang Skripsi dan Keputusan Hasil
+Hal-hal yang perlu dipersiapkan dan diperhatikan saat pelaksanaan seminar proposal dan sidang skripsi:
+a. Mahasiswa mempersiapkan dan menampilkan slide presentasi di ruang seminar/sidang.
+b. Mahasiswa wajib memakai kemeja putih lengan panjang, bawahan hitam, dan bersepatu rapi formal serta mengenakan jas almamater.
+c. Mahasiswa wajib datang 30 menit sebelum jadwal seminar proposal/sidang skripsi dan mengisi daftar hadir.
+d. Sifat pelaksanaan: (1) Seminar proposal bersifat terbuka/bisa dihadiri oleh mahasiswa maksimal 50% kapasitas ruangan, peserta mengisi daftar hadir, dan tidak diperbolehkan terlambat/keluar-masuk ruangan selama seminar berlangsung. Mahasiswa yang menghadiri seminar dapat mengajukan pertanyaan apabila dipersilakan oleh ketua sidang. (2) Sidang skripsi bisa bersifat terbuka atau tertutup tergantung dengan keputusan ketua sidang.
+e. Durasi pelaksanaan maksimal 1 (satu) jam untuk seminar proposal dan 1,5 (satu koma lima) jam untuk sidang skripsi sudah termasuk presentasi, tanya jawab, dan keputusan seminar proposal/sidang skripsi.
+f. Seminar proposal dan sidang skripsi dipimpin oleh ketua sidang, yaitu Pembimbing I serta dimulai jika Tim Penguji telah hadir, yaitu ketua sidang, Pembimbing II, dan Penguji.
+g. Tim Penguji mengisi daftar hadir dan formulir penilaian. Ketua sidang merekap semua penilaian di dalam berita acara serta memimpin diskusi keputusan hasil seminar proposal/sidang skripsi.
+h. Mahasiswa akan mendapatkan hasil keputusan dari seminar proposal/sidang skripsi, yaitu:
+(1) Seminar Proposal: (a) Lanjut: Mahasiswa dapat melakukan revisi dan proses pencetakan berkas proposal skripsi. (b) Seminar Ulang: Mahasiswa dapat melakukan seminar ulang dengan pendaftaran paling cepat 1 minggu setelah seminar pertama dilakukan. (c) Ganti Topik: Mahasiswa dapat melakukan seminar ulang dengan pendaftaran paling cepat 1 bulan setelah seminar pertama dilakukan.
+(2) Sidang Skripsi: (a) Lulus: Mahasiswa dapat melakukan proses pencetakan berkas skripsi. (b) Lulus Bersyarat: Mahasiswa dapat melakukan revisi dan proses pencetakan berkas skripsi. (c) Tidak Lulus: Mahasiswa dapat melakukan sidang ulang dengan pendaftaran paling cepat 1 bulan setelah sidang pertama dilakukan.
+
+=== panduan_skripsi_2025_05 | 3.3 Setelah Seminar Proposal dan Sidang Skripsi (Revisi Paling Lambat 21 Hari)
+Selambat-lambatnya 21 hari setelah pelaksanaan seminar proposal/sidang skripsi, mahasiswa telah:
+a. merevisi dokumen proposal skripsi/skripsi sesuai dengan catatan revisi dari setiap anggota tim penguji yang dituliskan pada Formulir Revisi Proposal (Lampiran 3) / Skripsi (Lampiran 8),
+b. meminta tanda tangan kepada Pembimbing dan Penguji di lembar revisi setelah revisi dilaksanakan,
+c. mencetak dokumen proposal skripsi/skripsi serta meminta tanda tangan di lembar pengesahan kepada Pembimbing I, Pembimbing II, dan Koordinator Program Studi,
+d. menyerahkan dokumen yang telah disahkan: (1) Proposal skripsi: sekretariat Program Studi; (2) Skripsi: sebanyak masing-masing 1 jilid ke Ruang Baca FTMM, Perpustakaan UNAIR, serta Pembimbing,
+e. mengunggah dokumen proposal skripsi/skripsi yang telah disahkan, lembar Formulir Revisi Proposal (Lampiran 3) / Skripsi (Lampiran 8), tanda terima untuk poin 3.3.d (Lampiran 4 untuk proposal dan Lampiran 9 untuk skripsi) ke laman yang telah disediakan sesuai ketentuan unggah,
+f. Batas waktu kadaluwarsa usulan penelitian ini adalah 12 bulan sejak memprogram KRS, setelah waktu/hari seminar proposal skripsi diselenggarakan.
+
+=== panduan_skripsi_2025_06 | 4. Larangan dan Sanksi Pelaksanaan Skripsi
+Pada pelaksanaan skripsi, terdapat larangan yang tidak boleh dilakukan oleh mahasiswa, yaitu:
+a. Membawa atau membagikan makanan dan/atau minuman dan/atau hadiah kepada dosen pembimbing dan dosen penguji sebelum, saat, dan setelah sidang skripsi.
+b. Mendokumentasikan kegiatan selama seminar proposal dan/atau ujian sidang skripsi berlangsung.
+c. Melakukan perayaan seminar proposal dan/atau sidang skripsi di dalam Gedung tempat pelaksanaan seminar proposal/sidang skripsi.
+Jika mahasiswa melakukan pelanggaran, mahasiswa diberikan sanksi secara lisan atau tertulis.

@@ -64,7 +64,7 @@ def test_normalizer_expands_sempro_semhas_kaprodi():
     n = get_academic_normalizer().normalize(
         "setelah sempro boleh langsung semhas? kaprodi TSD siapa?"
     ).normalized_query
-    assert "Seminar Proposal" in n and "Seminar Hasil" in n
+    assert "Seminar Proposal" in n and "Sidang Skripsi" in n
     assert "Koordinator Program Studi" in n
 
 

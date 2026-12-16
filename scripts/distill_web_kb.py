@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 EVAL_CHUNKS = Path("/home/primarizki/project/FTMM_Compass_chatbot_eval/web_kb_categorized/chunks.jsonl")
 EVAL_BUKU_TXT = Path("/home/primarizki/project/FTMM_Compass_chatbot_eval/web_kb/pdf/buku-pedoman-2024-2025.txt")
 OUTPUT = Path("data/ground_truth/webkb_chunks.json")
+PANDUAN_SKRIPSI_2025_TXT = Path("docs/exp-057_panduan_skripsi_2025/panduan_proposal_skripsi_2025_excerpt.txt")
+PANDUAN_SKRIPSI_2025_URL = "https://ftmm.unair.ac.id/portal-informasi/skripsi/"
 
 ALLOWED_KATEGORI = {
     "akademik",
@@ -65,6 +67,27 @@ def parse_wisuda(txt: str) -> list[dict]:
     return entries
 
 
+def parse_panduan_skripsi_2025(txt: str) -> list[dict]:
+    entries: list[dict] = []
+    for block in re.split(r"^=== ", txt, flags=re.M)[1:]:
+        header, _, body = block.partition("\n")
+        item_id, _, title = header.partition("|")
+        entries.append(
+            {
+                "id": item_id.strip(),
+                "topic": "skripsi",
+                "title": title.strip(),
+                "description": body.strip(),
+                "step_by_step": "",
+                "category": "Panduan Proposal dan Skripsi FTMM 2025",
+                "subchapter": "",
+                "source_name": PANDUAN_SKRIPSI_2025_URL,
+                "source_url": PANDUAN_SKRIPSI_2025_URL,
+            }
+        )
+    return entries
+
+
 def distill(chunks_path: Path = EVAL_CHUNKS, buku_txt_path: Path = EVAL_BUKU_TXT) -> list[dict]:
     rows = [json.loads(line) for line in chunks_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     entries: list[dict] = []
@@ -101,6 +124,7 @@ def distill(chunks_path: Path = EVAL_CHUNKS, buku_txt_path: Path = EVAL_BUKU_TXT
             }
         )
     entries.extend(parse_wisuda(buku_txt_path.read_text(encoding="utf-8", errors="ignore")))
+    entries.extend(parse_panduan_skripsi_2025(PANDUAN_SKRIPSI_2025_TXT.read_text(encoding="utf-8", errors="ignore")))
     return entries
 
 
