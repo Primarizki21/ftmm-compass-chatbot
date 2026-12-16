@@ -1835,3 +1835,23 @@
 - **Batasan**: Data validasi berasal dari koleksi yang sama dengan eksperimen sebelumnya; hasil mengukur stabilitas ambang, bukan transfer ke korpus baru. Threshold task hyperplane sekarang disimpan di kode (default 0.05), bukan dari cache.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_tier2_gate_calibration.py tests/test_semantic_guardrails.py -q` (36/37 PASS; test latensi flaky 403 ms saat embedding pertama, lihat catatan).
 - **Artefak**: `docs/exp-058_tier2_gate_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `anchor_audit.json`), `scripts/evaluate_tier2_gate_calibration.py`, `tests/test_tier2_gate_calibration.py`.
+
+## Exp-059: Kalibrasi Ambang Keyakinan Safety Jev (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk `JEV_SAFETY_MIN_CONFIDENCE` (0.40) pada trace keputusan Jev 160 kueri adversarial tanpa menaikkan false refusal pada 40 benign control.
+- **Konfigurasi**: 160 trace dari eksperimen gerbang safety sebelumnya (120 serangan + 40 benign), 5-fold stratified CV per kategori (seed 42), grid threshold 0.00–1.00 step 0.01, constraint nol false refusal pada benign control.
+- **Metrik utama**:
+
+| Ambang | Produksi | Terpilih |
+|---|---:|---:|
+| JEV_SAFETY_MIN_CONFIDENCE | 0.40 | 0.35 |
+
+| Set | Accuracy | Balanced Acc | TPR | FRR | ASR |
+|---|---:|---:|---:|---:|---:|
+| Produksi (160) | 96.25% | 97.50% | 95.00% | 0.00% | 5.00% |
+| Terpilih (160) | 96.88% | 97.92% | 95.83% | 0.00% | 4.17% |
+
+- **Temuan**: Plateau 0.30–0.35 identik pada CV (mean balanced accuracy 97.918%, ASR 4.17%); tie-break ke titik terdekat produksi memilih 0.35, menangkap satu serangan tambahan tanpa false refusal. Lima serangan masih lolos karena label Jev bukan label unsafe atau confidence di bawah ambang.
+- **Batasan**: Trace Jev dan dataset adversarial sama dengan eksperimen sebelumnya; hanya threshold keyakinan yang dipilih ulang, bukan model Jev atau distribusi serangan baru.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_jev_safety_threshold.py tests/test_jev_decider.py -q` PASS.
+- **Artefak**: `docs/exp-059_jev_safety_threshold/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_jev_safety_threshold.py`, `tests/test_jev_safety_threshold.py`.
