@@ -1855,3 +1855,26 @@
 - **Batasan**: Trace Jev dan dataset adversarial sama dengan eksperimen sebelumnya; hanya threshold keyakinan yang dipilih ulang, bukan model Jev atau distribusi serangan baru.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_jev_safety_threshold.py tests/test_jev_decider.py -q` PASS.
 - **Artefak**: `docs/exp-059_jev_safety_threshold/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_jev_safety_threshold.py`, `tests/test_jev_safety_threshold.py`.
+
+## Exp-060: Kalibrasi Ambang Decider Centroid dan Probe Reroute (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk ambang ambiguity guard centroid (`min_confidence`, `margin_threshold`, `score_cap`) dan probe reroute `profil_staf`/`program_studi`.
+- **Konfigurasi**: 534 kueri unik berlabel 6 kelas dari trace router (449 GT_MASTER + 60 probe awal + 32 SOP prototipe); embedding lokal `nomic-embed-text-v2-moe`; centroid + exemplar beku; 5-fold stratified CV seed 42; grid min_confidence 0.20–0.45, margin_threshold 0.00–0.03, score_cap 0.45–0.80; probe grid 0.30–0.80.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| min_confidence | 0.35 | 0.32 |
+| margin_threshold | 0.012 | 0.000 |
+| score_cap | 0.60 | 0.60 |
+| probe_score_min | 0.55 | 0.55 |
+
+| Set | Accuracy | Balanced Acc | Fallback rate |
+|---|---:|---:|---:|
+| Produksi (534) | 80.15% | 89.76% | 9.93% |
+| Terpilih (534) | 86.14% | 91.71% | 0.00% |
+
+- **Temuan**: Ambang terpilih menaikkan balanced accuracy pada 5/5 fold validasi (mean 91.98% vs 90.06%); margin guard dengan threshold 0.0 praktis nonaktif, sehingga semua kueri di atas confidence 0.32 dirutekan ke kelas terdekat. Probe reroute tidak terpicu pada koleksi ini (0 kueri `CHAT_ONLY`/`SKS_CALCULATION` bertopik profil), jadi 0.55 dipertahankan lewat tie-break.
+- **Batasan**: Centroid/exemplar tidak dilatih ulang; data rute berasal dari koleksi yang sama; probe belum punya distribusi luas sehingga 0.55 belum tervalidasi holdout independen.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_decider_threshold_calibration.py -q` PASS; `tests/test_decider.py` gagal hanya pada assertion latensi (<250 ms) karena embedding Ollama ~395 ms di host.
+- **Artefak**: `docs/exp-060_decider_threshold_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_decider_threshold_calibration.py`, `tests/test_decider_threshold_calibration.py`.
