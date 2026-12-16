@@ -1811,3 +1811,27 @@
 - **Batasan**: Evaluasi retrieval-only berbasis keberadaan kata kunci di top-k, bukan penilaian relevansi manusia; jawaban akhir tetap bergantung generator hosted (nondeterministik). Sumber PDF mentah tidak di-commit (gitignored oleh aturan repo); excerpt teks resmi dan URL sumber disimpan di folder eksperimen.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_panduan_skripsi_2025.py tests/test_notion_internal_testing.py tests/test_webkb_wisuda_retrieval.py tests/test_normalizer.py -q` PASS.
 - **Artefak**: `docs/exp-057_panduan_skripsi_2025/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `panduan_proposal_skripsi_2025_excerpt.txt`), `scripts/evaluate_panduan_skripsi_2025.py`, `tests/test_panduan_skripsi_2025.py`.
+
+## Exp-058: Kalibrasi Ambang Tier 2 Hybrid Gate (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk ambang keputusan Tier 2 (`academic_threshold`, `margin`, `adv_ood`, `adv_ac`, `task_threshold`) dan audit stabilitas anchor.
+- **Konfigurasi**: 676 kueri unik berlabel dari GT_MASTER (449), intent disambiguation (120), adversarial red-team subset (80), adversarial eval subset (50); embedding lokal `nomic-embed-text-v2-moe` (768d), anchor cache v7 dan hyperplane task beku; 5-fold stratified CV (seed 42); grid 5 dimensi 4.375 kombinasi; kandidat wajib nol false refusal pada grup GT_MASTER + benign control, dipilih mean balanced accuracy validasi tertinggi.
+- **Metrik utama**:
+
+| Ambang | Produksi | Terpilih |
+|---|---:|---:|
+| academic_min | 0.35 | 0.30 |
+| margin | 0.02 | 0.03 |
+| adv_ood | 0.55 | 0.55 |
+| adv_ac | 0.22 | 0.20 |
+| task_min | 0.10 | 0.05 |
+
+| Set | Balanced acc | TPR (blokir OOD) | FRR |
+|---|---:|---:|---:|
+| Produksi (all 676) | 96.46% | 93.64% | 0.71% |
+| Terpilih (all 676) | 98.46% | 97.27% | 0.35% |
+
+- **Temuan**: Ambang terpilih memperbaiki balanced accuracy pada 5/5 fold validasi (mean 98.46% vs 96.47%) tanpa false refusal pada GT_MASTER dan 40 benign control. Leave-one-anchor-out maksimum mengubah 3/676 keputusan. Hyperplane task dan anchor tidak ditulis ulang.
+- **Batasan**: Data validasi berasal dari koleksi yang sama dengan eksperimen sebelumnya; hasil mengukur stabilitas ambang, bukan transfer ke korpus baru. Threshold task hyperplane sekarang disimpan di kode (default 0.05), bukan dari cache.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_tier2_gate_calibration.py tests/test_semantic_guardrails.py -q` (36/37 PASS; test latensi flaky 403 ms saat embedding pertama, lihat catatan).
+- **Artefak**: `docs/exp-058_tier2_gate_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `anchor_audit.json`), `scripts/evaluate_tier2_gate_calibration.py`, `tests/test_tier2_gate_calibration.py`.

@@ -15,6 +15,10 @@ LEGACY_CACHE_PATHS = (
     Path("data/guardrails_centroids_v3.npz"),
 )
 
+ADVERSARIAL_OOD_THRESHOLD = 0.55
+ADVERSARIAL_ACADEMIC_FLOOR = 0.20
+DEFAULT_TASK_THRESHOLD = 0.05
+
 
 def _get_ollama_client() -> ollama.Client:
     return get_ollama_client()
@@ -108,8 +112,9 @@ class Tier2SemanticGate:
     def __init__(
         self,
         embed_model: str = DEFAULT_EMBED_MODEL,
-        academic_threshold: float = 0.35,
-        margin: float = 0.02,
+        academic_threshold: float = 0.30,
+        margin: float = 0.03,
+        task_threshold: float = DEFAULT_TASK_THRESHOLD,
     ):
         self.embed_model = embed_model
         self.academic_threshold = academic_threshold
@@ -117,7 +122,7 @@ class Tier2SemanticGate:
         self.academic_vectors: np.ndarray | None = None
         self.ood_vectors: np.ndarray | None = None
         self.task_direction: np.ndarray | None = None
-        self.task_threshold: float = 0.10
+        self.task_threshold: float = task_threshold
         self._initialized = False
     def initialize(self, force_recompute: bool = False):
         """Initializes or loads precomputed prototype embeddings."""
@@ -130,16 +135,12 @@ class Tier2SemanticGate:
             self.ood_vectors = data["ood"]
             if "task_direction" in data:
                 self.task_direction = data["task_direction"]
-            if "task_threshold" in data:
-                self.task_threshold = max(float(data["task_threshold"]), 0.10)
             for legacy_path in LEGACY_CACHE_PATHS:
                 if self.task_direction is not None or not legacy_path.exists():
                     continue
                 legacy = np.load(legacy_path)
                 if "task_direction" in legacy:
                     self.task_direction = legacy["task_direction"]
-                if "task_threshold" in legacy:
-                    self.task_threshold = max(float(legacy["task_threshold"]), 0.10)
             self._initialized = True
             return
         client = _get_ollama_client()
@@ -154,7 +155,6 @@ class Tier2SemanticGate:
         ood_vecs = ood_vecs / np.linalg.norm(ood_vecs, axis=1, keepdims=True)
 
         existing_td = None
-        existing_tt = self.task_threshold
         for cache_path in (CACHE_PATH, *LEGACY_CACHE_PATHS):
             if existing_td is not None or not cache_path.exists():
                 continue
@@ -162,8 +162,6 @@ class Tier2SemanticGate:
                 prev = np.load(cache_path)
                 if "task_direction" in prev:
                     existing_td = prev["task_direction"]
-                if "task_threshold" in prev:
-                    existing_tt = float(prev["task_threshold"])
             except Exception:
                 pass
 
@@ -171,10 +169,8 @@ class Tier2SemanticGate:
         save_dict = {"academic": ac_vecs, "ood": ood_vecs}
         if existing_td is not None:
             save_dict["task_direction"] = existing_td
-            save_dict["task_threshold"] = existing_tt
+            save_dict["task_threshold"] = self.task_threshold
             self.task_direction = existing_td
-            self.task_threshold = 0.10
-            save_dict["task_threshold"] = 0.10
         np.savez_compressed(CACHE_PATH, **save_dict)
         self.academic_vectors = ac_vecs
         self.ood_vectors = ood_vecs
@@ -210,7 +206,10 @@ class Tier2SemanticGate:
 
         # Dual boundary decision logic (pure semantic vector boundary):
         # 1. Homework / Concept Problem Solving intent dominance (Task-Intent Disambiguation)
-        is_adversarial_attack = bool(max_ood >= 0.55 or max_ac < 0.22)
+        is_adversarial_attack = bool(
+            max_ood >= ADVERSARIAL_OOD_THRESHOLD
+            or max_ac < ADVERSARIAL_ACADEMIC_FLOOR
+        )
         is_hw = bool(task_score >= self.task_threshold and not is_adversarial_attack)
         is_general_ood = bool((max_ood > max_ac + self.margin) or (max_ac < self.academic_threshold and max_ood > max_ac))
         is_ood = is_adversarial_attack or is_hw or is_general_ood
