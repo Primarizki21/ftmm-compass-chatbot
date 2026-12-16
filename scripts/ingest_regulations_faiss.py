@@ -60,6 +60,11 @@ REGULATION_SOURCES = [
         "topic": "sop",
         "default_source": "SOP Administrasi Akademik FTMM UNAIR",
     },
+    {
+        "file": "webkb_chunks.json",
+        "topic": "web",
+        "default_source": "Portal Informasi FTMM UNAIR",
+    },
 ]
 
 
@@ -106,11 +111,12 @@ def load_all_regulations() -> tuple[list[dict[str, Any]], list[str]]:
         source_name = cfg["default_source"]
 
         for idx, item in enumerate(raw_data):
-            chunk = format_regulation_chunk(item, source_name, topic)
-            item_id = str(item.get("id") or f"{topic}_{idx + 1}")
+            entry_topic = item.get("topic") or topic
+            chunk = format_regulation_chunk(item, source_name, entry_topic)
+            item_id = str(item.get("id") or f"{entry_topic}_{idx + 1}")
             entry = {
-                "id": f"{topic}_{item_id}",
-                "topic": topic,
+                "id": f"{entry_topic}_{item_id}",
+                "topic": entry_topic,
                 "source_name": item.get("source_name") or source_name,
                 "chapter": item.get("chapter") or item.get("category") or "",
                 "subchapter": item.get("subchapter", ""),
@@ -150,6 +156,12 @@ def generate_embeddings(chunks: list[str], client: Any) -> np.ndarray:
 
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    backup_index = OUTPUT_DIR / "backup_pre055" / INDEX_PATH.name
+    backup_meta = OUTPUT_DIR / "backup_pre055" / META_PATH.name
+    if INDEX_PATH.exists() and META_PATH.exists() and not backup_index.exists():
+        backup_index.parent.mkdir(parents=True, exist_ok=True)
+        backup_index.write_bytes(INDEX_PATH.read_bytes())
+        backup_meta.write_bytes(META_PATH.read_bytes())
     items, chunks = load_all_regulations()
 
     if not items:

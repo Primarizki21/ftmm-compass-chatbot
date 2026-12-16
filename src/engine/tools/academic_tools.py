@@ -634,6 +634,70 @@ def extract_semester_from_text(text: str) -> int | None:
     return _extract_sem(text)
 
 
+TARGET_SEMESTER_PATTERN = re.compile(
+    r"(?:lulus|selesai|sampai|hingga|s\.?d\.?|target(?:kan)?)\s+"
+    r"(?:di\s+)?(?:semester|sem|smt|semseter)[\s=:]*"
+    r"([1-8]|i{1,3}|iv|v|vi{0,3}|viii)\b",
+    re.IGNORECASE,
+)
+
+_FOCUS_SLOT_PATTERN = re.compile(
+    r"\b(?:fokus|peminatan|konsentrasi)\s+(?:pada\s+|di\s+|bidang\s+)?([^,.;\n]+)",
+    re.IGNORECASE,
+)
+
+
+def extract_target_semester_from_text(text: str) -> int | None:
+    from src.engine.memory import ROMAN_MAP
+
+    match = TARGET_SEMESTER_PATTERN.search(str(text or ""))
+    if not match:
+        return None
+    raw_val = match.group(1).lower()
+    if raw_val in ROMAN_MAP:
+        return ROMAN_MAP[raw_val]
+    value = int(raw_val)
+    return value if 1 <= value <= 8 else None
+
+
+def extract_focus_tracks_from_text(text: str) -> list[str]:
+    raw = str(text or "")
+    if not raw.strip():
+        return []
+    gazetteer = None
+    labels: list[str] = []
+    try:
+        from src.engine.memory import get_dense_gazetteer
+
+        gazetteer = get_dense_gazetteer()
+        gazetteer.initialize()
+        labels = gazetteer.focus_labels
+    except Exception:
+        pass
+    matched = [label for label in labels if label.lower() in raw.lower()]
+    if matched:
+        return matched
+    slot = _FOCUS_SLOT_PATTERN.search(raw)
+    if not slot:
+        return []
+    candidate = re.split(
+        r"\b(?:sampai|hingga|lulus|semester|sem|smt|dari|untuk)\b",
+        slot.group(1),
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0].strip()
+    if not candidate or candidate.lower() in {"saya", "aku", "kami", "kita", "sendiri"}:
+        return []
+    if gazetteer is not None:
+        try:
+            semantic = gazetteer.match_focus(gazetteer.embed_query(candidate))
+            if semantic:
+                return [semantic]
+        except Exception:
+            pass
+    return [candidate]
+
+
 def get_courses_by_semester(
     program_studi: str,
     semester: int,
@@ -770,7 +834,7 @@ def compress_degree_plan_for_llm(plan_dict: dict[str, Any]) -> dict[str, Any]:
 def format_degree_plan_response(plan_data: dict[str, Any], language: str = "id") -> str:
     """
     Memformat rencana studi semester per semester menjadi respons Markdown terstruktur baku
-    yang mencakup seluruh semester (1 s.d. target) secara lengkap.
+    yang mencakup semester aktif sampai target.
     """
     summary = plan_data.get("summary", {})
     prodi = summary.get("program_studi", "FTMM")
@@ -796,8 +860,11 @@ def format_degree_plan_response(plan_data: dict[str, Any], language: str = "id")
             f"Berikut adalah rancangan studi untuk **{prodi}** dari Semester {cur_sem} hingga Semester {target_sem} (Fokus: {focus_str}):\n"
         )
 
-    for sem in sorted(plan.keys(), key=int):
-        courses = plan[sem]
+    for sem_key in sorted(plan.keys(), key=int):
+        sem = int(sem_key)
+        if sem < int(cur_sem):
+            continue
+        courses = plan[sem_key]
         sem_sks = sum(int(c.get("credits", 0)) for c in courses)
         lines.append(f"### Semester {sem} ({sem_sks} SKS)")
         for idx, c in enumerate(courses, 1):

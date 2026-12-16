@@ -20,6 +20,10 @@ from src.engine.memory import ConversationMemoryManager
 from src.engine.react_agent import ReActAgentEngine
 from src.knowledge.cag_store import get_cag_system_prompt
 from src.engine.normalizer import get_academic_normalizer
+from src.engine.tools.personal_tools import (
+    PersonalIntentRouter,
+    build_personal_response,
+)
 
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "llama3.2:3b")
 
@@ -61,6 +65,17 @@ def guardrail_refusal_message(choice: str | None) -> str:
     )
 
 
+def _normalize_cag_query(q_raw: str, q_clean: str) -> tuple[str, str]:
+    if q_clean.strip().lower() == q_raw.strip().lower():
+        return "", q_raw
+    note = (
+        "## ISTILAH TERNORMALISASI KE ISTILAH RESMI:\n"
+        f"Pertanyaan pengguna memakai istilah populer yang telah dipetakan ke istilah akademik resmi: {q_clean}\n"
+        "Awali jawaban dengan menyatakan bahwa istilah yang ditanyakan merujuk ke istilah resmi tersebut, lalu jawab dari dokumen resmi di atas. DILARANG mengarang kepanjangan, definisi, atau istilah lain di luar dokumen resmi di atas.\n\n"
+    )
+    return note, q_clean
+
+
 class UnifiedChatEngine:
     """
     Unified Orchestration Engine untuk Chatbot FTMM COMPASS.
@@ -89,6 +104,7 @@ class UnifiedChatEngine:
         self.llm_adapter = llm_adapter or get_llm_client()
         self.react_engine = ReActAgentEngine(model=self.model, llm_client=self.llm_adapter)
         self.normalizer = get_academic_normalizer()
+        self.personal_intent_router = PersonalIntentRouter(embed_model=self.embed_model)
     def _embed_once(self, text: str) -> tuple[np.ndarray, float]:
         t_start = time.perf_counter()
         resp_embed = get_ollama_client().embed(model=self.embed_model, input=text, keep_alive=-1)
@@ -99,12 +115,52 @@ class UnifiedChatEngine:
         dt_ms = (time.perf_counter() - t_start) * 1000.0
         return q_vec, dt_ms
 
+    def _personal_result(
+        self,
+        query: str,
+        session_id: str,
+        personal_context: dict[str, Any] | None,
+        query_vec: np.ndarray,
+        t0: float,
+    ) -> EngineResult | None:
+        router = getattr(self, "personal_intent_router", None)
+        if not personal_context or router is None:
+            return None
+        intent = router.classify(query_vec)
+        if intent is None:
+            return None
+        _, current_profile = self.memory.get_context_for_llm(session_id)
+        answer, action_type, widget_payload = build_personal_response(
+            intent, personal_context, current_profile
+        )
+        self.memory.add_turn(session_id, query, answer)
+        _, updated_profile = self.memory.get_context_for_llm(session_id)
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        return EngineResult(
+            answer=answer,
+            architecture="UnifiedChatEngine (Personal Data)",
+            retrieved_chunks=[],
+            retrieval_latency_ms=0.0,
+            generation_latency_ms=0.0,
+            total_latency_ms=total_ms,
+            tokens_generated=0,
+            routing_mode="DIRECT",
+            metadata={
+                "personal_intent": intent,
+                "action_type": action_type,
+                "widget_payload": widget_payload,
+                "updated_profile": updated_profile,
+                "deterministic": True,
+            },
+        )
+
     def generate_answer(
         self,
         query: str,
         history: list[dict[str, str]] | None = None,
         student_profile: dict[str, Any] | None = None,
         session_id: str = "default_session",
+        personal_context: dict[str, Any] | None = None,
     ) -> EngineResult:
         t0 = time.perf_counter()
         q_raw = query.strip()
@@ -131,6 +187,7 @@ class UnifiedChatEngine:
 
         # Step 2: 1x Shared Embedding for Normalized Query Vector
         q_vec, shared_embed_ms = self._embed_once(q_clean)
+        personal_q_vec = q_vec
         # Step 3: Session State Sync & Multi-Turn Contextualization
         session = self.memory.get_or_create_session(session_id)
         if history and not session.messages:
@@ -144,18 +201,22 @@ class UnifiedChatEngine:
                     if "program_studi" in updates:
                         session.student_profile["program_studi"] = updates["program_studi"]
 
-        if student_profile:
-            for k, v in student_profile.items():
-                if v is not None and v != []:
-                    session.student_profile[k] = v
-            if student_profile.get("semester_saat_ini") and not session.last_discussed_semester:
-                session.last_discussed_semester = student_profile["semester_saat_ini"]
+        session = self.memory.sync_student_profile(session, student_profile)
 
         contextualized_q = self.memory.contextualize_query(
             session_id, q_clean, query_vec=q_vec
         )
         if contextualized_q != q_clean:
             q_vec, shared_embed_ms = self._embed_once(contextualized_q)
+        personal_res = self._personal_result(
+            query=q_raw,
+            session_id=session_id,
+            personal_context=personal_context,
+            query_vec=personal_q_vec,
+            t0=t0,
+        )
+        if personal_res is not None:
+            return personal_res
         # Step 4: Tier 2 Semantic Cosine Centroid Gating (OOD Detection)
         t2_res = self.tier2_gate.check(contextualized_q, query_vec=q_vec)
         if t2_res.is_ood:
@@ -218,9 +279,12 @@ class UnifiedChatEngine:
         if is_pure_chitchat:
             t_gen_start = time.perf_counter()
             chitchat_prompt = (
-                "Anda adalah Compass AI, asisten akademik pintar Fakultas Teknologi Maju dan Multidisiplin (FTMM) "
-                "Universitas Airlangga. Berikan sapaan ramah, padat, dan tawarkan bantuan seputar kurikulum, SKS, "
-                "prasyarat matkul, atau perencanaan studi."
+                "Anda adalah Compass AI, asisten akademik FTMM Universitas Airlangga yang ramah dan empatik. "
+                f"Profil mahasiswa yang diketahui sesi ini: {current_profile if current_profile else 'belum ada info profil'}. "
+                "Jika pengguna bertanya tentang dirinya, jawab hanya dari profil dan percakapan yang tersedia; bila kosong, katakan terus terang belum ada info dan tawarkan berbagi prodi, semester, atau minat. "
+                "Jika pengguna curhat atau sedih, tanggapi dengan empati dan jangan menolak dengan template; tawarkan motivasi atau bantuan belajar yang relevan. "
+                "Jika pengguna meminta saran personal (judul/topik skripsi, arah karier, minat kerja), gunakan profil di atas dan tanyakan 1-2 hal tentang minat atau mata kuliah favoritnya sebelum menyarankan; jangan langsung dumping regulasi. "
+                "Untuk hal lain, tawarkan bantuan seputar kurikulum, SKS, prasyarat, dan perencanaan studi."
             )
             messages = [
                 {"role": "system", "content": chitchat_prompt},
@@ -266,10 +330,13 @@ class UnifiedChatEngine:
             extra_context = ""
             if retrieved_chunks:
                 extra_context = (
-                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG):\n"
+                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG) — SUMBER UTAMA:\n"
+                    "Jika ketentuan yang ditanyakan tercantum di bagian ini, jawab HANYA dari sini dan salin angka persis seperti tertulis tanpa membulatkan atau mengubahnya. "
+                    "DILARANG menyatakan ketentuan tidak tercantum bila ada di bagian ini, dan DILARANG menambahkan syarat atau ketentuan yang tidak tertulis di bagian ini; pengetahuan bawaan system prompt hanya pelengkap bila bagian ini tidak menjawab.\n\n"
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
+            normalization_note, cag_user_content = _normalize_cag_query(q_raw, q_clean)
             profile_section = ""
             if current_profile:
                 angkatan_str = str(current_profile.get("angkatan", "Belum ditentukan"))
@@ -285,8 +352,9 @@ class UnifiedChatEngine:
                     f"- Batas SKS Maksimal: {current_profile.get('maks_sks_per_semester', 24)} SKS\n\n"
                 )
             cag_prompt = (
-                f"{get_cag_system_prompt()}\n\n"
+                f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
+                f"{normalization_note}"
                 f"{profile_section}"
                 "## PERAN SAAT INI (CAG/RAG REGULATION FAQ):\n"
                 "Jawab pertanyaan mahasiswa mengenai regulasi akademik atau SOP administrasi FTMM secara tepat, "
@@ -294,12 +362,14 @@ class UnifiedChatEngine:
                 "Sebutkan angka SKS atau ketentuan SOP secara eksplisit (contoh: PKL minimal 80 SKS kumulatif).\n"
                 "- PENTING: Jawab HANYA topik yang ditanyakan mahasiswa secara terfokus. "
                 "DILARANG menyertakan SOP atau regulasi lain yang tidak relevan dengan pertanyaan (contoh: jika mahasiswa bertanya tentang Yudisium, JANGAN menjelaskan SOP Cuti Akademik, Undur Diri, atau KTM Hilang).\n"
-                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen)."
+                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen).\n"
+                "- Jika pertanyaan adalah permintaan saran personal (judul/topik skripsi, minat karier, rekomendasi buat saya): JANGAN dumping isi regulasi. Gunakan profil dan riwayat di atas; bila info pribadi kurang, tanyakan 1-2 hal (minat topik, mata kuliah favorit, dosen yang diminati) sebelum memberi contoh arah saran.\n"
+                "- Akreditasi program studi: sebutkan badan dan predikat persis seperti di dokumen. Bila dokumen hanya menyebut badan tanpa predikat, katakan predikat tidak tercantum di basis pengetahuan dan sertifikat tersedia di laman program studi. DILARANG mengarang predikat akreditasi."
             )
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:
                 messages.extend(sliding_history[-4:])
-            messages.append({"role": "user", "content": q_raw})
+            messages.append({"role": "user", "content": cag_user_content})
 
             resp = self.llm_adapter.chat(
                 model=self.model,
@@ -395,6 +465,7 @@ class UnifiedChatEngine:
         history: list[dict[str, str]] | None = None,
         student_profile: dict[str, Any] | None = None,
         session_id: str = "default_session",
+        personal_context: dict[str, Any] | None = None,
     ) -> AsyncGenerator[dict[str, Any], None]:
         """
         Real asynchronous token streaming pipeline untuk FTMM COMPASS.
@@ -431,6 +502,7 @@ class UnifiedChatEngine:
 
         # Step 2: 1x Shared Embedding for Normalized Query Vector
         q_vec, _ = await asyncio.to_thread(self._embed_once, q_clean)
+        personal_q_vec = q_vec
 
         # Step 3: Session State Sync & Multi-Turn Contextualization
         session = self.memory.get_or_create_session(session_id)
@@ -445,18 +517,40 @@ class UnifiedChatEngine:
                     if "program_studi" in updates:
                         session.student_profile["program_studi"] = updates["program_studi"]
 
-        if student_profile:
-            for k, v in student_profile.items():
-                if v is not None and v != [] and not session.student_profile.get(k):
-                    session.student_profile[k] = v
-            if student_profile.get("semester_saat_ini") and not session.last_discussed_semester:
-                session.last_discussed_semester = student_profile["semester_saat_ini"]
+        session = self.memory.sync_student_profile(session, student_profile)
 
         contextualized_q = self.memory.contextualize_query(
             session_id, q_clean, query_vec=q_vec
         )
         if contextualized_q != q_clean:
             q_vec, _ = await asyncio.to_thread(self._embed_once, contextualized_q)
+
+        personal_res = self._personal_result(
+            query=q_raw,
+            session_id=session_id,
+            personal_context=personal_context,
+            query_vec=personal_q_vec,
+            t0=t0,
+        )
+        if personal_res is not None:
+            total_dt = (time.perf_counter() - t0) * 1000.0
+            yield {"type": "token", "token": personal_res.answer, "done": False}
+            yield {
+                "type": "done",
+                "done": True,
+                "token": "",
+                "reply": personal_res.answer,
+                "updated_profile": personal_res.metadata.get(
+                    "updated_profile", {}
+                ),
+                "action_type": personal_res.metadata.get("action_type", "GENERAL"),
+                "plan_payload": None,
+                "widget_payload": personal_res.metadata.get("widget_payload"),
+                "routing_mode": personal_res.routing_mode,
+                "latency_ms": total_dt,
+                "ttft_ms": total_dt,
+            }
+            return
 
         # Step 4: Tier 2 Semantic Cosine Centroid Gating (OOD Detection)
         t2_res = self.tier2_gate.check(contextualized_q, query_vec=q_vec)
@@ -517,9 +611,12 @@ class UnifiedChatEngine:
         # Case A: Pure Chitchat Direct Live Streaming
         if is_pure_chitchat:
             chitchat_prompt = (
-                "Anda adalah Compass AI, asisten akademik pintar Fakultas Teknologi Maju dan Multidisiplin (FTMM) "
-                "Universitas Airlangga. Berikan sapaan ramah, padat, dan tawarkan bantuan seputar kurikulum, SKS, "
-                "prasyarat matkul, atau perencanaan studi."
+                "Anda adalah Compass AI, asisten akademik FTMM Universitas Airlangga yang ramah dan empatik. "
+                f"Profil mahasiswa yang diketahui sesi ini: {current_profile if current_profile else 'belum ada info profil'}. "
+                "Jika pengguna bertanya tentang dirinya, jawab hanya dari profil dan percakapan yang tersedia; bila kosong, katakan terus terang belum ada info dan tawarkan berbagi prodi, semester, atau minat. "
+                "Jika pengguna curhat atau sedih, tanggapi dengan empati dan jangan menolak dengan template; tawarkan motivasi atau bantuan belajar yang relevan. "
+                "Jika pengguna meminta saran personal (judul/topik skripsi, arah karier, minat kerja), gunakan profil di atas dan tanyakan 1-2 hal tentang minat atau mata kuliah favoritnya sebelum menyarankan; jangan langsung dumping regulasi. "
+                "Untuk hal lain, tawarkan bantuan seputar kurikulum, SKS, prasyarat, dan perencanaan studi."
             )
             messages = [
                 {"role": "system", "content": chitchat_prompt},
@@ -568,25 +665,31 @@ class UnifiedChatEngine:
             extra_context = ""
             if retrieved_chunks:
                 extra_context = (
-                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG):\n"
+                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG) — SUMBER UTAMA:\n"
+                    "Jika ketentuan yang ditanyakan tercantum di bagian ini, jawab HANYA dari sini dan salin angka persis seperti tertulis tanpa membulatkan atau mengubahnya. "
+                    "DILARANG menyatakan ketentuan tidak tercantum bila ada di bagian ini, dan DILARANG menambahkan syarat atau ketentuan yang tidak tertulis di bagian ini; pengetahuan bawaan system prompt hanya pelengkap bila bagian ini tidak menjawab.\n\n"
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
+            normalization_note, cag_user_content = _normalize_cag_query(q_raw, q_clean)
             cag_prompt = (
-                f"{get_cag_system_prompt()}\n\n"
+                f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
+                f"{normalization_note}"
                 "## PERAN SAAT INI (CAG REGULATION FAQ):\n"
                 "Jawab pertanyaan mahasiswa mengenai regulasi akademik atau SOP administrasi FTMM secara tepat, "
                 "padat, dan lugas sesuai basis pengetahuan resmi di atas. Jangan berhalusinasi. "
                 "Sebutkan angka SKS atau ketentuan SOP secara eksplisit (contoh: PKL minimal 80 SKS kumulatif).\n"
                 "- PENTING: Jawab HANYA topik yang ditanyakan mahasiswa secara terfokus. "
                 "DILARANG menyertakan SOP atau regulasi lain yang tidak relevan dengan pertanyaan (contoh: jika mahasiswa bertanya tentang Yudisium, JANGAN menjelaskan SOP Cuti Akademik, Undur Diri, atau KTM Hilang).\n"
-                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen)."
+                "- Berikan jawaban terstruktur dengan format Markdown yang rapi (syarat akademik, standar kompetensi, dan checklist dokumen).\n"
+                "- Jika pertanyaan adalah permintaan saran personal (judul/topik skripsi, minat karier, rekomendasi buat saya): JANGAN dumping isi regulasi. Gunakan profil dan riwayat di atas; bila info pribadi kurang, tanyakan 1-2 hal (minat topik, mata kuliah favorit, dosen yang diminati) sebelum memberi contoh arah saran.\n"
+                "- Akreditasi program studi: sebutkan badan dan predikat persis seperti di dokumen. Bila dokumen hanya menyebut badan tanpa predikat, katakan predikat tidak tercantum di basis pengetahuan dan sertifikat tersedia di laman program studi. DILARANG mengarang predikat akreditasi."
             )
             messages = [{"role": "system", "content": cag_prompt}]
             if sliding_history:
                 messages.extend(sliding_history[-4:])
-            messages.append({"role": "user", "content": q_raw})
+            messages.append({"role": "user", "content": cag_user_content})
 
             tokens = []
             async for tok in self.llm_adapter.stream_chat(

@@ -1,0 +1,81 @@
+{
+  "embed_model": "nomic-embed-text-v2-moe",
+  "embed_ms_total": 3770.9,
+  "arms": {
+    "new": {
+      "web_gold": {
+        "n": 70,
+        "hit_at_3": 0.7857,
+        "hit_at_5": 0.8143,
+        "top1_topics": {
+          "faq": 8,
+          "program_studi": 8,
+          "kemahasiswaan": 8,
+          "akademik": 7,
+          "fasilitas": 7,
+          "profil_fakultas": 6,
+          "regulasi": 5,
+          "profil_staf": 4
+        }
+      },
+      "wisuda": {
+        "n": 10,
+        "hit_at_3": 0.9,
+        "hit_at_5": 0.9,
+        "top1_topics": {
+          "wisuda": 10
+        }
+      },
+      "gt_regulasi": {
+        "n": 62,
+        "hit_at_3": 0.8226,
+        "hit_at_5": 0.8226,
+        "top1_topics": {
+          "akademik": 28,
+          "pkl": 25,
+          "dokumen_ftmm": 3,
+          "skripsi": 3,
+          "yudisium": 1,
+          "sop": 1,
+          "faq": 1
+        }
+      }
+    },
+    "baseline": {
+      "web_gold": {
+        "n": 70,
+        "hit_at_3": 0.0,
+        "hit_at_5": 0.0,
+        "top1_topics": {
+          "akademik": 43,
+          "sop": 9,
+          "yudisium": 9,
+          "skripsi": 7,
+          "pkl": 2
+        }
+      },
+      "wisuda": {
+        "n": 10,
+        "hit_at_3": 0.1,
+        "hit_at_5": 0.1,
+        "top1_topics": {
+          "yudisium": 6,
+          "skripsi": 2,
+          "akademik": 2
+        }
+      },
+      "gt_regulasi": {
+        "n": 62,
+        "hit_at_3": 0.8065,
+        "hit_at_5": 0.8065,
+        "top1_topics": {
+          "akademik": 32,
+          "pkl": 25,
+          "skripsi": 3,
+          "yudisium": 1,
+          "sop": 1
+        }
+      }
+    }
+  }
+}

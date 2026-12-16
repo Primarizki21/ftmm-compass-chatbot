@@ -17,6 +17,8 @@ from src.engine.tools import ACADEMIC_TOOL_DEFINITIONS, TOOL_REGISTRY
 from src.engine.tools.academic_tools import (
     normalize_program_studi,
     extract_semester_from_text,
+    extract_target_semester_from_text,
+    extract_focus_tracks_from_text,
     format_course_catalog_response,
     format_degree_plan_response,
     compress_degree_plan_for_llm,
@@ -246,17 +248,25 @@ class ReActAgentEngine:
             routing_mode = "RAG"
         elif category == DecisionCategory.DEGREE_PLANNING:
             prodi = self._detect_prodi(query, profile)
-            current_semester = int(
-                profile.get("semester_saat_ini")
-                or extract_semester_from_text(query)
-                or 1
+            query_semester = extract_semester_from_text(query)
+            profile_semester = profile.get("semester_saat_ini")
+            current_semester = int(profile_semester or query_semester or 1)
+            target_semester = int(
+                extract_target_semester_from_text(query)
+                or profile.get("target_kelulusan_semester")
+                or 8
+            )
+            focus_tracks = (
+                extract_focus_tracks_from_text(query)
+                or profile.get("minat_fokus")
+                or []
             )
             plan = generate_degree_plan(
                 program_studi=prodi,
                 current_semester=current_semester,
-                target_semester=int(profile.get("target_kelulusan_semester") or 8),
+                target_semester=target_semester,
                 passed_courses=profile.get("riwayat_matkul_lulus") or [],
-                focus_tracks=profile.get("minat_fokus") or [],
+                focus_tracks=focus_tracks,
                 max_sks_per_sem=int(profile.get("maks_sks_per_semester") or 24),
                 ips=profile.get("ips_terakhir") or profile.get("ips"),
             )
@@ -266,6 +276,8 @@ class ReActAgentEngine:
                     "args": {
                         "program_studi": prodi,
                         "current_semester": current_semester,
+                        "target_semester": target_semester,
+                        "focus_tracks": focus_tracks,
                     },
                     "result": plan,
                 }
@@ -273,6 +285,17 @@ class ReActAgentEngine:
             plan_payload = plan
             action_type = "PLAN_GENERATED"
             answer = format_degree_plan_response(plan, language)
+            if profile_semester and query_semester and int(profile_semester) != query_semester:
+                if language == "en":
+                    answer = (
+                        f"Note: your profile shows Semester {current_semester}; "
+                        f"this plan starts from Semester {current_semester}.\n\n{answer}"
+                    )
+                else:
+                    answer = (
+                        f"Catatan: profil Anda menunjukkan Semester {current_semester}; "
+                        f"rencana ini disusun mulai Semester {current_semester}.\n\n{answer}"
+                    )
             routing_mode = "HYBRID"
         else:
             sys_content = REACT_SYSTEM_PROMPT

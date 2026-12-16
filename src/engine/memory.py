@@ -508,6 +508,20 @@ class ConversationMemoryManager:
 
         return session
 
+    def sync_student_profile(
+        self,
+        session: SessionState,
+        updates: dict[str, Any] | None,
+    ) -> SessionState:
+        if updates:
+            for key, value in updates.items():
+                if value is not None and value != []:
+                    session.student_profile[key] = value
+            if updates.get("semester_saat_ini") and not session.last_discussed_semester:
+                session.last_discussed_semester = updates["semester_saat_ini"]
+        self.store.save(session)
+        return session
+
     def get_context_for_llm(
         self,
         session_id: str,

@@ -84,3 +84,27 @@ def test_ttl_expiration_and_clear():
     manager.add_turn(sid, "Pesan baru", "Respons baru")
     manager.clear_session(sid)
     assert sid not in manager.sessions
+
+
+def test_sync_student_profile_persists_through_sqlite_store(tmp_path):
+    from src.engine.memory import SQLiteSessionStore
+
+    manager = ConversationMemoryManager(
+        store=SQLiteSessionStore(tmp_path / "sessions.db")
+    )
+    session = manager.get_or_create_session("sess_sqlite_profile")
+    manager.sync_student_profile(
+        session,
+        {
+            "program_studi": "Teknologi Sains Data",
+            "semester_saat_ini": 5,
+            "target_kelulusan_semester": 7,
+            "minat_fokus": ["Artificial Intelligence"],
+        },
+    )
+
+    _, profile = manager.get_context_for_llm("sess_sqlite_profile")
+    assert profile["program_studi"] == "Teknologi Sains Data"
+    assert profile["semester_saat_ini"] == 5
+    assert profile["target_kelulusan_semester"] == 7
+    assert profile["minat_fokus"] == ["Artificial Intelligence"]

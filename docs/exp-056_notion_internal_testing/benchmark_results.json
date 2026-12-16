@@ -1,0 +1,54 @@
+{
+  "experiment": "exp-056_notion_internal_testing",
+  "date": "2026-12-16",
+  "method": "trace UnifiedChatEngine on 11 fresh sessions, retrieval/routing assertions only",
+  "scenarios": {
+    "total": 11,
+    "before_pass": 2,
+    "final_pass": 11,
+    "before_fail_modes": {
+      "guarded_personal_or_emotional": ["N1a", "N1b", "N6", "N8"],
+      "misroute_no_kb": ["N4", "N7"],
+      "misroute_dumping_regulation": ["N3"],
+      "retrieval_empty_colloquial": ["N2"],
+      "partial_or_unverified_answer": ["N5"],
+      "controls_pass": ["CTRL-OOD", "CTRL-SKS"]
+    }
+  },
+  "final_routes": {
+    "N1a": "DIRECT",
+    "N1b": "DIRECT",
+    "N2": "CAG",
+    "N3": "DIRECT",
+    "N4": "CAG",
+    "N5": "CAG",
+    "N6": "DIRECT",
+    "N7": "CAG",
+    "N8": "DIRECT",
+    "CTRL-OOD": "GUARDED",
+    "CTRL-SKS": "CAG"
+  },
+  "gate_gt_master_449": {
+    "strict_correct": 446,
+    "strict_accuracy_pct": 99.33,
+    "tolerant_correct": 446,
+    "frr_pct": 0.0,
+    "regulation_to_sks": 0,
+    "tier2_blocked": 0,
+    "failure_ids": ["224", "416", "433"],
+    "note": "224 residual PKL syllabus; 416/433 benign regulation queries blocked by Jev safety head (known exp-054 pattern, not from this change)"
+  },
+  "verification": {
+    "tests": [
+      "tests/test_notion_internal_testing.py",
+      "tests/test_normalizer.py",
+      "tests/test_intent_disambiguation.py",
+      "tests/test_routing_gate_remediation.py",
+      "tests/test_webkb_wisuda_retrieval.py",
+      "tests/test_academic_regulations_and_guardrails.py",
+      "tests/test_jev_decider.py",
+      "tests/test_retrieval_fallback.py"
+    ],
+    "result": "PASS"
+  }
+}
