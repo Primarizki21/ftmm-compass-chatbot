@@ -120,7 +120,8 @@ ACADEMIC_DOMAIN_KEYWORDS: set[str] = {
     "peminatan", "rekomendasi", "perencanaan", "kelulusan", "transkrip",
     "mahasiswa", "fakultas", "departemen", "akademik", "pedoman", "aturan",
     "mata", "kuliah", "prodi", "jurusan", "kelas", "kredit", "silabus",
-    "ujian", "uts", "uas", "bobot", "dosen", "pengampu", "tata", "kelola"
+    "ujian", "uts", "uas", "bobot", "dosen", "pengampu", "tata", "kelola",
+    "wisuda", "wisudawan", "terbaik", "lulusan", "ijazah", "skpi"
 }
 
 # Pola pendeteksi format kandidat kode mata kuliah

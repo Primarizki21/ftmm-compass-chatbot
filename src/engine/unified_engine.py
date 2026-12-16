@@ -266,7 +266,9 @@ class UnifiedChatEngine:
             extra_context = ""
             if retrieved_chunks:
                 extra_context = (
-                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG):\n"
+                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG) — SUMBER UTAMA:\n"
+                    "Jika ketentuan yang ditanyakan tercantum di bagian ini, jawab HANYA dari sini dan salin angka persis seperti tertulis tanpa membulatkan atau mengubahnya. "
+                    "DILARANG menyatakan ketentuan tidak tercantum bila ada di bagian ini, dan DILARANG menambahkan syarat atau ketentuan yang tidak tertulis di bagian ini; pengetahuan bawaan system prompt hanya pelengkap bila bagian ini tidak menjawab.\n\n"
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
@@ -285,7 +287,7 @@ class UnifiedChatEngine:
                     f"- Batas SKS Maksimal: {current_profile.get('maks_sks_per_semester', 24)} SKS\n\n"
                 )
             cag_prompt = (
-                f"{get_cag_system_prompt()}\n\n"
+                f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
                 f"{profile_section}"
                 "## PERAN SAAT INI (CAG/RAG REGULATION FAQ):\n"
@@ -568,12 +570,14 @@ class UnifiedChatEngine:
             extra_context = ""
             if retrieved_chunks:
                 extra_context = (
-                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG):\n"
+                    "## KETENTUAN TAMBAHAN DOKUMEN RESMI (RAG) — SUMBER UTAMA:\n"
+                    "Jika ketentuan yang ditanyakan tercantum di bagian ini, jawab HANYA dari sini dan salin angka persis seperti tertulis tanpa membulatkan atau mengubahnya. "
+                    "DILARANG menyatakan ketentuan tidak tercantum bila ada di bagian ini, dan DILARANG menambahkan syarat atau ketentuan yang tidak tertulis di bagian ini; pengetahuan bawaan system prompt hanya pelengkap bila bagian ini tidak menjawab.\n\n"
                     + "\n\n---\n\n".join(retrieved_chunks)
                     + "\n\n"
                 )
             cag_prompt = (
-                f"{get_cag_system_prompt()}\n\n"
+                f"{'' if retrieved_chunks else get_cag_system_prompt()}\n\n"
                 f"{extra_context}"
                 "## PERAN SAAT INI (CAG REGULATION FAQ):\n"
                 "Jawab pertanyaan mahasiswa mengenai regulasi akademik atau SOP administrasi FTMM secara tepat, "

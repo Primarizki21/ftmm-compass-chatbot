@@ -7,8 +7,9 @@ import ollama
 from src.engine.base import get_ollama_client
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
-CACHE_PATH = Path("data/guardrails_centroids_v5.npz")
+CACHE_PATH = Path("data/guardrails_centroids_v6.npz")
 LEGACY_CACHE_PATHS = (
+    Path("data/guardrails_centroids_v5.npz"),
     Path("data/guardrails_centroids_v4.npz"),
     Path("data/guardrails_centroids_v3.npz"),
 )
@@ -59,6 +60,9 @@ ACADEMIC_ANCHORS = [
     "silabus mata kuliah kontrol penggerak elektrik motor listrik drive dan elektronika daya teknik elektro ftmm unair",
     "materi mata kuliah mesin listrik sistem tenaga listrik dan otomasi industri teknik elektro ftmm unair",
     "silabus mata kuliah kontrol otomasi pemrograman plc robotika dan sistem embedded ftmm unair",
+    "wisuda yudisium kelulusan ijazah transkrip nilai skpi surat keterangan pendamping ijazah ftmm unair",
+    "prosedur wisuda wisudawan terbaik wisudawan berprestasi syarat kelulusan yudisium fakultas",
+    "pengambilan ijazah setelah wisuda dokumen kelulusan transkrip kegiatan mahasiswa tkm ftmm",
 ]
 
 NON_ACADEMIC_ANCHORS = [
