@@ -1,3 +1,8 @@
+"""Conversation memory and dense gazetteer lookup.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import json
 import os
 import pickle
@@ -15,6 +20,8 @@ DEFAULT_TTL_SECONDS = 7200  # 2 hours
 DEFAULT_MAX_WINDOW_TURNS = 6  # 6 turns = 12 messages
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 GAZETTEER_CACHE_PATH = Path("data/dense_gazetteer.npz")
+MATCH_FOCUS_THRESHOLD = 0.60
+ELLIPSIS_THRESHOLD = 0.70
 
 COURSE_CODE_PATTERN = re.compile(r"\b([A-Z]{3}\s?[0-9]{3})\b", re.IGNORECASE)
 SEMESTER_PATTERN = re.compile(
@@ -98,7 +105,7 @@ class DenseGazetteerLinker:
             return self.prodi_labels[best_idx]
         return None
 
-    def match_focus(self, q_vec: np.ndarray, threshold: float = 0.60) -> str | None:
+    def match_focus(self, q_vec: np.ndarray, threshold: float = MATCH_FOCUS_THRESHOLD) -> str | None:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.focus_matrix, q_vec)
@@ -111,7 +118,7 @@ class DenseGazetteerLinker:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.ellipsis_matrix, q_vec)
-        return bool(sims[0] > sims[1] or sims[0] >= 0.70)
+        return bool(sims[0] > sims[1] or sims[0] >= ELLIPSIS_THRESHOLD)
 
     def match_course(self, q_vec: np.ndarray, threshold: float = 0.55) -> str | None:
         if not self._initialized:

@@ -1,3 +1,8 @@
+"""Six-class centroid decider with Jev routing.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import os
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import logging
@@ -16,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 CENTROIDS_PATH = Path("data/decider_centroids.npz")
+REROUTE_PROBE_THRESHOLD = 0.55
 
 class DecisionCategory(str, Enum):
     CHAT_ONLY = "CHAT_ONLY"
@@ -351,7 +357,7 @@ class System1Decider:
                         )
                         if (
                             probe_hits
-                            and probe_hits[0]["score"] >= 0.55
+                            and probe_hits[0]["score"] >= REROUTE_PROBE_THRESHOLD
                             and probe_hits[0]["regulation"].get("topic")
                             in ("profil_staf", "program_studi")
                         ):

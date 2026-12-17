@@ -1,6 +1,6 @@
 # Threshold Justification Registry
 
-Internal audit record for every numeric decision threshold on the production `/api/v1/chat` and `/api/v1/chat/stream` path. The paper reports these thresholds as calibrated operating points; the evidence status below is kept inside the repository for audit. No provenance comments are placed in source code.
+Internal audit record for every numeric decision threshold on the production `/api/v1/chat` and `/api/v1/chat/stream` path. The paper reports these thresholds as calibrated operating points; the evidence status below is kept inside the repository for audit. No per-value provenance comments are placed in source code; modules that own tunable thresholds carry a one-line module docstring pointing here, and threshold literals are named constants.
 
 ## Calibrated decision thresholds
 
