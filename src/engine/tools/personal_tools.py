@@ -1,3 +1,8 @@
+"""Deterministic personal academic intent router and widgets.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import threading
 from typing import Any
 

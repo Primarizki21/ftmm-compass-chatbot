@@ -1,3 +1,8 @@
+"""Deterministic academic planning and course tools.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import json
 import pickle
 import re

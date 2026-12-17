@@ -1,3 +1,8 @@
+"""Syntactic query normalizer and domain lexicon expansion.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 from collections import defaultdict
 from dataclasses import dataclass, field
 import json

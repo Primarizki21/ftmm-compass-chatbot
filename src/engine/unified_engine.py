@@ -1,3 +1,8 @@
+"""Unified routing, guardrail, and RAG-CAG chat engine.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import asyncio
 import os
 import time

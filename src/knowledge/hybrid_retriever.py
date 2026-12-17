@@ -1,3 +1,8 @@
+"""Hybrid dense and BM25 course retriever.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import time
 from typing import Any
 import ollama

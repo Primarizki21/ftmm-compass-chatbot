@@ -1,4 +1,7 @@
-"""Retrieval-grounded fallback when the Jev decision service is unavailable."""
+"""Retrieval-grounded fallback when the Jev decision service is unavailable.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
 
 from __future__ import annotations
 

@@ -1,3 +1,8 @@
+"""Hosted Jev route and safety decision client.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import logging
 import os
 import time

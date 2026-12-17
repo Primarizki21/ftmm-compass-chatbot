@@ -1,3 +1,8 @@
+"""Semantic dual-centroid out-of-scope gate.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import os
 import time
 from pathlib import Path
