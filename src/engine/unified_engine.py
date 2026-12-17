@@ -32,6 +32,7 @@ from src.engine.tools.personal_tools import (
 
 DEFAULT_MODEL = os.getenv("LLM_MODEL_NAME", "llama3.2:3b")
 REGULATION_CHUNK_SCORE_MIN = 0.38
+PURE_CHITCHAT_CONFIDENCE = 0.50
 
 TIER1_REFUSAL_MESSAGE = (
     "Permintaan tidak dapat diproses karena melanggar kebijakan keamanan sistem akademik FTMM UNAIR."
@@ -278,7 +279,7 @@ class UnifiedChatEngine:
             )
         is_pure_chitchat = (
             dec_res.category == DecisionCategory.CHAT_ONLY
-            and dec_res.confidence >= 0.50
+            and dec_res.confidence >= PURE_CHITCHAT_CONFIDENCE
             and not (history or sliding_history)
         )
 
@@ -610,7 +611,7 @@ class UnifiedChatEngine:
             return
         is_pure_chitchat = (
             dec_res.category == DecisionCategory.CHAT_ONLY
-            and dec_res.confidence >= 0.50
+            and dec_res.confidence >= PURE_CHITCHAT_CONFIDENCE
             and not (history or sliding_history)
         )
 

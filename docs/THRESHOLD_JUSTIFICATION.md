@@ -36,6 +36,9 @@ Internal audit record for every numeric decision threshold on the production `/a
 | Personal intent router | `threshold` | 0.67 | `src/engine/tools/personal_tools.py` | Exp-063 5-fold CV on 120 author-constructed queries | calibrated (author-constructed) |
 | Personal intent router | `contrast_margin` | 0.06 | `src/engine/tools/personal_tools.py` | Exp-063 5-fold CV | calibrated (author-constructed) |
 | Personal intent router | `margin_threshold` | 0.02 | `src/engine/tools/personal_tools.py` | Exp-063 5-fold CV (tie) | calibrated (author-constructed) |
+| Chitchat bypass | `PURE_CHITCHAT_CONFIDENCE` | 0.50 | `src/engine/unified_engine.py` | no labelled calibration set; sync and stream call sites share the constant | **unvalidated** |
+| Academic tool course-name fallback | `COURSE_NAME_TOKEN_MATCH_MIN` | 0.5 | `src/engine/tools/academic_tools.py` | deterministic token-overlap heuristic, no calibration data | **unvalidated** |
+| Academic tool prerequisite check | `PREREQ_TOKEN_OVERLAP_MIN` | 0.5 | `src/engine/tools/academic_tools.py` | deterministic token-overlap heuristic, no calibration data | **unvalidated** |
 
 ## Rule-derived constants (not tuned)
 
@@ -68,6 +71,7 @@ Not calibrated; documented so deployments agree:
 ## Exceptions and residual risk
 
 - `match_focus`, ellipsis threshold, and reroute probe `0.55` lack labeled holdout evidence and are explicitly marked unvalidated; they should be calibrated when labeled data exists.
+- `PURE_CHITCHAT_CONFIDENCE`, `COURSE_NAME_TOKEN_MATCH_MIN`, and `PREREQ_TOKEN_OVERLAP_MIN` are deterministic fallback thresholds without calibration data; they are marked unvalidated and kept as named constants.
 - Tier 2 anchors and task hyperplane are fixed during threshold selection (Exp-058); only scalar thresholds are holdout-selected.
 - Personal router thresholds are calibrated on an author-constructed dataset, not real traffic.
 - Normalizer `long_max_dist = 1` may under-correct two-edit typos outside the 60-query noise set.

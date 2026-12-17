@@ -485,8 +485,8 @@ class System1Decider:
         Memutuskan secara adaptif apakah kueri membutuhkan ekspansi dokumen hipotesis (HyDE).
         - Kueri CHAT_ONLY atau REGULATION_SOP: False (0 ms retrieval, ditangani CAG/Direct).
         - Kueri dengan kode MK eksplisit terdeteksi: False (Direct Dense sudah presisi tinggi).
-        - Kueri COURSE_DISCOVERY, PREREQUISITE, atau kueri dengan margin semantik rendah (< 0.035) /
-          kemiripan rendah (< 0.52): True (ambiguitas tinggi, kesenjangan representasi slang/konseptual).
+        - Kueri COURSE_DISCOVERY, PREREQUISITE, atau kueri ambigu (effective_score < 0.58 atau margin < 0.040): True
+          (ambang legacy di luar jalur produksi; lihat docs/THRESHOLD_JUSTIFICATION.md).
         """
         if decision is None:
             decision = self.decide(query)

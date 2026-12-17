@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 from src.knowledge.hybrid_retriever import HybridCourseRetriever
 
+COURSE_NAME_TOKEN_MATCH_MIN = 0.5
+PREREQ_TOKEN_OVERLAP_MIN = 0.5
+
 SLANG_LEXICON: dict[str, str] = {
     # Indonesian student slang & abbreviations
     "alpro": "algoritma dan pemrograman",
@@ -199,7 +202,7 @@ def validate_prerequisites_dag(
             if not non_generic:
                 continue
             score = len(common) / max(len(query_tokens), 1)
-            if score > best_score and score >= 0.5:
+            if score > best_score and score >= COURSE_NAME_TOKEN_MATCH_MIN:
                 best_score = score
                 best_c = c
         if best_c:
@@ -246,7 +249,7 @@ def validate_prerequisites_dag(
             if not p_tokens:
                 continue
             common = req_tokens.intersection(p_tokens)
-            if len(common) / len(req_tokens) >= 0.5:
+            if len(common) / len(req_tokens) >= PREREQ_TOKEN_OVERLAP_MIN:
                 satisfied = True
                 break
 
