@@ -33,11 +33,15 @@
 
 ## 3. Temuan Kunci Riset & Implikasi Ilmiah (Bab 4 Laporan Tugas Akhir)
 
-1. **Lonjakan Signifikan pada Kueri Slang & Tematik Abstrak:**
-   - Pada kueri santai/slang (`SLANG_INFORMAL`), metode Direct Dense dan BM25 mengalami *vocabulary mismatch* yang parah (BM25 anjlok pada kueri tanpa kata kunci formal). Blind HyDE dan Adaptive HyDE berhasil menaikkan Hit@3 dan NDCG@5 secara dramatis karena generator SLM mampu mengonversi diksi santai mahasiswa menjadi nama matkul estimasi dan topik bahasan kurikulum.
-2. **Penalti Latensi Blind HyDE pada Edge Workstation:**
-   - Menerapkan HyDE secara membabi-buta (*Blind HyDE*) pada setiap kueri memicu penalti latensi pre-retrieval rata-rata ~600–900 ms per giliran. Pada kueri eksplisit leksikal yang sebenarnya sudah memiliki Hit@3 100%, Blind HyDE memperlambat sistem tanpa memberikan gain akurasi tambahan.
-3. **Keunggulan Mutlak Adaptive Gated HyDE (Efisiensi Pareto Terbaik):**
-   - Varian **Adaptive HyDE** membuktikan keunggulan arsitektural mutlak: pada kueri eksplisit berbobot leksikal tinggi, sistem mengeksekusi Direct Dense berlatensi sub-50 ms. Pada kueri slang/abstrak, sistem secara cerdas mengaktifkan HyDE. Hasilnya, Adaptive HyDE mempertahankan akurasi setara Blind HyDE namun dengan pemangkasan latensi total yang signifikan.
+> Koreksi 17 Desember 2026: narasi lama menyebut "lonjakan signifikan" dan "keunggulan mutlak" yang tidak didukung CSV. Angka di bawah ini sesuai `benchmark_metrics.csv`.
+
+1. **Direct_Dense mengungguli kedua varian HyDE pada semua metrik agregat (n=80):**
+   - Direct_Dense Hit@3 82.50%, MRR 0.7335, NDCG@5 0.7619; Blind HyDE 77.50%/0.6796/0.7031; Adaptive HyDE 78.75%/0.6744/0.6991. BM25 80.00%.
+2. **Tidak ada kategori yang menang dari HyDE:**
+   - `SLANG_INFORMAL` seri 75% (Direct, Blind, Adaptive); `THEMATIC_ABSTRACT` Direct 70% vs HyDE 65%; `CROSS_DISCIPLINARY` Direct 85% vs Blind 70%/Adaptive 75%. `EXPLICIT_LEXICAL` 100% di semua varian, tetapi HyDE menambah latensi.
+3. **Penalti latensi HyDE pada SLM 3B lokal:**
+   - P50 latensi Direct_Dense 185.2 ms; Blind HyDE 1400.6 ms; Adaptive HyDE 1548.0 ms. Adaptive gate menurunkan latensi pada kueri eksplisit (368.5 ms) tetapi keseluruhan lebih lambat dari Blind karena biaya cabang yang terpicu.
 4. **Zero WSL2 Swapping & VRAM Pinning Terverifikasi:**
    - Penerapan protokol *Decoupled Two-Stage Batch* menjaga Peak VRAM di bawah batas 7.000 MiB dengan zero disk thrashing pada virtual disk WSL2.
+
+**Kesimpulan:** pada konfigurasi SLM lokal 3B ini HyDE bukan perbaikan retrieval; Direct_Dense dipilih untuk produksi dan `should_use_hyde` tidak memiliki call site produksi.

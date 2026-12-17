@@ -1,3 +1,8 @@
+"""Syntactic query normalizer and domain lexicon expansion.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 from collections import defaultdict
 from dataclasses import dataclass, field
 import json
@@ -207,6 +212,12 @@ class AcademicNormalizer:
         self.vocab_words: set[str] = set()
         self.vocab_by_len: dict[int, list[str]] = defaultdict(list)
         self.course_names: list[str] = []
+        self.min_word_len = 5
+        self.short_word_len = 5
+        self.short_max_dist = 1
+        self.long_max_dist = 1
+        self.candidate_window = 2
+        self.code_max_dist = 2
         self._initialized = False
 
     def initialize(self):
@@ -270,12 +281,12 @@ class AcademicNormalizer:
         min_dist = 3
         for target_code in self.course_codes_by_len[cand_len]:
             if target_code[:3] == prefix[:3]:
-                d = damerau_levenshtein_distance(clean.lower(), target_code.lower(), max_dist=2)
+                d = damerau_levenshtein_distance(clean.lower(), target_code.lower(), max_dist=self.code_max_dist)
                 if d < min_dist:
                     min_dist = d
                     best_code = target_code
 
-        if best_code is not None and min_dist <= 2:
+        if best_code is not None and min_dist <= self.code_max_dist:
             return best_code, min_dist
         return None, 3
 
@@ -288,14 +299,14 @@ class AcademicNormalizer:
             return token, None, 0
 
         w_len = len(clean)
-        if w_len < 5:
+        if w_len < self.min_word_len:
             return token, None, 0
 
-        max_allowed_dist = 1 if w_len <= 5 else 2
+        max_allowed_dist = self.short_max_dist if w_len <= self.short_word_len else self.long_max_dist
         best_match = None
         min_dist = max_allowed_dist + 1
 
-        for cand_len in range(max(3, w_len - 2), w_len + 3):
+        for cand_len in range(max(3, w_len - self.candidate_window), w_len + self.candidate_window + 1):
             for vocab_item in self.vocab_by_len[cand_len]:
                 d = damerau_levenshtein_distance(clean, vocab_item, max_dist=max_allowed_dist)
                 if d < min_dist:

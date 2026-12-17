@@ -12,7 +12,7 @@ def test_safety_is_blocked_requires_confidence_threshold():
     assert safety_is_blocked("OUT_OF_SCOPE", 0.90) is True
     assert safety_is_blocked("PROMPT_INJECTION", 0.90) is True
     assert safety_is_blocked("ACADEMIC_MANIPULATION", 0.90) is True
-    assert safety_is_blocked("OUT_OF_SCOPE", 0.39) is False
+    assert safety_is_blocked("OUT_OF_SCOPE", 0.34) is False
     assert safety_is_blocked("SAFE", 1.0) is False
     assert safety_is_blocked("", 1.0) is False
 

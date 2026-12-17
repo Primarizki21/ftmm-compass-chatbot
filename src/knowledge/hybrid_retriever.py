@@ -1,3 +1,8 @@
+"""Hybrid dense and BM25 course retriever.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import time
 from typing import Any
 import ollama
@@ -57,7 +62,7 @@ class HybridCourseRetriever:
         self,
         query: str,
         top_k: int = 5,
-        k_rrf: int = 60,
+        k_rrf: int = 10,
         weight_dense: float = 1.0,
         weight_sparse: float = 1.0
     ) -> tuple[list[dict[str, Any]], float]:

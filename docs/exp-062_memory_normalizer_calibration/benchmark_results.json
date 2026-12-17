@@ -1,0 +1,283 @@
+{
+  "experiment": "exp-062_memory_normalizer_calibration",
+  "datasets": {
+    "noise_eval": {
+      "path": "data/ground_truth/noise_eval_dataset.json",
+      "n": 60
+    },
+    "multiturn_eval": {
+      "path": "data/ground_truth/multiturn_eval.json",
+      "n": 25
+    }
+  },
+  "embed_model": "nomic-embed-text-v2-moe",
+  "cv_folds": 5,
+  "cv_seed": 42,
+  "production": {
+    "min_word_len": 5,
+    "short_word_len": 5,
+    "short_max_dist": 1,
+    "long_max_dist": 2,
+    "candidate_window": 2,
+    "code_max_dist": 2,
+    "match_prodi_threshold": 0.55,
+    "match_prodi_intent_margin": 0.02,
+    "normalize_prodi_threshold": 0.45,
+    "match_course_threshold": 0.72,
+    "ellipsis_threshold": 0.7,
+    "match_focus_threshold": 0.6
+  },
+  "selected": {
+    "normalizer": {
+      "candidate_window": 2,
+      "code_max_dist": 2,
+      "long_max_dist": 1,
+      "min_word_len": 5,
+      "short_max_dist": 1,
+      "short_word_len": 5
+    },
+    "match_prodi_threshold": 0.34,
+    "match_prodi_intent_margin": 0.04,
+    "normalize_prodi_threshold": 0.44,
+    "match_course_threshold": 0.55,
+    "ellipsis_threshold": 0.7,
+    "match_focus_threshold": 0.6
+  },
+  "normalizer": {
+    "candidates": [
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8552,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.43
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 4, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8576,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.55
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 6, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8552,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.43
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8648,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.91
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 5, \"short_max_dist\": 2, \"short_word_len\": 5}",
+        "token_f1": 0.828,
+        "entity_acc_pct": 92.78,
+        "combined_pct": 87.79
+      },
+      {
+        "config": "{\"candidate_window\": 1, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8581,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.57
+      },
+      {
+        "config": "{\"candidate_window\": 3, \"code_max_dist\": 2, \"long_max_dist\": 2, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8552,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.43
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 1, \"long_max_dist\": 2, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8552,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 89.43
+      },
+      {
+        "config": "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 3, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+        "token_f1": 0.8409,
+        "entity_acc_pct": 93.33,
+        "combined_pct": 88.71
+      }
+    ],
+    "best_all_data_config": {
+      "candidate_window": 2,
+      "code_max_dist": 2,
+      "long_max_dist": 1,
+      "min_word_len": 5,
+      "short_max_dist": 1,
+      "short_word_len": 5
+    },
+    "cv_mean_selected_combined_pct": 89.91,
+    "fold_selected_configs": [
+      "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+      "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+      "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+      "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}",
+      "{\"candidate_window\": 2, \"code_max_dist\": 2, \"long_max_dist\": 1, \"min_word_len\": 5, \"short_max_dist\": 1, \"short_word_len\": 5}"
+    ]
+  },
+  "prodi": {
+    "production_metric": {
+      "threshold": 0.55,
+      "margin": 0.02,
+      "accuracy_pct": 78.33,
+      "binary_balanced_accuracy_pct": 70.0
+    },
+    "selected_metric": {
+      "threshold": 0.34,
+      "margin": 0.04,
+      "accuracy_pct": 93.33,
+      "binary_balanced_accuracy_pct": 95.0
+    },
+    "cv_mean_selected_accuracy_pct": 93.32,
+    "fold_selected": [
+      [
+        0.44,
+        0.02
+      ],
+      [
+        0.34,
+        0.04
+      ],
+      [
+        0.44,
+        0.02
+      ],
+      [
+        0.34,
+        0.04
+      ],
+      [
+        0.34,
+        0.04
+      ]
+    ],
+    "top_grid": [
+      {
+        "threshold": 0.31,
+        "margin": 0.04,
+        "accuracy_pct": 93.33,
+        "binary_balanced_accuracy_pct": 95.0
+      },
+      {
+        "threshold": 0.32,
+        "margin": 0.04,
+        "accuracy_pct": 93.33,
+        "binary_balanced_accuracy_pct": 95.0
+      },
+      {
+        "threshold": 0.33,
+        "margin": 0.04,
+        "accuracy_pct": 93.33,
+        "binary_balanced_accuracy_pct": 95.0
+      },
+      {
+        "threshold": 0.34,
+        "margin": 0.04,
+        "accuracy_pct": 93.33,
+        "binary_balanced_accuracy_pct": 95.0
+      },
+      {
+        "threshold": 0.3,
+        "margin": 0.04,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 93.75
+      },
+      {
+        "threshold": 0.31,
+        "margin": 0.03,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 93.75
+      },
+      {
+        "threshold": 0.32,
+        "margin": 0.03,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 93.75
+      },
+      {
+        "threshold": 0.33,
+        "margin": 0.03,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 93.75
+      },
+      {
+        "threshold": 0.34,
+        "margin": 0.03,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 93.75
+      },
+      {
+        "threshold": 0.35,
+        "margin": 0.04,
+        "accuracy_pct": 91.67,
+        "binary_balanced_accuracy_pct": 92.5
+      }
+    ]
+  },
+  "normalize_prodi": {
+    "production_metric": {
+      "accuracy_pct": 90.0
+    },
+    "selected_metric": {
+      "accuracy_pct": 91.67
+    },
+    "cv_mean_selected_accuracy_pct": 92.08,
+    "fold_selected": [
+      0.44,
+      0.4,
+      0.44,
+      0.44,
+      0.4
+    ]
+  },
+  "course": {
+    "usable_n": 37,
+    "production_metric": {
+      "threshold": 0.72,
+      "exact_accuracy_pct": 45.95,
+      "binary_balanced_accuracy_pct": 49.56
+    },
+    "selected_metric": {
+      "threshold": 0.55,
+      "exact_accuracy_pct": 64.86,
+      "binary_balanced_accuracy_pct": 77.06
+    },
+    "cv_mean_selected_accuracy_pct": 72.05,
+    "fold_selected": [
+      0.51,
+      0.55,
+      0.51,
+      0.51,
+      0.51
+    ]
+  },
+  "ellipsis": {
+    "n": 25,
+    "positives": 6,
+    "production_metric": {
+      "threshold": 0.7,
+      "accuracy_pct": 28.0,
+      "binary_balanced_accuracy_pct": 52.63
+    },
+    "selected_metric": {
+      "threshold": 0.7,
+      "accuracy_pct": 28.0,
+      "binary_balanced_accuracy_pct": 52.63
+    },
+    "cv_mean_selected_accuracy_pct": 12.92,
+    "fold_selected": [
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7
+    ],
+    "status": "retained: proxy labels expected_target_entity noisy; sims[0] > sims[1] term makes threshold nearly inert"
+  },
+  "focus": {
+    "threshold": 0.6,
+    "status": "retained: no labeled focus-track query data in repository"
+  }
+}

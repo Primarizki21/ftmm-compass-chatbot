@@ -1,3 +1,8 @@
+"""Deterministic personal academic intent router and widgets.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import threading
 from typing import Any
 
@@ -74,8 +79,8 @@ class PersonalIntentRouter:
     def __init__(
         self,
         embed_model: str,
-        threshold: float = 0.72,
-        contrast_margin: float = 0.08,
+        threshold: float = 0.67,
+        contrast_margin: float = 0.06,
         margin_threshold: float = 0.02,
     ):
         self.embed_model = embed_model

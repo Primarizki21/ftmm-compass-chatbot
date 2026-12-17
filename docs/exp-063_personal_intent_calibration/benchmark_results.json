@@ -1,0 +1,422 @@
+{
+  "experiment": "exp-063_personal_intent_calibration",
+  "dataset": "docs/exp-063_personal_intent_calibration/personal_intent_benchmark.json",
+  "dataset_note": "author-constructed labeled benchmark (4 personal intents x 20 + 40 non-personal academic queries)",
+  "n": 120,
+  "class_counts": {
+    "sks_summary": 20,
+    "weekly_schedule": 20,
+    "polling_votes": 20,
+    "active_plan": 20,
+    "NON_PERSONAL": 40
+  },
+  "embed_model": "nomic-embed-text-v2-moe",
+  "cv_folds": 5,
+  "cv_seed": 42,
+  "grid": {
+    "threshold": [
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9
+    ],
+    "contrast_margin": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2
+    ],
+    "margin_threshold": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1
+    ]
+  },
+  "production": {
+    "threshold": 0.72,
+    "contrast_margin": 0.08,
+    "margin_threshold": 0.02
+  },
+  "selected": {
+    "threshold": 0.67,
+    "contrast_margin": 0.06,
+    "margin_threshold": 0.02
+  },
+  "production_all": {
+    "n": 120,
+    "accuracy_pct": 84.17,
+    "balanced_accuracy_pct": 81.0,
+    "false_personal_pct": 0.0,
+    "false_personal_count": 0,
+    "per_class_recall_pct": {
+      "sks_summary": 70.0,
+      "weekly_schedule": 80.0,
+      "polling_votes": 65.0,
+      "active_plan": 90.0,
+      "NON_PERSONAL": 100.0
+    }
+  },
+  "selected_all": {
+    "n": 120,
+    "accuracy_pct": 95.83,
+    "balanced_accuracy_pct": 95.0,
+    "false_personal_pct": 0.0,
+    "false_personal_count": 0,
+    "per_class_recall_pct": {
+      "sks_summary": 85.0,
+      "weekly_schedule": 95.0,
+      "polling_votes": 95.0,
+      "active_plan": 100.0,
+      "NON_PERSONAL": 100.0
+    }
+  },
+  "fold_metrics": [
+    {
+      "fold": 1,
+      "production": {
+        "n": 24,
+        "accuracy_pct": 87.5,
+        "balanced_accuracy_pct": 85.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 75.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 50.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      },
+      "selected": {
+        "n": 24,
+        "accuracy_pct": 91.67,
+        "balanced_accuracy_pct": 90.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 75.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 75.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "production": {
+        "n": 24,
+        "accuracy_pct": 91.67,
+        "balanced_accuracy_pct": 90.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 75.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 100.0,
+          "active_plan": 75.0,
+          "NON_PERSONAL": 100.0
+        }
+      },
+      "selected": {
+        "n": 24,
+        "accuracy_pct": 100.0,
+        "balanced_accuracy_pct": 100.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 100.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 100.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "production": {
+        "n": 24,
+        "accuracy_pct": 79.17,
+        "balanced_accuracy_pct": 75.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 50.0,
+          "weekly_schedule": 50.0,
+          "polling_votes": 75.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      },
+      "selected": {
+        "n": 24,
+        "accuracy_pct": 91.67,
+        "balanced_accuracy_pct": 90.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 75.0,
+          "weekly_schedule": 75.0,
+          "polling_votes": 100.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "production": {
+        "n": 24,
+        "accuracy_pct": 79.17,
+        "balanced_accuracy_pct": 75.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 50.0,
+          "weekly_schedule": 75.0,
+          "polling_votes": 50.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      },
+      "selected": {
+        "n": 24,
+        "accuracy_pct": 95.83,
+        "balanced_accuracy_pct": 95.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 75.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 100.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "production": {
+        "n": 24,
+        "accuracy_pct": 83.33,
+        "balanced_accuracy_pct": 80.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 100.0,
+          "weekly_schedule": 75.0,
+          "polling_votes": 50.0,
+          "active_plan": 75.0,
+          "NON_PERSONAL": 100.0
+        }
+      },
+      "selected": {
+        "n": 24,
+        "accuracy_pct": 100.0,
+        "balanced_accuracy_pct": 100.0,
+        "false_personal_pct": 0.0,
+        "false_personal_count": 0,
+        "per_class_recall_pct": {
+          "sks_summary": 100.0,
+          "weekly_schedule": 100.0,
+          "polling_votes": 100.0,
+          "active_plan": 100.0,
+          "NON_PERSONAL": 100.0
+        }
+      }
+    }
+  ],
+  "prototype_audit": {
+    "max_flips_single_prototype": 8,
+    "prototypes": 43,
+    "flipped": [
+      {
+        "kind": "personal",
+        "label": "sks_summary",
+        "index": 1,
+        "flips": 2
+      },
+      {
+        "kind": "personal",
+        "label": "sks_summary",
+        "index": 2,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "sks_summary",
+        "index": 4,
+        "flips": 2
+      },
+      {
+        "kind": "personal",
+        "label": "sks_summary",
+        "index": 5,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "sks_summary",
+        "index": 6,
+        "flips": 2
+      },
+      {
+        "kind": "personal",
+        "label": "weekly_schedule",
+        "index": 7,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "weekly_schedule",
+        "index": 8,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "weekly_schedule",
+        "index": 10,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "weekly_schedule",
+        "index": 11,
+        "flips": 2
+      },
+      {
+        "kind": "personal",
+        "label": "weekly_schedule",
+        "index": 13,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "polling_votes",
+        "index": 14,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "polling_votes",
+        "index": 15,
+        "flips": 8
+      },
+      {
+        "kind": "personal",
+        "label": "polling_votes",
+        "index": 16,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "polling_votes",
+        "index": 18,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "polling_votes",
+        "index": 19,
+        "flips": 2
+      },
+      {
+        "kind": "personal",
+        "label": "active_plan",
+        "index": 21,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "active_plan",
+        "index": 25,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "active_plan",
+        "index": 26,
+        "flips": 1
+      },
+      {
+        "kind": "personal",
+        "label": "active_plan",
+        "index": 27,
+        "flips": 1
+      },
+      {
+        "kind": "non_personal",
+        "index": 11,
+        "flips": 1
+      },
+      {
+        "kind": "non_personal",
+        "index": 13,
+        "flips": 1
+      }
+    ]
+  }
+}

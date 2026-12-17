@@ -1,0 +1,1203 @@
+{
+  "experiment": "exp-060_decider_threshold_calibration",
+  "dataset": "docs/exp-033_jev_router_full_benchmark/benchmark_raw_traces.jsonl",
+  "n": 534,
+  "embed_model": "nomic-embed-text-v2-moe",
+  "cv_folds": 5,
+  "cv_seed": 42,
+  "grid": {
+    "min_confidence": [
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45
+    ],
+    "margin_threshold": [
+      0.0,
+      0.005,
+      0.01,
+      0.015,
+      0.02,
+      0.025,
+      0.03
+    ],
+    "score_cap": [
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8
+    ]
+  },
+  "probe_grid": {
+    "min": 0.3,
+    "max": 0.8,
+    "step": 0.01
+  },
+  "production": {
+    "min_confidence": 0.35,
+    "margin_threshold": 0.012,
+    "score_cap": 0.6,
+    "probe_score_min": 0.55
+  },
+  "selected": {
+    "min_confidence": 0.32,
+    "margin_threshold": 0.0,
+    "score_cap": 0.6,
+    "probe_score_min": 0.55
+  },
+  "comparisons": {
+    "production_all": {
+      "n": 534,
+      "accuracy_pct": 80.15,
+      "balanced_accuracy_pct": 89.76,
+      "fallback_rate_pct": 9.93,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 91.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 82.62,
+        "REGULATION_SOP": 64.29
+      }
+    },
+    "production_fold1": {
+      "n": 110,
+      "accuracy_pct": 81.82,
+      "balanced_accuracy_pct": 91.03,
+      "fallback_rate_pct": 10.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 85.33,
+        "REGULATION_SOP": 60.87
+      }
+    },
+    "production_fold2": {
+      "n": 110,
+      "accuracy_pct": 75.45,
+      "balanced_accuracy_pct": 84.14,
+      "fallback_rate_pct": 10.91,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 66.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 77.33,
+        "REGULATION_SOP": 60.87
+      }
+    },
+    "production_fold3": {
+      "n": 105,
+      "accuracy_pct": 80.95,
+      "balanced_accuracy_pct": 92.34,
+      "fallback_rate_pct": 11.43,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 81.33,
+        "REGULATION_SOP": 72.73
+      }
+    },
+    "production_fold4": {
+      "n": 105,
+      "accuracy_pct": 81.9,
+      "balanced_accuracy_pct": 90.96,
+      "fallback_rate_pct": 10.48,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 86.67,
+        "REGULATION_SOP": 59.09
+      }
+    },
+    "production_fold5": {
+      "n": 104,
+      "accuracy_pct": 80.77,
+      "balanced_accuracy_pct": 91.77,
+      "fallback_rate_pct": 6.73,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 82.43,
+        "REGULATION_SOP": 68.18
+      }
+    },
+    "selected_all": {
+      "n": 534,
+      "accuracy_pct": 86.14,
+      "balanced_accuracy_pct": 91.71,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 91.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 89.84,
+        "REGULATION_SOP": 68.75
+      }
+    },
+    "selected_fold1": {
+      "n": 110,
+      "accuracy_pct": 89.09,
+      "balanced_accuracy_pct": 93.82,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 93.33,
+        "REGULATION_SOP": 69.57
+      }
+    },
+    "selected_fold2": {
+      "n": 110,
+      "accuracy_pct": 83.64,
+      "balanced_accuracy_pct": 87.15,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 66.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 86.67,
+        "REGULATION_SOP": 69.57
+      }
+    },
+    "selected_fold3": {
+      "n": 105,
+      "accuracy_pct": 88.57,
+      "balanced_accuracy_pct": 94.66,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 90.67,
+        "REGULATION_SOP": 77.27
+      }
+    },
+    "selected_fold4": {
+      "n": 105,
+      "accuracy_pct": 85.71,
+      "balanced_accuracy_pct": 91.85,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 92.0,
+        "REGULATION_SOP": 59.09
+      }
+    },
+    "selected_fold5": {
+      "n": 104,
+      "accuracy_pct": 83.65,
+      "balanced_accuracy_pct": 92.44,
+      "fallback_rate_pct": 0.0,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 100.0,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 86.49,
+        "REGULATION_SOP": 68.18
+      }
+    }
+  },
+  "probe": {
+    "baseline_at_production": {
+      "threshold": 0.55,
+      "triggers": 0,
+      "triggered_correct": 0,
+      "mean_fold_balanced_accuracy_pct": 96.398,
+      "n": 534,
+      "accuracy_pct": 93.26,
+      "balanced_accuracy_pct": 96.11,
+      "fallback_rate_pct": 0.19,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 91.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 93.05,
+        "REGULATION_SOP": 91.96
+      }
+    },
+    "selected": {
+      "threshold": 0.55,
+      "triggers": 0,
+      "triggered_correct": 0,
+      "mean_fold_balanced_accuracy_pct": 96.398,
+      "n": 534,
+      "accuracy_pct": 93.26,
+      "balanced_accuracy_pct": 96.11,
+      "fallback_rate_pct": 0.19,
+      "per_class_recall_pct": {
+        "CHAT_ONLY": 100.0,
+        "PREREQUISITE": 100.0,
+        "SKS_CALCULATION": 91.67,
+        "DEGREE_PLANNING": 100.0,
+        "COURSE_DISCOVERY": 93.05,
+        "REGULATION_SOP": 91.96
+      }
+    },
+    "triggered_ids": [],
+    "sensitivity": [
+      {
+        "threshold": 0.3,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.31,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.32,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.33,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.34,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.35,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.36,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.37,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.38,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.39,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.4,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.41,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.42,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.43,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.44,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.45,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.46,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.47,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.48,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.49,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.5,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.51,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.52,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.53,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.54,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.55,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.56,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.57,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.58,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.59,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.6,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.61,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.62,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.63,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.64,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.65,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.66,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.67,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.68,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.69,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.7,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.71,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.72,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.73,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.74,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.75,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.76,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.77,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.78,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.79,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      },
+      {
+        "threshold": 0.8,
+        "triggers": 0,
+        "triggered_correct": 0,
+        "mean_fold_balanced_accuracy_pct": 96.398,
+        "n": 534,
+        "accuracy_pct": 93.26,
+        "balanced_accuracy_pct": 96.11,
+        "fallback_rate_pct": 0.19,
+        "per_class_recall_pct": {
+          "CHAT_ONLY": 100.0,
+          "PREREQUISITE": 100.0,
+          "SKS_CALCULATION": 91.67,
+          "DEGREE_PLANNING": 100.0,
+          "COURSE_DISCOVERY": 93.05,
+          "REGULATION_SOP": 91.96
+        }
+      }
+    ]
+  }
+}

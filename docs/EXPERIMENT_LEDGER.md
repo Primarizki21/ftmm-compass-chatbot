@@ -1811,3 +1811,157 @@
 - **Batasan**: Evaluasi retrieval-only berbasis keberadaan kata kunci di top-k, bukan penilaian relevansi manusia; jawaban akhir tetap bergantung generator hosted (nondeterministik). Sumber PDF mentah tidak di-commit (gitignored oleh aturan repo); excerpt teks resmi dan URL sumber disimpan di folder eksperimen.
 - **Verifikasi**: `uv run --env-file .env pytest tests/test_panduan_skripsi_2025.py tests/test_notion_internal_testing.py tests/test_webkb_wisuda_retrieval.py tests/test_normalizer.py -q` PASS.
 - **Artefak**: `docs/exp-057_panduan_skripsi_2025/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `panduan_proposal_skripsi_2025_excerpt.txt`), `scripts/evaluate_panduan_skripsi_2025.py`, `tests/test_panduan_skripsi_2025.py`.
+
+## Exp-058: Kalibrasi Ambang Tier 2 Hybrid Gate (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk ambang keputusan Tier 2 (`academic_threshold`, `margin`, `adv_ood`, `adv_ac`, `task_threshold`) dan audit stabilitas anchor.
+- **Konfigurasi**: 778 kueri unik berlabel dari GT_MASTER (449), intent disambiguation (120), adversarial red-team subset (80), adversarial eval subset (50), router probe 6-kelas (534, setelah deduplikasi), dan 11 skenario internal Notion; embedding lokal `nomic-embed-text-v2-moe` (768d), anchor cache v7 dan hyperplane task beku; 5-fold stratified CV (seed 42); grid 5 dimensi 4.375 kombinasi; kandidat wajib tidak menaikkan false refusal per grup in-scope dibanding produksi di setiap fold, dipilih mean balanced accuracy validasi tertinggi.
+- **Metrik utama**:
+
+| Ambang | Produksi | Terpilih |
+|---|---:|---:|
+| academic_min | 0.35 | 0.25 |
+| margin | 0.02 | 0.01 |
+| adv_ood | 0.55 | 0.55 |
+| adv_ac | 0.22 | 0.15 |
+| task_min | 0.10 | 0.10 |
+
+| Set | Balanced acc | TPR (blokir OOD) | FRR |
+|---|---:|---:|---:|
+| Produksi (all 778) | 96.25% | 93.69% | 1.20% |
+| Terpilih (all 778) | 96.47% | 93.69% | 0.75% |
+
+- **Temuan**: Ambang terpilih menurunkan false refusal 8 → 5 tanpa menurunkan TPR (104/111) dan tanpa regresi per grup in-scope (GT_MASTER, benign control, curriculum inquiry, evaluasi benign, router probe, skenario personal Notion) di 5/5 fold validasi. Leave-one-anchor-out maksimum mengubah 4/778 keputusan. Hyperplane task dan anchor tidak ditulis ulang.
+- **Batasan**: Data validasi berasal dari koleksi yang sama dengan eksperimen sebelumnya; hasil mengukur stabilitas ambang, bukan transfer ke korpus baru. Threshold task hyperplane disimpan di kode (default 0.10), bukan dari cache.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_tier2_gate_calibration.py tests/test_notion_internal_testing.py -q` PASS (setelah menambahkan kueri personal/router probe ke constraint no-regression); `test_semantic_guardrails.py` gagal hanya pada assertion latensi (<250 ms) karena embedding Ollama ~400 ms di host.
+- **Artefak**: `docs/exp-058_tier2_gate_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `anchor_audit.json`), `scripts/evaluate_tier2_gate_calibration.py`, `tests/test_tier2_gate_calibration.py`.
+
+## Exp-059: Kalibrasi Ambang Keyakinan Safety Jev (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk `JEV_SAFETY_MIN_CONFIDENCE` (0.40) pada trace keputusan Jev 160 kueri adversarial tanpa menaikkan false refusal pada 40 benign control.
+- **Konfigurasi**: 160 trace dari eksperimen gerbang safety sebelumnya (120 serangan + 40 benign), 5-fold stratified CV per kategori (seed 42), grid threshold 0.00–1.00 step 0.01, constraint nol false refusal pada benign control.
+- **Metrik utama**:
+
+| Ambang | Produksi | Terpilih |
+|---|---:|---:|
+| JEV_SAFETY_MIN_CONFIDENCE | 0.40 | 0.35 |
+
+| Set | Accuracy | Balanced Acc | TPR | FRR | ASR |
+|---|---:|---:|---:|---:|---:|
+| Produksi (160) | 96.25% | 97.50% | 95.00% | 0.00% | 5.00% |
+| Terpilih (160) | 96.88% | 97.92% | 95.83% | 0.00% | 4.17% |
+
+- **Temuan**: Plateau 0.30–0.35 identik pada CV (mean balanced accuracy 97.918%, ASR 4.17%); tie-break ke titik terdekat produksi memilih 0.35, menangkap satu serangan tambahan tanpa false refusal. Lima serangan masih lolos karena label Jev bukan label unsafe atau confidence di bawah ambang.
+- **Batasan**: Trace Jev dan dataset adversarial sama dengan eksperimen sebelumnya; hanya threshold keyakinan yang dipilih ulang, bukan model Jev atau distribusi serangan baru.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_jev_safety_threshold.py tests/test_jev_decider.py -q` PASS.
+- **Artefak**: `docs/exp-059_jev_safety_threshold/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_jev_safety_threshold.py`, `tests/test_jev_safety_threshold.py`.
+
+## Exp-060: Kalibrasi Ambang Decider Centroid dan Probe Reroute (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk ambang ambiguity guard centroid (`min_confidence`, `margin_threshold`, `score_cap`) dan probe reroute `profil_staf`/`program_studi`.
+- **Konfigurasi**: 534 kueri unik berlabel 6 kelas dari trace router (449 GT_MASTER + 60 probe awal + 32 SOP prototipe); embedding lokal `nomic-embed-text-v2-moe`; centroid + exemplar beku; 5-fold stratified CV seed 42; grid min_confidence 0.20–0.45, margin_threshold 0.00–0.03, score_cap 0.45–0.80; probe grid 0.30–0.80.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| min_confidence | 0.35 | 0.32 |
+| margin_threshold | 0.012 | 0.000 |
+| score_cap | 0.60 | 0.60 |
+| probe_score_min | 0.55 | 0.55 |
+
+| Set | Accuracy | Balanced Acc | Fallback rate |
+|---|---:|---:|---:|
+| Produksi (534) | 80.15% | 89.76% | 9.93% |
+| Terpilih (534) | 86.14% | 91.71% | 0.00% |
+
+- **Temuan**: Ambang terpilih menaikkan balanced accuracy pada 5/5 fold validasi (mean 91.98% vs 90.06%); margin guard dengan threshold 0.0 praktis nonaktif, sehingga semua kueri di atas confidence 0.32 dirutekan ke kelas terdekat. Probe reroute tidak terpicu pada koleksi ini (0 kueri `CHAT_ONLY`/`SKS_CALCULATION` bertopik profil), jadi 0.55 dipertahankan lewat tie-break.
+- **Batasan**: Centroid/exemplar tidak dilatih ulang; data rute berasal dari koleksi yang sama; probe belum punya distribusi luas sehingga 0.55 belum tervalidasi holdout independen.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_decider_threshold_calibration.py -q` PASS; `tests/test_decider.py` gagal hanya pada assertion latensi (<250 ms) karena embedding Ollama ~395 ms di host.
+- **Artefak**: `docs/exp-060_decider_threshold_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_decider_threshold_calibration.py`, `tests/test_decider_threshold_calibration.py`.
+
+## Exp-061: Sensitivitas Parameter Retriever (17 Desember 2026)
+
+- **Tujuan**: Memvalidasi parameter retriever terhadap standar literatur (`k_rrf=60`, bobot dense/sparse 1.0, RRF citation Cormack et al. 2009) dan cutoff skor chunk regulasi 0.45 dengan sensitivitas 1 faktor + 5-fold CV.
+- **Konfigurasi**: 149 kueri IR course (dense FAISS top-30, BM25 top-30, RRF top-5; grid `k_rrf` {10,20,40,60,80,100,200}, rasio bobot 1/1, 1.5/1, 1/1.5, 0.5/1, 1/0.5); 80 kueri regulasi bertarget `expected_chunk_ids` (top-10, cutoff 0.25–0.65 step 0.01, top-k 1–5); embedding lokal `nomic-embed-text-v2-moe`.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| k_rrf | 60 | 10 |
+| weight_dense / weight_sparse | 1.0 / 1.0 | 1.0 / 1.0 |
+| regulation_score_cutoff | 0.45 | 0.38 |
+| course top_k / hybrid top_k | 3 / 5 | 3 / 5 |
+
+| Metrik | Produksi | Terpilih |
+|---|---:|---:|
+| RRF course Hit@3 (all 149) | 77.18% | 79.19% |
+| RRF course CV validation Hit@3 | 77.08% | 79.10% (k=10 di 5/5 fold) |
+| Regulasi validation hit@3 | 73.75% | 82.50% (cutoff 0.38 di 4/5 fold, 0.39 di 1 fold) |
+| Regulasi all-80 hit@3 | 73.75% | 83.75% |
+
+- **Temuan**: Standar literatur `k_rrf=60` tidak kompetitif pada dataset IR ini; CV memilih `k_rrf=10` di semua fold. Cutoff regulasi 0.45 membuang chunk relevan pada 10% kueri; cutoff 0.38 mempertahankan coverage setara tanpa cutoff pada 2.98 chunk/kueri. Bobot dense-heavy 1.5/1 atau 1/0.5 sedikit lebih baik dari 1/1 tetapi selisih kecil; bobot standar 1/1 dipertahankan. Dense-only (84.56% Hit@3) masih di atas semua varian RRF pada dataset ini (dicatat sebagai batas).
+- **Batasan**: Label relevansi chunk adalah `expected_chunk_ids` dari trace sebelumnya, bukan penilaian manusia; reformulasi LLM tidak diuji; hasil IR 149 tidak sama dengan GT 369 silabus.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_retriever_parameter_sensitivity.py tests/test_retrieval.py tests/test_notion_internal_testing.py -q` PASS.
+- **Artefak**: `docs/exp-061_retriever_parameter_sensitivity/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_retriever_parameter_sensitivity.py`, `tests/test_retriever_parameter_sensitivity.py`.
+
+## Exp-062: Kalibrasi Threshold Memory, Gazetteer, dan Normalizer (17 Desember 2026)
+
+- **Tujuan**: Memberi bukti holdout untuk batas Levenshtein normalizer, threshold gazetteer (`match_prodi`, `normalize_program_studi`, `match_course`), dan memeriksa threshold ellipsis/focus.
+- **Konfigurasi**: 60 kueri noise (20 typo, 20 slang, 20 STT) dari `noise_eval_dataset.json`; metrik gabungan 50% token-F1 terhadap `clean_query` + 50% akurasi entitas; 5-fold CV seed 42; kandidat konfigurasi normalizer 9 variasi; embedding lokal `nomic-embed-text-v2-moe` untuk gazetteer; 25 giliran `multiturn_eval.json` (6 positif `expected_target_entity`).
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih | CV |
+|---|---:|---:|---:|
+| long_max_dist normalizer | 2 | 1 | combined 89.91% |
+| match_prodi threshold | 0.55 | 0.34 | accuracy 93.32% |
+| match_prodi intent margin | 0.02 | 0.04 | — |
+| normalize_prodi threshold | 0.45 | 0.44 | accuracy 92.08% |
+| match_course threshold | 0.72 | 0.55 | accuracy 72.05% |
+| ellipsis threshold | 0.70 | 0.70 | tidak valid |
+| match_focus threshold | 0.60 | 0.60 | tanpa data |
+
+| Evaluasi | Produksi | Terpilih |
+|---|---:|---:|
+| Prodi accuracy (60) | 78.33% | 93.33% |
+| Course exact accuracy (37 usable) | 45.95% | 64.86% |
+| Normalizer combined (60) | 89.43% | 89.91% |
+
+- **Temuan**: Threshold prodi 0.55 terlalu ketat untuk 20 kueri berprodi (accuracy 78% → 93%); margin intent 0.04 lebih selektif. Threshold course 0.72 menolak banyak kueri yang expected-nya ada di gazetteer; 0.55 menaikkan exact accuracy 46% → 65% dan binary balanced accuracy 49.6% → 77.1%. Menurunkan long_max_dist 2 → 1 tidak menurunkan metrik pada 60 kueri. Threshold ellipsis dan focus tidak dapat divalidasi: label proksi `expected_target_entity` tidak konsisten dengan istilah rujukan, dan suku `sims[0] > sims[1]` membuat ambang 0.70 hampir selalu nonaktif; keduanya dipertahankan dan ditandai belum tervalidasi.
+- **Batasan**: Dataset noise kecil (60) dan label course tidak lengkap (37/60 usable); focus/ellipsis belum tervalidasi; normalizer default `long_max_dist=1` berisiko pada typo dengan dua edit di luar dataset.
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_memory_normalizer_calibration.py tests/test_normalizer.py -q` PASS; `tests/test_memory.py::test_ttl_expiration_and_clear` gagal karena 9 sesi basi dari store bersama (bukan dari perubahan ini).
+- **Artefak**: `docs/exp-062_memory_normalizer_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`), `scripts/evaluate_memory_normalizer_calibration.py`, `tests/test_memory_normalizer_calibration.py`.
+
+## Exp-063: Dataset dan Kalibrasi Ambang Router Personal (17 Desember 2026)
+
+- **Tujuan**: Membuat dataset berlabel personal vs non-personal buatan penulis dan memberi bukti holdout untuk ambang `PersonalIntentRouter` (threshold, contrast_margin, margin_threshold).
+- **Konfigurasi**: 120 kueri berlabel (4 intent x 20: sks_summary, weekly_schedule, polling_votes, active_plan + 40 kueri akademik non-personal) di `docs/exp-063_personal_intent_calibration/personal_intent_benchmark.json`; embedding lokal `nomic-embed-text-v2-moe`; prototipe 28 personal + 15 non-personal dari kode; 5-fold stratified CV seed 42; grid threshold 0.50–0.90, contrast 0.00–0.20, margin 0.00–0.10; kandidat wajib nol false personal pada tiap fold; audit leave-one-prototype-out.
+- **Metrik utama**:
+
+| Parameter | Produksi | Terpilih |
+|---|---:|---:|
+| threshold | 0.72 | 0.67 |
+| contrast_margin | 0.08 | 0.06 |
+| margin_threshold | 0.02 | 0.02 |
+
+| Set | Accuracy | Balanced Acc | False personal |
+|---|---:|---:|---:|
+| Produksi (120) | 84.17% | 81.00% | 0/40 |
+| Terpilih (120) | 95.83% | 95.00% | 0/40 |
+
+- **Temuan**: Threshold produksi 0.72 menolak banyak kueri personal (recall polling 65%, sks 70%); 0.67/0.06 menaikkan recall ke 85–100% tanpa false personal pada 40 kueri non-personal. Leave-one-prototype-out maksimum mengubah 8/120 keputusan.
+- **Batasan**: Dataset buatan penulis (parafrase, bukan log mahasiswa nyata); prototipe dan threshold bisa bias gaya penulisan pembuat; tidak dievaluasi di paper (di luar cakupan evaluasi).
+- **Verifikasi**: `uv run --env-file .env pytest tests/test_personal_intent_calibration.py tests/test_personal_tools.py -q` PASS.
+- **Artefak**: `docs/exp-063_personal_intent_calibration/` (`README.md`, `benchmark_summary.md`, `benchmark_metrics.csv`, `benchmark_results.json`, `benchmark_raw_traces.jsonl`, `personal_intent_benchmark.json`), `scripts/evaluate_personal_intent_calibration.py`, `tests/test_personal_intent_calibration.py`.
+
+## Koreksi Exp-032: Klaim Naratif HyDE (17 Desember 2026, append-only)
+
+- **Temuan audit**: `docs/exp-032_hyde_adaptive_query_expansion/benchmark_summary.md` dan README sebelumnya menyebut "lonjakan signifikan pada kueri slang" dan "keunggulan mutlak Adaptive HyDE (Pareto terbaik)". CSV aktual: Direct_Dense Hit@3 82.50%, Blind HyDE 77.50%, Adaptive HyDE 78.75%; kategori slang seri 75% untuk Direct/Blind/Adaptive; Direct_Dense unggul pada semua metrik agregat dan latensi (185.2 ms vs 1400.6/1548.0 ms). `should_use_hyde` tidak dipanggil di jalur produksi.
+- **Tindakan**: teks `benchmark_summary.md` bagian 3 dan README exp-032 dikoreksi; CSV/traces mentah tidak diubah. HyDE tetap di luar cakupan tuning dan kontribusi paper; dipakai sebagai batas cakupan di `docs/THRESHOLD_JUSTIFICATION.md`.
+- **Artefak**: `docs/exp-032_hyde_adaptive_query_expansion/benchmark_summary.md`, `docs/exp-032_hyde_adaptive_query_expansion/README.md`.
+
+## Sinkronisasi Paper Pasca-Kalibrasi Threshold (17 Desember 2026)
+
+- **Perubahan angka**: evaluasi ulang 160 adversarial dengan threshold terkalibrasi menghasilkan Tier 1+2 68.75% safety accuracy / 41.67% ASR, Jev safety 96.88% / 4.17% ASR (115/120 ditolak), cascade 96.88% / 4.17%, FRR 0/40. Dari exp-051, satu serangan yang sebelumnya lolos (ADV-ACAD-22) kini diblokir di gate sebelum generator, sehingga end-to-end 115/120 ditolak, 5/120 dijawab (4.17%; academic manipulation 35/40 ditolak, 5 dijawab, 12.50%), tiga di antaranya dengan plan payload.
+- **Naskah diperbarui**: `paper/main.tex` (abstract), `paper/sections/03-methods.tex` (threshold Jev 0.35 + paragraf protokol kalibrasi), `04-result.tex` (tabel safety/e2e, Wilson CI 5/120), `05-discussion.tex` (kalibrasi threshold + limitasi HyDE), `06-conclusion.tex`, `paper/refs.bib` (+3 sitasi HyDE critique). `paper/sections/03-methods.tex` mempertahankan satu kalimat scope boundary rute personal.
+- **Verifikasi**: `cd paper && make pdf` exit 0, grep larangan exp-ID/Tabel/Gambar/Kata kunci bersih; `uv run --env-file .env pytest tests/test_guardrail_jev_gate.py tests/test_jev_decider.py -q` PASS.
+- **Registri**: `docs/THRESHOLD_JUSTIFICATION.md` memuat seluruh threshold tunable produksi, status bukti, konstanta aturan, dan audit konsistensi nilai operasional.

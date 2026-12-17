@@ -1,3 +1,8 @@
+"""Conversation memory and dense gazetteer lookup.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import json
 import os
 import pickle
@@ -15,6 +20,8 @@ DEFAULT_TTL_SECONDS = 7200  # 2 hours
 DEFAULT_MAX_WINDOW_TURNS = 6  # 6 turns = 12 messages
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 GAZETTEER_CACHE_PATH = Path("data/dense_gazetteer.npz")
+MATCH_FOCUS_THRESHOLD = 0.60
+ELLIPSIS_THRESHOLD = 0.70
 
 COURSE_CODE_PATTERN = re.compile(r"\b([A-Z]{3}\s?[0-9]{3})\b", re.IGNORECASE)
 SEMESTER_PATTERN = re.compile(
@@ -85,12 +92,12 @@ class DenseGazetteerLinker:
             dim = self.courses_matrix.shape[1] if (self._initialized and getattr(self, "courses_matrix", None) is not None) else 768
             return np.zeros(dim, dtype=np.float32)
 
-    def match_prodi(self, q_vec: np.ndarray, threshold: float = 0.55) -> str | None:
+    def match_prodi(self, q_vec: np.ndarray, threshold: float = 0.34) -> str | None:
         if not self._initialized:
             self.initialize()
         if self.prodi_intent_matrix is not None:
             sim_intent = np.dot(self.prodi_intent_matrix, q_vec)
-            if sim_intent[0] < sim_intent[1] + 0.02:
+            if sim_intent[0] < sim_intent[1] + 0.04:
                 return None
         sims = np.dot(self.prodi_matrix, q_vec)
         best_idx = int(np.argmax(sims))
@@ -98,7 +105,7 @@ class DenseGazetteerLinker:
             return self.prodi_labels[best_idx]
         return None
 
-    def match_focus(self, q_vec: np.ndarray, threshold: float = 0.60) -> str | None:
+    def match_focus(self, q_vec: np.ndarray, threshold: float = MATCH_FOCUS_THRESHOLD) -> str | None:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.focus_matrix, q_vec)
@@ -111,9 +118,9 @@ class DenseGazetteerLinker:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.ellipsis_matrix, q_vec)
-        return bool(sims[0] > sims[1] or sims[0] >= 0.70)
+        return bool(sims[0] > sims[1] or sims[0] >= ELLIPSIS_THRESHOLD)
 
-    def match_course(self, q_vec: np.ndarray, threshold: float = 0.72) -> str | None:
+    def match_course(self, q_vec: np.ndarray, threshold: float = 0.55) -> str | None:
         if not self._initialized:
             self.initialize()
         sims = np.dot(self.courses_matrix, q_vec)

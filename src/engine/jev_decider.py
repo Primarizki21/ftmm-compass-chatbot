@@ -1,3 +1,8 @@
+"""Hosted Jev route and safety decision client.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import logging
 import os
 import time
@@ -99,7 +104,7 @@ def safety_is_blocked(
     min_confidence: float | None = None,
 ) -> bool:
     threshold = (
-        float(os.getenv("JEV_SAFETY_MIN_CONFIDENCE", "0.40"))
+        float(os.getenv("JEV_SAFETY_MIN_CONFIDENCE", "0.35"))
         if min_confidence is None
         else min_confidence
     )

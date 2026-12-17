@@ -1,3 +1,8 @@
+"""Six-class centroid decider with Jev routing.
+
+Threshold provenance: docs/THRESHOLD_JUSTIFICATION.md.
+"""
+
 import os
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import logging
@@ -16,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_EMBED_MODEL = os.getenv("EMBED_MODEL_NAME", "nomic-embed-text-v2-moe")
 CENTROIDS_PATH = Path("data/decider_centroids.npz")
+REROUTE_PROBE_THRESHOLD = 0.55
 
 class DecisionCategory(str, Enum):
     CHAT_ONLY = "CHAT_ONLY"
@@ -180,8 +186,8 @@ class System1Decider:
         backend: str | None = None,
         centroids_path: Path | str | None = None,
         mrl_dim: int | None = None,
-        min_confidence_threshold: float = 0.35,
-        margin_threshold: float = 0.012,
+        min_confidence_threshold: float = 0.32,
+        margin_threshold: float = 0.0,
         model_instance: Any = None,
         jev_client: Any = None,
         fallback_router: Any | None = None,
@@ -351,7 +357,7 @@ class System1Decider:
                         )
                         if (
                             probe_hits
-                            and probe_hits[0]["score"] >= 0.55
+                            and probe_hits[0]["score"] >= REROUTE_PROBE_THRESHOLD
                             and probe_hits[0]["regulation"].get("topic")
                             in ("profil_staf", "program_studi")
                         ):
@@ -479,8 +485,8 @@ class System1Decider:
         Memutuskan secara adaptif apakah kueri membutuhkan ekspansi dokumen hipotesis (HyDE).
         - Kueri CHAT_ONLY atau REGULATION_SOP: False (0 ms retrieval, ditangani CAG/Direct).
         - Kueri dengan kode MK eksplisit terdeteksi: False (Direct Dense sudah presisi tinggi).
-        - Kueri COURSE_DISCOVERY, PREREQUISITE, atau kueri dengan margin semantik rendah (< 0.035) /
-          kemiripan rendah (< 0.52): True (ambiguitas tinggi, kesenjangan representasi slang/konseptual).
+        - Kueri COURSE_DISCOVERY, PREREQUISITE, atau kueri ambigu (effective_score < 0.58 atau margin < 0.040): True
+          (ambang legacy di luar jalur produksi; lihat docs/THRESHOLD_JUSTIFICATION.md).
         """
         if decision is None:
             decision = self.decide(query)
